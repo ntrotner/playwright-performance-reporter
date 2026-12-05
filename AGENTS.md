@@ -15,7 +15,7 @@ The repository is the `test-metrics` npm workspace (`workspaces: ["packages/*"]`
 - **`packages/presenters/`** (`@test-metrics/presenters`): Presenters that write the collected metrics (JSON, Markdown, HTML charts, comparison).
 - **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter.ts`), the fixture (`src/fixture/`) and the public exports (`src/index.ts`). `npm run build` bundles it with tsdown into `lib/`, inlining the private packages.
 - **Specs** sit next to the file they test (`foo.ts` / `foo.spec.ts`); shared test doubles are `*.fixture.ts`. Packages import each other by name, never by a relative path; inside the repository the names resolve to the sources through the `@test-metrics/source` export condition.
-- **`scripts/`**: Plain Node scripts, e.g. `check-version.mjs` of the manual release.
+- **`scripts/`**: Plain Node scripts: `check-version.mjs` of the manual release and `e2e.mjs`, the e2e suite.
 - **`example/`**: A complete, runnable simulation of how the reporter integrates with a Playwright project.
 - **`package.json`**: The private root of the workspace with the tooling (Jest, xo, TypeScript, husky).
 - **`README.md`**: The main user-facing documentation.
@@ -60,5 +60,7 @@ After running the tests, you will find the generated performance reports in the 
 - `example-json-aggregate.json`: The same data merged into one object per test case and step.
 - `example-chart-presenter.html`: A visual representation of the performance metrics in an HTML chart.
 - `example-comparison.json` / `example-comparison.html`: Comparison of the latest run against previous runs stored in `performance-history/`. Run the example at least twice to get a baseline, and four times to separate noise from real changes.
+
+The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version=<version>|latest]` packs the reporter, installs the tarball and that Playwright version into `example/.e2e/playwright-<version>/` and fails on a failing test or a report file a config declares but does not write. `npm test` runs it once against the installed Playwright, `npm run test:matrix` against 1.50.0, 1.58.2 and the latest 1.x, like the pull request pipeline.
 
 This simulation is the best way to understand how configuration abilities in `playwright.config.ts` affect the output and to verify that the reporter is correctly integrated into a Playwright workflow.

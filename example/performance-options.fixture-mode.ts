@@ -1,5 +1,5 @@
-import type {Options} from '../packages/playwright-performance-reporter/lib';
-import {nativeChromiumObservers, nativePresenters} from '../packages/playwright-performance-reporter/lib';
+import type {Options} from 'playwright-performance-reporter';
+import {nativeChromiumObservers, nativePresenters} from 'playwright-performance-reporter';
 
 // Shared by the reporter and the fixture: the fixture measures inside the workers, the reporter writes the output
 export const performanceOptions: Options = {

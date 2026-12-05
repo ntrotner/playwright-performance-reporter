@@ -1050,7 +1050,10 @@ Commands (run from the repo root):
 | `npm ci`                      | Install dependencies and link the workspace packages            |
 | `npm run build`               | Bundle the reporter into `packages/playwright-performance-reporter/lib/` (tsdown) |
 | `npm run typecheck`           | `tsc --noEmit` over all packages and their specs                |
-| `npm test`                    | Jest with coverage, then the `scripts/` specs (`node --test`)   |
+| `npm test`                    | `test:unit`, then `test:e2e`                                    |
+| `npm run test:unit`           | Jest with coverage, then the `scripts/` specs (`node --test`)   |
+| `npm run test:e2e`            | Pack the reporter, install the tarball with the installed `@playwright/test` into `example/.e2e/` and run the three example configs (needs network) |
+| `npm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the pull request pipeline does |
 | `npm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |
 | `cd example && npm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
 

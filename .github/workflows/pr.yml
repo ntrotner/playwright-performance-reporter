@@ -11,15 +11,36 @@ jobs:
         node-version: [20.x]
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
-      - run: npm run build --if-present
-      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run test:unit
       - name: Upload Code Coverage
         uses: codecov/codecov-action@v4.2.0
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  e2e:
+    name: e2e (Playwright ${{ matrix.playwright-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version (the peer dependency's floor), the devDependency, and the newest 1.x,
+        # which scripts/e2e.mjs resolves from the npm registry when the job runs
+        playwright-version: ["1.50.0", "1.58.2", "latest"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+      - run: npm ci
+      - run: node scripts/e2e.mjs --playwright-version=${{ matrix.playwright-version }}

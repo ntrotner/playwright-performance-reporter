@@ -5,3 +5,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Scratch folders of scripts/e2e.mjs
+/.e2e/
