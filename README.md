@@ -194,7 +194,7 @@ onEnd         ─► presenter.close(); and presenter.delete() if the run failed
 
 ## Configuration reference
 
-The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`packages/engine/src/browsers/options.ts`](packages/engine/src/browsers/options.ts)).
+The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`packages/metrics-engine/src/browsers/options.interfaces.ts`](packages/metrics-engine/src/browsers/options.interfaces.ts)).
 
 ### `Options`
 
@@ -518,7 +518,7 @@ Values are compared in the native unit of the metric:
 
 ## Chromium observers
 
-The observers are available as `nativeChromiumObservers.<name>`. Each one is a class, so create instances with `new`. The sources are in [`packages/engine/src/browsers/chromium/observers/`](packages/engine/src/browsers/chromium/observers/).
+The observers are available as `nativeChromiumObservers.<name>`. Each one is a class, so create instances with `new`. The sources are in [`packages/metrics-engine/src/browsers/chromium/observers/`](packages/metrics-engine/src/browsers/chromium/observers/).
 
 | Observer                | Measures                                                                                                                                         | Output keys in `metric`                                                                                                                                                                                                                                                                                       | Units                                                                                                                                         | Hooks with data                       | Constructor options                                                                  |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|--------------------------------------------------------------------------------------|
@@ -723,7 +723,7 @@ Run the same runner type for every run, as the comparison is only meaningful on 
 
 ## Output format
 
-All types are exported from the package root and live in [`packages/core/src/types/`](packages/core/src/types/) and [`packages/engine/src/browsers/options.ts`](packages/engine/src/browsers/options.ts).
+All types are exported from the package root and live in [`packages/core/src/types/`](packages/core/src/types/) and [`packages/metrics-engine/src/browsers/options.interfaces.ts`](packages/metrics-engine/src/browsers/options.interfaces.ts).
 
 ### JSON chunk format
 
@@ -871,7 +871,7 @@ The output is compact JSON unless `pretty: true` is set.
 | `changes[].kind`     | `cumulative` (counters and durations, compared by growth within the step), `gauge` (point-in-time values, time-weighted mean), `total` (CPU profile and Web Vitals, compared as is) |
 | `changes[].unit`     | `bytes`, `ms`, `s`, `count`, `score`                                                                                           |
 
-The full type is `ComparisonReport` in [`packages/presenters/src/comparison-presenter/types.ts`](packages/presenters/src/comparison-presenter/types.ts).
+The full type is `ComparisonReport` in [`packages/presenters/src/comparison/comparison.interfaces.ts`](packages/presenters/src/comparison/comparison.interfaces.ts).
 
 ## Extending
 
@@ -915,7 +915,7 @@ export class DomElementCount implements ChromiumMetricObserver {
 }
 ```
 
-Register it like a native observer: `onTestStep: {metrics: [new DomElementCount()]}`. If an observer throws, its measurement for that target is skipped. Use [`all-performance-metrics.ts`](packages/engine/src/browsers/chromium/observers/all-performance-metrics.ts) and [`cpu-profiler.ts`](packages/engine/src/browsers/chromium/observers/cpu-profiler.ts) as references.
+Register it like a native observer: `onTestStep: {metrics: [new DomElementCount()]}`. If an observer throws, its measurement for that target is skipped. Use [`all-performance-metrics.ts`](packages/metrics-engine/src/browsers/chromium/observers/all-performance-metrics.ts) and [`cpu-profiler.ts`](packages/metrics-engine/src/browsers/chromium/observers/cpu-profiler.ts) as references.
 
 ### Custom presenter
 
@@ -1019,20 +1019,25 @@ Project layout (an npm workspace; only `playwright-performance-reporter` is publ
 ```text
 packages/
   core/src/
-    types/                        # Options building blocks, MetricObserver, PerformanceMetrics, ResultAccumulator
-    helpers/                      # shared helpers, free of Playwright and the DevTools protocol
-  engine/src/
-    browsers/options.ts           # Options, defaultOptions and the browser specific observer types
+    types/                        # <topic>.interfaces.ts and <topic>.consts.ts: Options building blocks, MetricObserver, PerformanceMetrics, ResultAccumulator
+    helpers/{performance,network,platform}/<helper>/ # shared helpers, free of Playwright and the DevTools protocol
+    fixtures.ts                   # test doubles of core, `@test-metrics/core/fixtures`
+  metrics-engine/src/
+    browsers/options.interfaces.ts # Options; defaultOptions in options.consts.ts
+    browsers/{clients,observers}.interfaces.ts # browser clients and the browser specific observer types
     browsers/chromium/client.ts   # CDP connection, target discovery, plugin execution
     browsers/chromium/session-client.ts # chrome-remote-interface style client on Playwright CDP sessions
     browsers/chromium/observers/  # native observers (register new ones in observers/index.ts)
     browsers/chromium/plugins/    # CDP domain plugins (register in plugins/index.ts)
     browsers/{firefox,webkit}/    # stub clients
-    metrics.ts                    # selects the browser client
-  presenters/src/                 # json-chunk, json-aggregate, timeline-data, chart, comparison, ... (register in index.ts)
+    engines/metrics-engine.ts     # selects the browser client
+    fixtures.ts                   # test doubles of the engine, `@test-metrics/metrics-engine/fixtures`
+  presenters/src/                 # json-chunk/, json-aggregate/, timeline-data/, chart/, comparison/, ... (register in index.ts)
+    helpers/platform/html-assets/ # Chart.js embedding of the HTML reports
   playwright-performance-reporter/
     src/index.ts                  # public exports: default reporter, nativeChromiumObservers, nativeChromiumPlugins, nativePresenters, types
-    src/reporter.ts               # Playwright Reporter: hooks, sampling timers, presenter fan-out
+    src/reporter/playwright-reporter.ts # Playwright Reporter: hooks, sampling timers, presenter fan-out
+    src/helpers/platform/         # test-case, test-step and step-selection, built from Playwright's TestCase and TestStep
     src/fixture/index.ts          # `playwright-performance-reporter/fixture`: perWorkerDebuggingPort, withPerformance
     src/fixture/collector.ts      # fixture mode: measures a test inside its worker via a worker local reporter
     lib/                          # build output (tsdown)
@@ -1041,7 +1046,7 @@ example/                          # runnable Playwright project using the built 
 docs/images/                      # README screenshots
 ```
 
-Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`). Packages import each other by name (`@test-metrics/core`, ...), which resolves to their sources inside the repository.
+Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`), and so do shared test doubles (`foo.fixture.ts`), re-exported by the package's `src/fixtures.ts`. Every helper has its own folder `helpers/<group>/<helper>/` with an `index.ts`, grouped into `performance`, `network` and `platform`. Types and constants live in descriptive `<topic>.interfaces.ts` and `<topic>.consts.ts` files. Packages import each other by name (`@test-metrics/core`, ...), which resolves to their sources inside the repository.
 
 Commands (run from the repo root):
 
