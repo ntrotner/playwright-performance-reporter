@@ -59,7 +59,7 @@ export {
   type Options,
   type WebkitMeasurePlugin,
   type WebkitMetricObserver,
-} from '@test-metrics/engine';
+} from '@test-metrics/metrics-engine';
 export {
   fixtureAttachmentName,
 } from './fixture/constants.js';

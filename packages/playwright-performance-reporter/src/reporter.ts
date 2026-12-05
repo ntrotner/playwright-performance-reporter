@@ -43,7 +43,7 @@ import {
   type BrowserDeveloperToolsClient,
   type BrowserClient,
   MetricsEngine,
-} from '@test-metrics/engine';
+} from '@test-metrics/metrics-engine';
 import {
   nativePresenters,
 } from '@test-metrics/presenters';

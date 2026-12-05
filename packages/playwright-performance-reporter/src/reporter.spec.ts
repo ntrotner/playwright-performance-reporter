@@ -27,10 +27,10 @@ import {
 import {
   type ChromiumMetricObserver,
   type Options,
-} from '@test-metrics/engine';
+} from '@test-metrics/metrics-engine';
 import {
   MetricsEngineFixture,
-} from '@test-metrics/engine/testing';
+} from '@test-metrics/metrics-engine/fixtures';
 import PlaywrightPerformanceReporter, {
   nativeChromiumObservers,
   nativePresenters,

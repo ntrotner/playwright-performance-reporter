@@ -3,7 +3,7 @@ import type {
 } from '@playwright/test';
 import {
   type Options,
-} from '@test-metrics/engine';
+} from '@test-metrics/metrics-engine';
 import {
   withPerformance,
 } from './index.js';

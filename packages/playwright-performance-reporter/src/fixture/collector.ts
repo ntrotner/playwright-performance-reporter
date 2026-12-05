@@ -18,7 +18,7 @@ import {
   playwrightTargetType,
   registerRequestSource,
   type Options,
-} from '@test-metrics/engine';
+} from '@test-metrics/metrics-engine';
 import {
   type PresenterWriter,
   type ResultAccumulator,
