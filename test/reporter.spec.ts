@@ -15,9 +15,11 @@ import PlaywrightPerformanceReporter, {
   nativePresenters,
 } from '../src/index.js';
 import {
-  type Options,
   type PresenterWriter,
 } from '../src/types/options.js';
+import {
+  type Options,
+} from '../src/browsers/options.js';
 import {
   type BudgetRule,
   type BudgetSample,

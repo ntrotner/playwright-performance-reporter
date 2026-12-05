@@ -1,6 +1,6 @@
 import {
   type ChromiumMeasurePlugin,
-} from '../../../types/index.js';
+} from '../../options.js';
 
 /**
  * Activates the `Performance.*` domain in CDP

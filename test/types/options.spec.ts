@@ -1,4 +1,5 @@
-import {defaultOptions, type Options, type MetricSampling} from '../../src/types/options.js';
+import {defaultOptions, type Options} from '../../src/browsers/options.js';
+import {type MetricSampling} from '../../src/types/options.js';
 import {nativeChromiumObservers} from "../../src";
 
 describe('Options Type', () => {

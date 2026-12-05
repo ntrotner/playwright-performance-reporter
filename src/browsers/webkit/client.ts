@@ -1,8 +1,10 @@
 import {
   type SupportedBrowsers,
   type TargetMetric,
-  type WebkitMetricObserver,
 } from '../../types/index.js';
+import {
+  type WebkitMetricObserver,
+} from '../options.js';
 import {
   type BrowserClient,
 } from '../client.js';

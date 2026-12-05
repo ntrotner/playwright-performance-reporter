@@ -1,7 +1,9 @@
 import {
   type AppliedConditions,
-  type ChromiumMeasurePlugin,
 } from '../../../types/index.js';
+import {
+  type ChromiumMeasurePlugin,
+} from '../../options.js';
 
 /**
  * Convert kilobits per second into bytes per second, as expected by CDP.

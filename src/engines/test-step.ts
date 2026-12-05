@@ -3,10 +3,8 @@ import {
 } from '@playwright/test/reporter';
 import {
   md5,
-} from './hash.js';
-import {
   sanitizeStringInput,
-} from './index.js';
+} from '../helpers/index.js';
 
 /**
  * Get id and name from test hierarchy

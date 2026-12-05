@@ -11,10 +11,8 @@ import {
 import {
   formatBudgetViolation,
   Logger,
-} from '../../helpers/index.js';
-import {
   metricUnit,
-} from '../comparison-presenter/constants.js';
+} from '../../helpers/index.js';
 import {
   type ComparisonReport,
   type StepComparison,

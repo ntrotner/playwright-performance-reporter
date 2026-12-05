@@ -3,14 +3,11 @@ import {
 } from '@playwright/test/reporter';
 import {
   type StepSelection,
-} from '../types/index.js';
-// Imported from its module, as the types index loads the observers, which depend on the helpers
-import {
   stepCategories,
-} from '../types/constants.js';
+} from '../types/index.js';
 import {
   globToRegExp,
-} from './budget.js';
+} from '../helpers/index.js';
 
 /**
  * Create a filter of the steps to measure, by default every `test.step()`

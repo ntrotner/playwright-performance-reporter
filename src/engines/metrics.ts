@@ -15,9 +15,11 @@ import {
   type HookOrder,
   type TargetMetric,
   type MetricObserver,
-  type BrowserDeveloperToolsClient,
   type AppliedConditions,
 } from '../types/index.js';
+import {
+  type BrowserDeveloperToolsClient,
+} from '../browsers/options.js';
 
 export class MetricsEngine {
   /**

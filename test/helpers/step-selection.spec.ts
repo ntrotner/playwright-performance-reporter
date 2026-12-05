@@ -3,7 +3,7 @@ import {
 } from '@playwright/test/reporter';
 import {
   createStepFilter,
-} from '../../src/helpers/index.js';
+} from '../../src/engines/step-selection.js';
 import {
   type StepSelection,
 } from '../../src/types/index.js';

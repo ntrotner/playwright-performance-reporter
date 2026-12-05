@@ -8,15 +8,13 @@ import {
   testCaseParent,
 } from '../../types/index.js';
 import {
+  entityDurationMetric,
   Logger,
+  percentile,
 } from '../../helpers/index.js';
 import {
-  percentile,
   scaledMedianAbsoluteDeviation,
 } from '../comparison-presenter/comparison.js';
-import {
-  entityDurationMetric,
-} from '../comparison-presenter/constants.js';
 import {
   type MetricStatistics,
   type StatisticsPresenterOptions,

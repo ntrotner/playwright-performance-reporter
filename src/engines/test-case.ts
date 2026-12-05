@@ -6,7 +6,7 @@ import {
 } from '../types/index.js';
 import {
   sanitizeStringInput,
-} from './index.js';
+} from '../helpers/index.js';
 
 /**
  * Create generic `TestPerformance` object to fill during measurements

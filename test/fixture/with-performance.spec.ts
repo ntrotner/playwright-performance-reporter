@@ -3,7 +3,7 @@ import {
 } from '../../src/fixture/index.js';
 import {
   type Options,
-} from '../../src/types/index.js';
+} from '../../src/browsers/options.js';
 
 const mockCollector = {
   observeContext: jest.fn(),

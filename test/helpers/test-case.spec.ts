@@ -1,7 +1,7 @@
 import {
   buildTestCaseIdentifier,
   buildTestPerformance,
-} from '../../src/helpers';
+} from '../../src/engines/test-case.js';
 
 describe('TestCase helpers', () => {
   describe('buildTestPerformance', () => {

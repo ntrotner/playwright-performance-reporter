@@ -9,14 +9,14 @@ import {
   unthrottledDescription,
 } from '../../helpers/conditions.js';
 import {
-  classifyMetric,
   entityDurationMetric,
-  ignoredMetrics,
-} from './constants.js';
-import {
   median,
   percentile,
-} from './comparison.js';
+} from '../../helpers/index.js';
+import {
+  classifyMetric,
+  ignoredMetrics,
+} from './constants.js';
 import {
   type EntitySummary,
   type ExcludedRun,

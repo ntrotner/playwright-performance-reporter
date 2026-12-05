@@ -3,8 +3,10 @@ import {
   type HookOrder,
   type TargetMetric,
   type MetricObserver,
-  type BrowserDeveloperToolsClient,
 } from '../types/index.js';
+import {
+  type BrowserDeveloperToolsClient,
+} from './options.js';
 
 export type BrowserClient = {
   /**

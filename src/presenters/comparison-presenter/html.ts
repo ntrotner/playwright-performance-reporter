@@ -6,7 +6,7 @@ import {
   entityDurationMetric,
   metricUnit,
   webVitalThresholds,
-} from './constants.js';
+} from '../../helpers/index.js';
 import {
   type ComparisonReport,
   type LongAnimationFrameScript,

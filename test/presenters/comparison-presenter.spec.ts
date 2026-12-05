@@ -13,15 +13,19 @@ import {
 import {
   buildStepComparisons,
   compareRuns,
-  median,
-  percentile,
   scaledMedianAbsoluteDeviation,
   splitRuns,
 } from '../../src/presenters/comparison-presenter/comparison';
 import {
+  median,
+  percentile,
+} from '../../src/helpers/index.js';
+import {
   classifyMetric,
-  metricUnit,
 } from '../../src/presenters/comparison-presenter/constants';
+import {
+  metricUnit,
+} from '../../src/helpers/index.js';
 import {
   type RunSummary,
 } from '../../src/presenters/comparison-presenter/types';

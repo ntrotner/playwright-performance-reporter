@@ -1,7 +1,10 @@
 import {
   entityDurationMetric,
-  higherIsBetterMetrics,
+  median,
   metricUnit,
+} from '../../helpers/index.js';
+import {
+  higherIsBetterMetrics,
 } from './constants.js';
 import {
   type ComparisonEntity,
@@ -18,30 +21,6 @@ import {
  * Thresholds to decide if a change is significant
  */
 export type ComparisonSettings = Pick<ComparisonReport['settings'], 'minBaselineRuns' | 'relativeThreshold' | 'zScoreThreshold' | 'comparedMetrics'>;
-
-/**
- * Value below which a given fraction of the values falls, interpolated between the closest values
- *
- * @param values list of numbers
- * @param fraction between 0 and 1
- */
-export function percentile(values: number[], fraction: number): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const index = (sorted.length - 1) * fraction;
-  const lower = Math.floor(index);
-  const upper = Math.ceil(index);
-  const weight = index - lower;
-  return (sorted[lower] * (1 - weight)) + (sorted[upper] * weight);
-}
-
-/**
- * Median of a list
- *
- * @param values list of numbers
- */
-export function median(values: number[]): number {
-  return percentile(values, 0.5);
-}
 
 /**
  * Median absolute deviation scaled to be comparable with the standard deviation

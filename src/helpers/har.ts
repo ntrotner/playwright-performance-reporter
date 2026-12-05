@@ -1,4 +1,22 @@
-import type Protocol from 'devtools-protocol/types/protocol';
+/**
+ * Timing of a request as reported by the CDP Network domain (`Network.ResourceTiming`), limited to what the HAR needs.
+ * Declared here so the helpers stay free of the DevTools types. Offsets are in milliseconds relative to `requestTime`, -1 if not applicable.
+ */
+export type ResourceTiming = {
+  /**
+   * Monotonic time of the start in seconds
+   */
+  requestTime: number;
+  dnsStart: number;
+  dnsEnd: number;
+  connectStart: number;
+  connectEnd: number;
+  sslStart: number;
+  sslEnd: number;
+  sendStart: number;
+  sendEnd: number;
+  receiveHeadersEnd: number;
+};
 
 /**
  * Request as observed via the CDP Network domain
@@ -33,7 +51,7 @@ export type NetworkRequestRecord = {
   responseHeaders?: Record<string, string>;
   mimeType?: string;
   protocol?: string;
-  timing?: Protocol.Network.ResourceTiming;
+  timing?: ResourceTiming;
   fromCache?: boolean;
 
   /**

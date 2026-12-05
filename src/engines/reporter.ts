@@ -11,7 +11,6 @@ import {
   type TestStep,
 } from '@playwright/test/reporter';
 import {
-  type Options,
   type SupportedBrowsers,
   type Hooks,
   type HookOrder,
@@ -21,11 +20,9 @@ import {
   testCaseParent,
   type ResultAccumulator,
   type PresenterWriter,
-  type BrowserDeveloperToolsClient,
   type MetricObserver,
   type MetricSampling,
   defaultDebuggingPort,
-  fixtureAttachmentName,
   type Metric,
   type TargetMetric,
   type BudgetSample,
@@ -35,15 +32,18 @@ import {
   type RunMetadata,
 } from '../types/index.js';
 import {
+  type Options,
+  type BrowserDeveloperToolsClient,
+} from '../browsers/options.js';
+import {
+  fixtureAttachmentName,
+} from '../fixture/constants.js';
+import {
   evaluateBudgets,
   formatBudgetViolation,
   validateBudgetRules,
   resolveConditions,
-  buildTestCaseIdentifier,
-  buildTestPerformance,
-  buildTestStepIdentifier,
   Logger,
-  createStepFilter,
   collectRunMetadata,
   performanceScore,
 } from '../helpers/index.js';
@@ -53,6 +53,16 @@ import {
 import {
   type BrowserClient,
 } from '../browsers/client.js';
+import {
+  buildTestCaseIdentifier,
+  buildTestPerformance,
+} from './test-case.js';
+import {
+  buildTestStepIdentifier,
+} from './test-step.js';
+import {
+  createStepFilter,
+} from './step-selection.js';
 import {
   MetricsEngine,
 } from './index.js';

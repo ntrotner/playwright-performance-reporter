@@ -1,9 +1,11 @@
 import type CDP from 'chrome-remote-interface';
 import type Protocol from 'devtools-protocol/types/protocol';
 import {
-  type ChromiumMetricObserver,
   type Metric,
 } from '../../../types/index.js';
+import {
+  type ChromiumMetricObserver,
+} from '../../options.js';
 
 /**
  * Options for the WebVitalsObserver

@@ -6,9 +6,11 @@ import {
   type SupportedBrowsers,
   type HookOrder,
   type TargetMetric,
-  type ChromiumMetricObserver,
   type AppliedConditions,
 } from '../../types/index.js';
+import {
+  type ChromiumMetricObserver,
+} from '../options.js';
 import {
   Lock,
   Logger,

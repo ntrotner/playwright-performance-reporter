@@ -6,8 +6,10 @@ import {
 import {
   classifyMetric,
   ignoredMetrics,
-  metricUnit,
 } from '../../src/presenters/comparison-presenter/constants.js';
+import {
+  metricUnit,
+} from '../../src/helpers/index.js';
 import {
   ChromiumCDPFixture,
 } from '../fixtures/chromium-cdp.fixture.js';

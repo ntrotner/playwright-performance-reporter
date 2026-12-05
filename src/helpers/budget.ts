@@ -1,11 +1,4 @@
 import {
-  metricUnit,
-} from '../presenters/comparison-presenter/constants.js';
-import {
-  median,
-  percentile,
-} from '../presenters/comparison-presenter/comparison.js';
-import {
   type BudgetAggregate,
   type BudgetRule,
   type BudgetSample,
@@ -14,6 +7,11 @@ import {
 import {
   Logger,
 } from './logger.js';
+import {
+  median,
+  metricUnit,
+  percentile,
+} from './statistics.js';
 
 /**
  * Convert a glob pattern with `*` and `?` wildcards into an anchored regular expression

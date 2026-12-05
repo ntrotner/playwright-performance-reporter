@@ -1,18 +1,16 @@
 import type CDP from 'chrome-remote-interface';
 import {
-  type ChromiumMetricObserver,
   type Metric,
+  type RecordedRequest,
 } from '../../../types/index.js';
 import {
   assignConfig,
   globToRegExp,
+  percentile,
 } from '../../../helpers/index.js';
 import {
-  percentile,
-} from '../../../presenters/comparison-presenter/comparison.js';
-import {
-  type RecordedRequest,
-} from '../../../fixture/request-recorder.js';
+  type ChromiumMetricObserver,
+} from '../../options.js';
 
 /**
  * Endpoint with its own duration metric

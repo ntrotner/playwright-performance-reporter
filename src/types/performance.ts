@@ -1,4 +1,3 @@
-import type CDP from 'chrome-remote-interface';
 import {
   type AppliedConditions,
 } from './conditions.js';
@@ -24,11 +23,30 @@ export enum HookOrderToMeasurementOffsetOrder {
 export type Metric = Record<string, string | number>;
 
 /**
+ * Unit of a metric value
+ */
+export type MetricUnit = 'bytes' | 'ms' | 's' | 'count' | 'score';
+
+/**
+ * Browser target a metric was taken from, e.g. a page.
+ * Same shape as the target of the Chrome DevTools Protocol, declared here so the types stay free of it.
+ */
+type MetricTarget = {
+  description: string;
+  devtoolsFrontendUrl: string;
+  id: string;
+  title: string;
+  type: string;
+  url: string;
+  webSocketDebuggerUrl: string;
+};
+
+/**
  * Metric type specific for targets
  */
 export type TargetMetric = {
   metric: Metric;
-} & Partial<CDP.Target>;
+} & Partial<MetricTarget>;
 
 /**
  * Common interface to expose performance metrics during a timeframe
@@ -119,5 +137,3 @@ export type OnSamplingMeasure<T> = (accumulator: Metric, developmentTools: T) =>
  * Stop metric measurement and write the result into the storage
  */
 export type OnStopMeasure<T> = (accumulator: Metric, developmentTools: T) => Promise<void>;
-
-export {type default as CDP} from 'chrome-remote-interface';

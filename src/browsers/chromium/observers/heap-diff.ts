@@ -2,18 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type CDP from 'chrome-remote-interface';
 import {
-  type ChromiumMetricObserver,
   type Metric,
 } from '../../../types/index.js';
+import {
+  type ChromiumMetricObserver,
+} from '../../options.js';
 import {
   nativeChromiumPlugins,
 } from '../plugins/index.js';
 import {
   assignConfig,
+} from '../../../helpers/index.js';
+import {
   diffHeapSnapshots,
   heapSnapshotIds,
   takeHeapSnapshot,
-} from '../../../helpers/index.js';
+} from '../heap-snapshot.js';
 
 /**
  * Options for the HeapDiffObserver

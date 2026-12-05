@@ -24,10 +24,12 @@ import {
   registerRequestSource,
 } from '../browsers/chromium/observers/request-timing.js';
 import {
-  type Options,
   type PresenterWriter,
   type ResultAccumulator,
 } from '../types/index.js';
+import {
+  type Options,
+} from '../browsers/options.js';
 import {
   resolveConditions,
 } from '../helpers/conditions.js';

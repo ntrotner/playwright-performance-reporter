@@ -1,4 +1,4 @@
-import {buildTestStepIdentifier} from '../../src/helpers';
+import {buildTestStepIdentifier} from '../../src/engines/test-step.js';
 
 describe('TestStep helpers', () => {
   describe('buildTestStepIdentifier', () => {

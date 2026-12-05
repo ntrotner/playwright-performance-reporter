@@ -1,10 +1,12 @@
 import type CDP from 'chrome-remote-interface';
 import type Protocol from 'devtools-protocol';
 import {
-  type ChromiumMetricObserver,
   type Metric,
   type ObserverOptions,
 } from '../../../types/index.js';
+import {
+  type ChromiumMetricObserver,
+} from '../../options.js';
 import {
   nativeChromiumPlugins,
 } from '../plugins/index.js';

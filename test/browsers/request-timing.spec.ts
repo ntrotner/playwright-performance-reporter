@@ -12,11 +12,13 @@ import {
 } from '../../src/browsers/chromium/session-client.js';
 import {
   classifyMetric,
-  metricUnit,
 } from '../../src/presenters/comparison-presenter/constants.js';
 import {
+  metricUnit,
+} from '../../src/helpers/index.js';
+import {
   type RecordedRequest,
-} from '../../src/fixture/request-recorder.js';
+} from '../../src/types/index.js';
 
 const request = (url: string, duration: number, extra: Partial<RecordedRequest> = {}): RecordedRequest => ({
   url, method: 'GET', status: 200, resourceType: 'fetch', startTime: 0, duration, failed: false, api: false, ...extra,

@@ -194,7 +194,7 @@ onEnd         ─► presenter.close(); and presenter.delete() if the run failed
 
 ## Configuration reference
 
-The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`src/types/options.ts`](src/types/options.ts)).
+The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`src/browsers/options.ts`](src/browsers/options.ts)).
 
 ### `Options`
 
@@ -1028,8 +1028,9 @@ src/
   browsers/chromium/observers/    # native observers (register new ones in observers/index.ts)
   browsers/chromium/plugins/      # CDP domain plugins (register in plugins/index.ts)
   browsers/{firefox,webkit}/      # stub clients
+  browsers/options.ts             # Options, defaultOptions and the browser specific observer types
   presenters/                     # json-chunk, json-aggregate, timeline-data, chart, comparison (register in presenters/index.ts)
-  types/                          # Options, MetricObserver, PerformanceMetrics, ResultAccumulator
+  types/, helpers/                # shared types and helpers, free of Playwright and the DevTools types: MetricObserver, PerformanceMetrics, ResultAccumulator
 test/                             # Jest unit tests (*.spec.ts) and fixtures
 example/                          # runnable Playwright project using ../lib
 docs/images/                      # README screenshots

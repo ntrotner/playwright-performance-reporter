@@ -1,8 +1,10 @@
 import {
   type SupportedBrowsers,
   type TargetMetric,
-  type FirefoxMetricObserver,
 } from '../../types/index.js';
+import {
+  type FirefoxMetricObserver,
+} from '../options.js';
 import {
   type BrowserClient,
 } from '../client.js';

@@ -1,3 +1,7 @@
+import {
+  type MetricUnit,
+} from '../../types/index.js';
+
 /**
  * Options for comparison presenter
  */
@@ -97,11 +101,6 @@ export type ComparisonPresenterOptions = {
  * - total: measured once for the whole entity (cpu profile), compared as is
  */
 export type MetricKind = 'cumulative' | 'gauge' | 'total';
-
-/**
- * Unit of a metric value
- */
-export type MetricUnit = 'bytes' | 'ms' | 's' | 'count' | 'score';
 
 /**
  * Condensed value of a metric for an entity in a single run

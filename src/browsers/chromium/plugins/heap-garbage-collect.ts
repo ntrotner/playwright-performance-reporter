@@ -1,6 +1,6 @@
 import {
   type ChromiumMeasurePlugin,
-} from '../../../types/index.js';
+} from '../../options.js';
 
 /**
  * Triggers the heap gargabe collection.

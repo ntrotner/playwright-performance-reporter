@@ -5,7 +5,7 @@ import {
 } from '../../src/index.js';
 import {
   metricUnit,
-} from '../../src/presenters/comparison-presenter/constants.js';
+} from '../../src/helpers/index.js';
 import {
   type ResourceTimingResult,
 } from '../../src/browsers/chromium/observers/resource-timing.js';

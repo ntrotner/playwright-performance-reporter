@@ -8,11 +8,13 @@ import type {
 } from '@playwright/test';
 import {
   defaultDebuggingPort,
-  fixtureAttachmentName,
 } from '../types/constants.js';
 import {
   type Options,
-} from '../types/index.js';
+} from '../browsers/options.js';
+import {
+  fixtureAttachmentName,
+} from './constants.js';
 import {
   PerformanceCollector,
 } from './collector.js';

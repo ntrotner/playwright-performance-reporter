@@ -4,7 +4,7 @@ import {
   forEachHeapNode,
   heapSnapshotIds,
   takeHeapSnapshot,
-} from '../../src/helpers/index.js';
+} from '../../src/browsers/chromium/heap-snapshot.js';
 
 type Node = [type: number, name: number, id: number, selfSize: number, detachedness: number];
 
