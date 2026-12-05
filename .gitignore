@@ -122,6 +122,10 @@ dist
 # Compiled code
 lib/
 
+# Copied from the root while packing the reporter
+packages/playwright-performance-reporter/README.md
+packages/playwright-performance-reporter/LICENSE
+
 # Test code
 performance-report*.json
 

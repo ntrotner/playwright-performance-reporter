@@ -8,16 +8,16 @@ Welcome to the **playwright-performance-reporter** project! This document provid
 
 ## Project Structure
 
-The project is organized as follows:
+The repository is the `test-metrics` npm workspace (`workspaces: ["packages/*"]`, one root `package-lock.json`). Only `playwright-performance-reporter` is published; the other packages are private and inlined into its build.
 
-- **`src/`**: Contains the core source code of the reporter.
-  - **`browsers/`**: Browser-specific implementations and metric observers.
-  - **`presenters/`**: Logic for presenting and writing the collected metrics (e.g., JSON, HTML charts).
-  - **`types/`**: Shared TypeScript types and interfaces.
-- **`test/`**: Unit tests for the library.
+- **`packages/core/`** (`@test-metrics/core`): Shared types (`src/types/`) and helpers (`src/helpers/`). Imports neither Playwright nor the DevTools protocol.
+- **`packages/engine/`** (`@test-metrics/engine`): Browser clients, metric observers and plugins (`src/browsers/`), the metrics engine (`src/metrics.ts`), `Options` and `defaultOptions` (`src/browsers/options.ts`).
+- **`packages/presenters/`** (`@test-metrics/presenters`): Presenters that write the collected metrics (JSON, Markdown, HTML charts, comparison).
+- **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter.ts`), the fixture (`src/fixture/`) and the public exports (`src/index.ts`). `npm run build` bundles it with tsdown into `lib/`, inlining the private packages.
+- **Specs** sit next to the file they test (`foo.ts` / `foo.spec.ts`); shared test doubles are `*.fixture.ts`. Packages import each other by name, never by a relative path; inside the repository the names resolve to the sources through the `@test-metrics/source` export condition.
+- **`scripts/`**: Plain Node scripts, e.g. `check-version.mjs` of the manual release.
 - **`example/`**: A complete, runnable simulation of how the reporter integrates with a Playwright project.
-- **`lib/`**: Compiled JavaScript and type definitions (generated after `npm run build`).
-- **`package.json`**: Defines dependencies, build scripts, and metadata.
+- **`package.json`**: The private root of the workspace with the tooling (Jest, xo, TypeScript, husky).
 - **`README.md`**: The main user-facing documentation.
 
 ## Core Features & Configuration
@@ -51,7 +51,7 @@ npm run test
 ```
 
 **What this command does:**
-1. Navigates to the parent directory to install dependencies and build the library (`npm install && npm run build`).
+1. Navigates to the parent directory to install dependencies and build the reporter (`npm install && npm run build`, writing `packages/playwright-performance-reporter/lib/`).
 2. Navigates back to the `example` directory.
 3. Executes Playwright tests (`playwright test`).
 

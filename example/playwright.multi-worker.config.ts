@@ -1,6 +1,6 @@
 import {defineConfig, devices} from '@playwright/test';
-import type {Options} from '../lib';
-import {nativeChromiumObservers, nativePresenters} from '../lib';
+import type {Options} from '../packages/playwright-performance-reporter/lib';
+import {nativeChromiumObservers, nativePresenters} from '../packages/playwright-performance-reporter/lib';
 
 const PlaywrightPerformanceReporterOptions: Options = {
   deleteOnFailure: false,
@@ -35,7 +35,7 @@ export default defineConfig({
   workers: 3,
   reporter: [
     ['list'],
-    ['../lib', PlaywrightPerformanceReporterOptions],
+    ['../packages/playwright-performance-reporter/lib', PlaywrightPerformanceReporterOptions],
   ],
   projects: [
     {

@@ -194,7 +194,7 @@ onEnd         ─► presenter.close(); and presenter.delete() if the run failed
 
 ## Configuration reference
 
-The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`src/browsers/options.ts`](src/browsers/options.ts)).
+The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`packages/engine/src/browsers/options.ts`](packages/engine/src/browsers/options.ts)).
 
 ### `Options`
 
@@ -518,7 +518,7 @@ Values are compared in the native unit of the metric:
 
 ## Chromium observers
 
-The observers are available as `nativeChromiumObservers.<name>`. Each one is a class, so create instances with `new`. The sources are in [`src/browsers/chromium/observers/`](src/browsers/chromium/observers/).
+The observers are available as `nativeChromiumObservers.<name>`. Each one is a class, so create instances with `new`. The sources are in [`packages/engine/src/browsers/chromium/observers/`](packages/engine/src/browsers/chromium/observers/).
 
 | Observer                | Measures                                                                                                                                         | Output keys in `metric`                                                                                                                                                                                                                                                                                       | Units                                                                                                                                         | Hooks with data                       | Constructor options                                                                  |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|--------------------------------------------------------------------------------------|
@@ -593,7 +593,7 @@ Notes:
 
 ## Presenters
 
-The presenters are available as `nativePresenters.<name>`. The sources are in [`src/presenters/`](src/presenters/).
+The presenters are available as `nativePresenters.<name>`. The sources are in [`packages/presenters/src/`](packages/presenters/src/).
 
 | Presenter               | Output                                                                                     | Constructor options                                  |
 |-------------------------|--------------------------------------------------------------------------------------------|------------------------------------------------------|
@@ -723,7 +723,7 @@ Run the same runner type for every run, as the comparison is only meaningful on 
 
 ## Output format
 
-All types are exported from the package root and live in [`src/types/`](src/types/).
+All types are exported from the package root and live in [`packages/core/src/types/`](packages/core/src/types/) and [`packages/engine/src/browsers/options.ts`](packages/engine/src/browsers/options.ts).
 
 ### JSON chunk format
 
@@ -871,7 +871,7 @@ The output is compact JSON unless `pretty: true` is set.
 | `changes[].kind`     | `cumulative` (counters and durations, compared by growth within the step), `gauge` (point-in-time values, time-weighted mean), `total` (CPU profile and Web Vitals, compared as is) |
 | `changes[].unit`     | `bytes`, `ms`, `s`, `count`, `score`                                                                                           |
 
-The full type is `ComparisonReport` in [`src/presenters/comparison-presenter/types.ts`](src/presenters/comparison-presenter/types.ts).
+The full type is `ComparisonReport` in [`packages/presenters/src/comparison-presenter/types.ts`](packages/presenters/src/comparison-presenter/types.ts).
 
 ## Extending
 
@@ -915,7 +915,7 @@ export class DomElementCount implements ChromiumMetricObserver {
 }
 ```
 
-Register it like a native observer: `onTestStep: {metrics: [new DomElementCount()]}`. If an observer throws, its measurement for that target is skipped. Use [`all-performance-metrics.ts`](src/browsers/chromium/observers/all-performance-metrics.ts) and [`cpu-profiler.ts`](src/browsers/chromium/observers/cpu-profiler.ts) as references.
+Register it like a native observer: `onTestStep: {metrics: [new DomElementCount()]}`. If an observer throws, its measurement for that target is skipped. Use [`all-performance-metrics.ts`](packages/engine/src/browsers/chromium/observers/all-performance-metrics.ts) and [`cpu-profiler.ts`](packages/engine/src/browsers/chromium/observers/cpu-profiler.ts) as references.
 
 ### Custom presenter
 
@@ -1014,44 +1014,50 @@ Pass `{triggerGarbageCollectionOnObserve: true}` to the heap observers. Consider
 
 Read [`AGENTS.md`](AGENTS.md) first. It describes the project and the `example/` simulation.
 
-Project layout:
+Project layout (an npm workspace; only `playwright-performance-reporter` is published, the other packages are private and bundled into it):
 
 ```text
-src/
-  index.ts                        # public exports: default reporter, nativeChromiumObservers, nativeChromiumPlugins, nativePresenters, types
-  fixture/index.ts                # `playwright-performance-reporter/fixture`: perWorkerDebuggingPort, withPerformance
-  fixture/collector.ts            # fixture mode: measures a test inside its worker via a worker local reporter
-  browsers/chromium/session-client.ts # chrome-remote-interface style client on Playwright CDP sessions
-  engines/reporter.ts             # Playwright Reporter: hooks, sampling timers, presenter fan-out
-  engines/metrics.ts              # selects the browser client
-  browsers/chromium/client.ts     # CDP connection, target discovery, plugin execution
-  browsers/chromium/observers/    # native observers (register new ones in observers/index.ts)
-  browsers/chromium/plugins/      # CDP domain plugins (register in plugins/index.ts)
-  browsers/{firefox,webkit}/      # stub clients
-  browsers/options.ts             # Options, defaultOptions and the browser specific observer types
-  presenters/                     # json-chunk, json-aggregate, timeline-data, chart, comparison (register in presenters/index.ts)
-  types/, helpers/                # shared types and helpers, free of Playwright and the DevTools types: MetricObserver, PerformanceMetrics, ResultAccumulator
-test/                             # Jest unit tests (*.spec.ts) and fixtures
-example/                          # runnable Playwright project using ../lib
+packages/
+  core/src/
+    types/                        # Options building blocks, MetricObserver, PerformanceMetrics, ResultAccumulator
+    helpers/                      # shared helpers, free of Playwright and the DevTools protocol
+  engine/src/
+    browsers/options.ts           # Options, defaultOptions and the browser specific observer types
+    browsers/chromium/client.ts   # CDP connection, target discovery, plugin execution
+    browsers/chromium/session-client.ts # chrome-remote-interface style client on Playwright CDP sessions
+    browsers/chromium/observers/  # native observers (register new ones in observers/index.ts)
+    browsers/chromium/plugins/    # CDP domain plugins (register in plugins/index.ts)
+    browsers/{firefox,webkit}/    # stub clients
+    metrics.ts                    # selects the browser client
+  presenters/src/                 # json-chunk, json-aggregate, timeline-data, chart, comparison, ... (register in index.ts)
+  playwright-performance-reporter/
+    src/index.ts                  # public exports: default reporter, nativeChromiumObservers, nativeChromiumPlugins, nativePresenters, types
+    src/reporter.ts               # Playwright Reporter: hooks, sampling timers, presenter fan-out
+    src/fixture/index.ts          # `playwright-performance-reporter/fixture`: perWorkerDebuggingPort, withPerformance
+    src/fixture/collector.ts      # fixture mode: measures a test inside its worker via a worker local reporter
+    lib/                          # build output (tsdown)
+scripts/                          # plain Node scripts, e.g. the version check of the release
+example/                          # runnable Playwright project using the built reporter
 docs/images/                      # README screenshots
 ```
+
+Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`). Packages import each other by name (`@test-metrics/core`, ...), which resolves to their sources inside the repository.
 
 Commands (run from the repo root):
 
 | Command                       | Purpose                                                         |
 |-------------------------------|-----------------------------------------------------------------|
-| `npm ci`                      | Install dependencies                                            |
-| `npm run build`               | Compile `src/` to `lib/` (`tsconfig.build.json`)                |
-| `npm run typecheck`           | `tsc --noEmit`                                                  |
+| `npm ci`                      | Install dependencies and link the workspace packages            |
+| `npm run build`               | Bundle the reporter into `packages/playwright-performance-reporter/lib/` (tsdown) |
+| `npm run typecheck`           | `tsc --noEmit` over all packages and their specs                |
 | `npm test`                    | Jest with coverage, then the `scripts/` specs (`node --test`)   |
-| `npm run lint`                | xo on `src/`. **Applies fixes** (`--fix`)                       |
-| `npm run lint:tests`          | xo on `test/`. **Applies fixes** (`--fix`)                      |
-| `cd example && npm run test`  | Build the library and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
+| `npm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |
+| `cd example && npm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
 
 Conventions:
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...). Releases are started by hand: the `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing.
-- New observers and presenters need an entry in their `index.ts` map, a unit test in `test/`, and a row in the tables of this README.
+- New observers and presenters need an entry in their `index.ts` map, a spec next to them (`*.spec.ts`), and a row in the tables of this README.
 
 ## License
 

@@ -40,12 +40,12 @@ jobs:
         run: npm test
       # The version is set inside the runner only, the committed version stays 0.0.0
       - name: Set version
-        run: npm pkg set version="$VERSION"
+        run: npm pkg set version="$VERSION" -w playwright-performance-reporter
       # Publish before tagging: a failed tag can be redone, a published version cannot
       - name: Publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish
+        run: npm publish -w playwright-performance-reporter
       - name: Tag
         run: |
           git tag "v$VERSION"

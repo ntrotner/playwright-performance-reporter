@@ -7,7 +7,7 @@ export default defineConfig({
   workers: 3,
   reporter: [
     ['list'],
-    ['../lib', performanceOptions],
+    ['../packages/playwright-performance-reporter/lib', performanceOptions],
   ],
   projects: [
     {

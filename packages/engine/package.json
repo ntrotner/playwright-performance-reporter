@@ -1,0 +1,25 @@
+{
+  "name": "@test-metrics/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser clients, metric observers and plugins that measure via the Chrome DevTools Protocol",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@test-metrics/source": "./src/index.ts"
+    },
+    "./testing": {
+      "@test-metrics/source": "./src/testing.fixture.ts"
+    }
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@test-metrics/core": "0.0.0",
+    "@types/chrome-remote-interface": "^0.33.0",
+    "chrome-remote-interface": "^0.34.0",
+    "devtools-protocol": "0.0.1173815"
+  },
+  "devDependencies": {
+    "@test-metrics/presenters": "0.0.0"
+  }
+}

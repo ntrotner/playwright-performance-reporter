@@ -1,0 +1,16 @@
+{
+  "name": "@test-metrics/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Types and helpers shared by the test-metrics packages, free of Playwright and the DevTools protocol",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@test-metrics/source": "./src/index.ts"
+    },
+    "./testing": {
+      "@test-metrics/source": "./src/testing.fixture.ts"
+    }
+  },
+  "license": "MIT"
+}
