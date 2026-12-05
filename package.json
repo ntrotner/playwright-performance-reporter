@@ -23,7 +23,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ntrotner/playwright-performance-reporter.git"
+    "url": "git+https://github.com/ntrotner/test-metrics.git"
   },
   "license": "MIT",
   "author": {
@@ -35,9 +35,9 @@
     "node": ">=20.0"
   },
   "bugs": {
-    "url": "https://github.com/ntrotner/playwright-performance-reporter/issues"
+    "url": "https://github.com/ntrotner/test-metrics/issues"
   },
-  "homepage": "https://github.com/ntrotner/playwright-performance-reporter#readme",
+  "homepage": "https://github.com/ntrotner/test-metrics#readme",
   "devDependencies": {
     "@ryansonshine/commitizen": "^4.2.8",
     "@ryansonshine/cz-conventional-changelog": "^3.3.4",

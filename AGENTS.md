@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Welcome to the **playwright-performance-reporter** project! This document provides an overview of the project structure, how the library works, and how to run a full simulation.
+Welcome to **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/ntrotner/test-metrics)), the repository of the **playwright-performance-reporter** package! This document provides an overview of the project structure, how the library works, and how to run a full simulation.
 
 ## Overview
 

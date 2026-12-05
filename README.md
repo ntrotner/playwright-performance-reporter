@@ -1,7 +1,7 @@
 # playwright-performance-reporter
 
-[![Release](https://github.com/ntrotner/playwright-performance-reporter/actions/workflows/release.yml/badge.svg)](https://github.com/ntrotner/playwright-performance-reporter/actions/workflows/release.yml)
-[![codecov](https://codecov.io/github/ntrotner/playwright-performance-reporter/graph/badge.svg?token=3UGRT92UT9)](https://codecov.io/github/ntrotner/playwright-performance-reporter)
+[![Release](https://github.com/ntrotner/test-metrics/actions/workflows/release.yml/badge.svg)](https://github.com/ntrotner/test-metrics/actions/workflows/release.yml)
+[![codecov](https://codecov.io/github/ntrotner/test-metrics/graph/badge.svg?token=3UGRT92UT9)](https://codecov.io/github/ntrotner/test-metrics)
 [![version](https://img.shields.io/npm/v/playwright-performance-reporter.svg?style=flat-square)](https://www.npmjs.com/package/playwright-performance-reporter)
 
 > A Playwright reporter that collects performance metrics from the browser dev tools (Chrome DevTools Protocol) while your tests run, and writes them as JSON, interactive HTML charts and run-over-run regression reports.
