@@ -3,11 +3,11 @@ import {
   type NetworkPresetName,
   type NetworkProfile,
   type ThrottlingOptions,
-} from '../types/index.js';
+} from '../../../types/index.js';
 // Imported from its module, as the types index loads the observers, which depend on the helpers
 import {
   networkPresetNames,
-} from '../types/conditions.js';
+} from '../../../types/conditions.consts.js';
 
 /**
  * Network profiles of Chrome DevTools and Lighthouse

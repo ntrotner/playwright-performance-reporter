@@ -1,7 +1,7 @@
 import type CDP from 'chrome-remote-interface';
 import {
   LockFixture,
-} from '@test-metrics/core/testing';
+} from '@test-metrics/core/fixtures';
 import {
   nativeChromiumObservers,
 } from './observers/index.js';

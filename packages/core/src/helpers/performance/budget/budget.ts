@@ -3,15 +3,15 @@ import {
   type BudgetRule,
   type BudgetSample,
   type BudgetViolation,
-} from '../types/index.js';
+} from '../../../types/index.js';
 import {
   Logger,
-} from './logger.js';
+} from '../../platform/logger/index.js';
 import {
   median,
   metricUnit,
   percentile,
-} from './statistics.js';
+} from '../statistics/index.js';
 
 /**
  * Convert a glob pattern with `*` and `?` wildcards into an anchored regular expression

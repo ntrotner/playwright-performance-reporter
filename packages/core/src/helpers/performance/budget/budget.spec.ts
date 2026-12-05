@@ -1,12 +1,14 @@
 import {
   type BudgetRule,
   type BudgetSample,
-} from '../types/index.js';
+} from '../../../types/index.js';
+import {
+  Logger,
+} from '../../platform/logger/index.js';
 import {
   evaluateBudgets,
   formatBudgetViolation,
   globToRegExp,
-  Logger,
   validateBudgetRules,
 } from './index.js';
 

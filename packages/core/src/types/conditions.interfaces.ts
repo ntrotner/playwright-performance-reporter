@@ -1,3 +1,7 @@
+import {
+  type networkPresetNames,
+} from './conditions.consts.js';
+
 /**
  * Custom network throughput and latency
  */
@@ -18,10 +22,6 @@ export type NetworkProfile = {
   uploadKilobitsPerSecond: number;
 };
 
-/**
- * Names of the predefined network profiles
- */
-export const networkPresetNames = ['slow-3g', 'fast-3g', 'slow-4g', 'fast-4g', 'offline'] as const;
 export type NetworkPresetName = typeof networkPresetNames[number];
 
 /**

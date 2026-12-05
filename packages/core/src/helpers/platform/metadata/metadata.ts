@@ -5,7 +5,7 @@ import os from 'node:os';
 import process from 'node:process';
 import {
   type RunMetadata,
-} from '../types/index.js';
+} from '../../../types/index.js';
 
 /**
  * Commit, branch and run of the CI provider, if the run is in CI

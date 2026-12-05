@@ -8,8 +8,8 @@
     ".": {
       "@test-metrics/source": "./src/index.ts"
     },
-    "./testing": {
-      "@test-metrics/source": "./src/testing.fixture.ts"
+    "./fixtures": {
+      "@test-metrics/source": "./src/fixtures.ts"
     }
   },
   "license": "MIT"

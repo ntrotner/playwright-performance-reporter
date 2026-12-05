@@ -1,21 +1,6 @@
 import {
   type AppliedConditions,
-} from './conditions.js';
-
-export enum HookOrderToMetricOrder {
-  onStart = 'startMetrics',
-  onStop = 'stopMetrics',
-}
-
-export enum HookOrderToMeasurementOrder {
-  onStart = 'startMeasurement',
-  onStop = 'endMeasurement',
-}
-
-export enum HookOrderToMeasurementOffsetOrder {
-  onStart = 'startMeasurementOffset',
-  onStop = 'endMeasurementOffset',
-}
+} from './conditions.interfaces.js';
 
 /**
  * Common metric type

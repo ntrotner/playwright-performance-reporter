@@ -1,6 +1,6 @@
 import {
   type ThrottlingOptions,
-} from '../types/index.js';
+} from '../../../types/index.js';
 import {
   networkPresets,
   resolveConditions,

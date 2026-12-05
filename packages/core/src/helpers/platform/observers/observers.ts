@@ -2,7 +2,7 @@ import {
   type GarbageCollectorObserverOptions,
   type MeasurePlugin,
   type MetricObserver,
-} from '../types/index.js';
+} from '../../../types/index.js';
 
 /**
  * Generic function to enhance plugins
