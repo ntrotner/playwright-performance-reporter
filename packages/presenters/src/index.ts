@@ -1,27 +1,27 @@
 import {
   JsonChunkPresenter,
-} from './json-chunk-presenter/index.js';
+} from './json-chunk/index.js';
 import {
   JsonAggregatePresenter,
-} from './json-aggregate-presenter/index.js';
+} from './json-aggregate/index.js';
 import {
   ChartPresenter,
-} from './chart-presenter/index.js';
+} from './chart/index.js';
 import {
   TimelineDataPresenter,
-} from './timeline-data-presenter/index.js';
+} from './timeline-data/index.js';
 import {
   ComparisonPresenter,
-} from './comparison-presenter/index.js';
+} from './comparison/index.js';
 import {
   StatisticsPresenter,
-} from './statistics-presenter/index.js';
+} from './statistics/index.js';
 import {
   MarkdownSummaryPresenter,
-} from './markdown-summary-presenter/index.js';
+} from './markdown-summary/index.js';
 import {
   WaterfallPresenter,
-} from './waterfall-presenter/index.js';
+} from './waterfall/index.js';
 
 export const nativePresenters = {
   jsonChunkPresenter: JsonChunkPresenter,
@@ -34,12 +34,12 @@ export const nativePresenters = {
   waterfallPresenter: WaterfallPresenter,
 } as const;
 
-export type * from './comparison-presenter/types.js';
-export type * from './statistics-presenter/types.js';
-export type * from './markdown-summary-presenter/types.js';
-export type * from './waterfall-presenter/types.js';
-export type * from './json-aggregate-presenter/types.js';
+export type * from './comparison/comparison.interfaces.js';
+export type * from './statistics/statistics.interfaces.js';
+export type * from './markdown-summary/markdown-summary.interfaces.js';
+export type * from './waterfall/waterfall.interfaces.js';
+export type * from './json-aggregate/json-aggregate.interfaces.js';
 export {
   classifyMetric,
   ignoredMetrics,
-} from './comparison-presenter/constants.js';
+} from './comparison/comparison.consts.js';
