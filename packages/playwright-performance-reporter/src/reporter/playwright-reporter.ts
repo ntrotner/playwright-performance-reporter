@@ -49,17 +49,17 @@ import {
 } from '@test-metrics/presenters';
 import {
   fixtureAttachmentName,
-} from './fixture/constants.js';
+} from '../fixture/attachments.consts.js';
 import {
   buildTestCaseIdentifier,
   buildTestPerformance,
-} from './test-case.js';
+} from '../helpers/platform/test-case/index.js';
 import {
   buildTestStepIdentifier,
-} from './test-step.js';
+} from '../helpers/platform/test-step/index.js';
 import {
   createStepFilter,
-} from './step-selection.js';
+} from '../helpers/platform/step-selection/index.js';
 
 /**
  * Playwright hook of a measurement

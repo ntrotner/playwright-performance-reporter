@@ -62,5 +62,5 @@ export {
 } from '@test-metrics/metrics-engine';
 export {
   fixtureAttachmentName,
-} from './fixture/constants.js';
-export {PerformanceReporter as default} from './reporter.js';
+} from './fixture/attachments.consts.js';
+export {PerformanceReporter as default} from './reporter/playwright-reporter.js';

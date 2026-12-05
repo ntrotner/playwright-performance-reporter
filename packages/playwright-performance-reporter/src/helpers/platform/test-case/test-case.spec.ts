@@ -4,7 +4,7 @@ import type {
 import {
   buildTestCaseIdentifier,
   buildTestPerformance,
-} from './test-case.js';
+} from './index.js';
 
 describe('TestCase helpers', () => {
   describe('buildTestPerformance', () => {

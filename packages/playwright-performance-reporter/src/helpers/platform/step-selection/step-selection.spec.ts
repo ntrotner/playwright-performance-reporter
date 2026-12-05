@@ -6,7 +6,7 @@ import {
 } from '@test-metrics/core';
 import {
   createStepFilter,
-} from './step-selection.js';
+} from './index.js';
 
 const step = (category: string, title: string, parent?: TestStep) => ({category, title, parent}) as unknown as TestStep;
 

@@ -14,7 +14,7 @@ import {
 } from '@test-metrics/metrics-engine';
 import {
   fixtureAttachmentName,
-} from './constants.js';
+} from './attachments.consts.js';
 import {
   PerformanceCollector,
 } from './collector.js';

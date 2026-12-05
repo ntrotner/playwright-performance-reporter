@@ -34,7 +34,7 @@ import {
 import PlaywrightPerformanceReporter, {
   nativeChromiumObservers,
   nativePresenters,
-} from './index.js';
+} from '../index.js';
 
 const mockSuite: Suite = {
   allTests(): TestCase[] {

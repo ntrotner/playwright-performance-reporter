@@ -3,7 +3,7 @@ import type {
 } from '@playwright/test/reporter';
 import {
   buildTestStepIdentifier,
-} from './test-step.js';
+} from './index.js';
 
 describe('TestStep helpers', () => {
   describe('buildTestStepIdentifier', () => {

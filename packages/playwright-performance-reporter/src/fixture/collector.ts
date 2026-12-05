@@ -26,7 +26,7 @@ import {
 } from '@test-metrics/core';
 import {
   PerformanceReporter,
-} from '../reporter.js';
+} from '../reporter/playwright-reporter.js';
 import {
   RequestRecorder,
 } from './request-recorder.js';
