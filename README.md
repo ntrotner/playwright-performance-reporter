@@ -1042,14 +1042,14 @@ Commands (run from the repo root):
 | `npm ci`                      | Install dependencies                                            |
 | `npm run build`               | Compile `src/` to `lib/` (`tsconfig.build.json`)                |
 | `npm run typecheck`           | `tsc --noEmit`                                                  |
-| `npm test`                    | Jest with coverage                                              |
+| `npm test`                    | Jest with coverage, then the `scripts/` specs (`node --test`)   |
 | `npm run lint`                | xo on `src/`. **Applies fixes** (`--fix`)                       |
 | `npm run lint:tests`          | xo on `test/`. **Applies fixes** (`--fix`)                      |
 | `cd example && npm run test`  | Build the library and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
 
 Conventions:
 
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...). Releases are cut by semantic-release from `main`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...). Releases are started by hand: the `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing.
 - New observers and presenters need an entry in their `index.ts` map, a unit test in `test/`, and a row in the tables of this README.
 
 ## License
