@@ -59,5 +59,8 @@
   },
   "lint-staged": {
     "{packages,scripts}/**/*.{ts,mjs}": "xo --fix"
+  },
+  "overrides": {
+    "minimatch@^9": "^11.0.10"
   }
 }

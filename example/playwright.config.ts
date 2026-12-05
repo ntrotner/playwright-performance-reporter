@@ -1,5 +1,5 @@
 import {defineConfig, devices} from '@playwright/test';
-import type {Options, ResultAccumulator} from 'playwright-performance-reporter';
+import type {Options} from 'playwright-performance-reporter';
 import {nativeChromiumObservers, nativePresenters} from 'playwright-performance-reporter';
 
 const comparisonPresenter = new nativePresenters.comparisonPresenter({
