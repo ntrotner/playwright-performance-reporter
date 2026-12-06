@@ -30,6 +30,8 @@ jobs:
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: package-lock.json
       - name: Check version
         run: node scripts/check-version.mjs "$VERSION"
       - name: Install dependencies
