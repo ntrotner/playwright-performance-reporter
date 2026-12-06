@@ -194,7 +194,7 @@ onEnd         ─► presenter.close(); and presenter.delete() if the run failed
 
 ## Configuration reference
 
-The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`packages/metrics-engine/src/browsers/options.interfaces.ts`](packages/metrics-engine/src/browsers/options.interfaces.ts)).
+The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`packages/metrics-engine/src/types/options.interfaces.ts`](packages/metrics-engine/src/types/options.interfaces.ts)).
 
 ### `Options`
 
@@ -723,7 +723,7 @@ Run the same runner type for every run, as the comparison is only meaningful on 
 
 ## Output format
 
-All types are exported from the package root and live in [`packages/core/src/types/`](packages/core/src/types/) and [`packages/metrics-engine/src/browsers/options.interfaces.ts`](packages/metrics-engine/src/browsers/options.interfaces.ts).
+All types are exported from the package root and live in [`packages/core/src/types/`](packages/core/src/types/) and [`packages/metrics-engine/src/types/options.interfaces.ts`](packages/metrics-engine/src/types/options.interfaces.ts).
 
 ### JSON chunk format
 
@@ -1023,8 +1023,7 @@ packages/
     helpers/{performance,network,platform}/<helper>/ # shared helpers, free of Playwright and the DevTools protocol
     fixtures.ts                   # test doubles of core, `@test-metrics/core/fixtures`
   metrics-engine/src/
-    browsers/options.interfaces.ts # Options; defaultOptions in options.consts.ts
-    browsers/{clients,observers}.interfaces.ts # browser clients and the browser specific observer types
+    types/                        # options.interfaces.ts (Options), options.consts.ts (defaultOptions), browser clients and the browser specific observer types
     browsers/chromium/client.ts   # CDP connection, target discovery, plugin execution
     browsers/chromium/session-client.ts # chrome-remote-interface style client on Playwright CDP sessions
     browsers/chromium/observers/  # native observers (register new ones in observers/index.ts)

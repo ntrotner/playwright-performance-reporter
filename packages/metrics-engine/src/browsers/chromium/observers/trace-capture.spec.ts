@@ -4,7 +4,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import {
   type CDP,
-} from '../../clients.interfaces.js';
+} from '../../../types/clients.interfaces.js';
 import {
   nativeChromiumPlugins,
 } from '../plugins/index.js';

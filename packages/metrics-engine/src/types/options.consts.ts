@@ -1,6 +1,6 @@
 import {
   nativeChromiumObservers,
-} from './chromium/observers/index.js';
+} from '../browsers/chromium/observers/index.js';
 import {
   type Options,
 } from './options.interfaces.js';

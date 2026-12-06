@@ -19,7 +19,7 @@ import {
 } from '../browsers/webkit/index.js';
 import {
   type BrowserDeveloperToolsClient,
-} from '../browsers/clients.interfaces.js';
+} from '../types/clients.interfaces.js';
 
 export class MetricsEngine {
   /**

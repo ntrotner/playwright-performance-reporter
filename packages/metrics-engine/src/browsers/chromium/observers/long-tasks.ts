@@ -5,7 +5,7 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../observers.interfaces.js';
+} from '../../../types/observers.interfaces.js';
 
 /**
  * Captures main-thread long tasks and computes the Total Blocking Time of a test or step.

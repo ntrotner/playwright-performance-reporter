@@ -1,7 +1,4 @@
-export type * from './browsers/clients.interfaces.js';
-export type * from './browsers/observers.interfaces.js';
-export type * from './browsers/options.interfaces.js';
-export * from './browsers/options.consts.js';
+export * from './types/index.js';
 export type * from './browsers/client.js';
 export * from './browsers/chromium/session-client.js';
 export {

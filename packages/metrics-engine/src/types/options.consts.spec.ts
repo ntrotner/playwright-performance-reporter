@@ -2,14 +2,14 @@ import {
   type MetricSampling,
 } from '@test-metrics/core';
 import {
+  nativeChromiumObservers,
+} from '../browsers/chromium/observers/index.js';
+import {
   type Options,
 } from './options.interfaces.js';
 import {
   defaultOptions,
 } from './options.consts.js';
-import {
-  nativeChromiumObservers,
-} from './chromium/observers/index.js';
 
 describe('Options Type', () => {
   describe('defaultOptions', () => {

@@ -6,7 +6,7 @@ import {
 } from '@test-metrics/core';
 import {
   type CDP,
-} from '../../clients.interfaces.js';
+} from '../../../types/clients.interfaces.js';
 import {
   ChromiumCDPFixture,
 } from '../chromium-cdp.fixture.js';

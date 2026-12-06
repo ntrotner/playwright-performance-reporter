@@ -12,7 +12,7 @@ import {
 } from '../client.js';
 import {
   type ChromiumMetricObserver,
-} from '../observers.interfaces.js';
+} from '../../types/observers.interfaces.js';
 import {
   createThrottlingPlugin,
 } from './plugins/throttling.js';

@@ -1,6 +1,6 @@
 import {
   type ChromiumMeasurePlugin,
-} from '../../observers.interfaces.js';
+} from '../../../types/observers.interfaces.js';
 
 /**
  * Activates the `Network.*` domain in CDP

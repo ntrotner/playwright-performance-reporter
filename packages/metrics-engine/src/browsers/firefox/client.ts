@@ -4,7 +4,7 @@ import {
 } from '@test-metrics/core';
 import {
   type FirefoxMetricObserver,
-} from '../observers.interfaces.js';
+} from '../../types/observers.interfaces.js';
 import {
   type BrowserClient,
 } from '../client.js';

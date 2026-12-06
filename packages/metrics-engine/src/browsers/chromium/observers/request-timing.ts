@@ -8,7 +8,7 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../observers.interfaces.js';
+} from '../../../types/observers.interfaces.js';
 
 /**
  * Endpoint with its own duration metric

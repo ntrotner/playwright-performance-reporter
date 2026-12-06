@@ -6,7 +6,7 @@ import {
 } from '@test-metrics/core';
 import {
   type BrowserDeveloperToolsClient,
-} from './clients.interfaces.js';
+} from '../types/clients.interfaces.js';
 
 export type BrowserClient = {
   /**

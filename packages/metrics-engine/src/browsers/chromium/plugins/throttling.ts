@@ -3,7 +3,7 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMeasurePlugin,
-} from '../../observers.interfaces.js';
+} from '../../../types/observers.interfaces.js';
 
 /**
  * Convert kilobits per second into bytes per second, as expected by CDP.

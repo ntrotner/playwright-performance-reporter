@@ -7,7 +7,7 @@ import {
 } from '../browsers/client.fixture.js';
 import {
   type BrowserDeveloperToolsClient,
-} from '../browsers/clients.interfaces.js';
+} from '../types/clients.interfaces.js';
 import {
   nativeChromiumObservers,
 } from '../browsers/chromium/observers/index.js';
