@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true
+  },
+  // The inlined workspace packages are part of the program, so their declarations come from one TypeScript program
+  "include": ["src/**/*.ts", "../core/src/**/*.ts", "../metrics-engine/src/**/*.ts", "../presenters/src/**/*.ts"],
+  "exclude": ["../*/src/**/*.spec.ts", "../*/src/**/*.fixture.ts"]
+}

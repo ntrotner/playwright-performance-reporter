@@ -1,0 +1,35 @@
+name: e2e
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Catches a new Playwright release that breaks the reporter, the "latest" of the matrix
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    name: e2e (Playwright ${{ matrix.playwright-version }})
+    # Playwright 1.58 and older ship no Chromium for Ubuntu 26.04, the image ubuntu-latest points at
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version (the peer dependency's floor), the devDependency, and the newest 1.x,
+        # which scripts/e2e.mjs resolves from the npm registry when the job runs.
+        # Keep the label of the README badge in sync.
+        playwright-version: ["1.50.0", "1.58.2", "latest"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: node scripts/e2e.mjs --playwright-version=${{ matrix.playwright-version }} --with-deps

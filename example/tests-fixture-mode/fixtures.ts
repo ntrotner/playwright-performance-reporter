@@ -1,5 +1,5 @@
 import {test as base} from '@playwright/test';
-import {withPerformance} from '../../lib/fixture/index.js';
+import {withPerformance} from 'playwright-performance-reporter/worker';
 import {performanceOptions} from '../performance-options.fixture-mode';
 
 // Measures every test inside its worker, no debugging port needed

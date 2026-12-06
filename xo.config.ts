@@ -15,6 +15,8 @@ export default [
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/class-literal-property-style': 'off',
       '@typescript-eslint/no-extraneous-class': 'off',
+      // Packages import each other by name, never by a relative path into another package
+      'import-x/no-relative-packages': 'error',
     },
     space: true
   },

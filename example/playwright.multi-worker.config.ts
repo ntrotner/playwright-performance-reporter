@@ -1,10 +1,10 @@
 import {defineConfig, devices} from '@playwright/test';
-import type {Options} from '../lib';
-import {nativeChromiumObservers, nativePresenters} from '../lib';
+import type {Options} from 'playwright-performance-reporter';
+import {nativeChromiumObservers, nativePresenters} from 'playwright-performance-reporter';
 
 const PlaywrightPerformanceReporterOptions: Options = {
   deleteOnFailure: false,
-  // Connect to port 9222 + parallelIndex, matching the fixture in tests-multi-worker/fixtures.ts
+  // Connect to port 9222 + parallelIndex, matching `perWorkerDebuggingPort` in tests-multi-worker/fixtures.ts
   debuggingPort: {perWorker: true, base: 9222},
   presenters: [
     new nativePresenters.jsonAggregatePresenter({outputDir: './', outputFile: 'example-multi-worker.json'}),
@@ -35,7 +35,7 @@ export default defineConfig({
   workers: 3,
   reporter: [
     ['list'],
-    ['../lib', PlaywrightPerformanceReporterOptions],
+    ['playwright-performance-reporter', PlaywrightPerformanceReporterOptions],
   ],
   projects: [
     {

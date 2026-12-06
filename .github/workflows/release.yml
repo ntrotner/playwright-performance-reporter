@@ -1,38 +1,62 @@
 name: Release
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, without leading v (e.g. 3.15.0)"
+        required: true
+        type: string
+
+concurrency:
+  group: release
 
 jobs:
   release:
     name: Release
-    runs-on: ubuntu-latest
+    # npm test runs the e2e suite: Playwright 1.58 and older ship no Chromium for Ubuntu 26.04, the image ubuntu-latest points at
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-      pull-requests: write
+    env:
+      VERSION: ${{ inputs.version }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Check version
+        run: node scripts/check-version.mjs "$VERSION"
       - name: Install dependencies
         run: npm ci
       - name: Build
         run: npm run build
       - name: Test
         run: npm test
-      - name: Release
+      # The version is set inside the runner only, the committed version stays 0.0.0
+      - name: Set version
+        run: npm pkg set version="$VERSION" -w playwright-performance-reporter
+      # Publish before tagging: a failed tag can be redone, a published version cannot
+      - name: Publish
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npx semantic-release
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish -w playwright-performance-reporter
+      - name: Tag
+        run: |
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "v$VERSION" --verify-tag --generate-notes --title "v$VERSION"
       - name: Upload Code Coverage
         uses: codecov/codecov-action@v4.2.0
         env:

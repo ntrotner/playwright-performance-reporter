@@ -1,44 +1,30 @@
 {
-  "name": "playwright-performance-reporter",
-  "version": "0.0.0-development",
-  "description": "Measure and publish performance metrics from browser dev-tools when running playwright",
+  "name": "test-metrics",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Workspace of test-metrics: playwright-performance-reporter and the packages it is built from",
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./lib/index.d.ts",
-      "default": "./lib/index.js"
-    },
-    "./fixture": {
-      "types": "./lib/fixture/index.d.ts",
-      "default": "./lib/fixture/index.js"
-    }
-  },
-  "types": "./lib/index.d.ts",
-  "files": [
-    "lib/**/*"
+  "workspaces": [
+    "packages/*"
   ],
   "scripts": {
-    "build": "tsc --project tsconfig.build.json",
-    "clean": "rm -rf ./lib/",
+    "build": "npm run build -w playwright-performance-reporter",
+    "clean": "rm -rf ./packages/playwright-performance-reporter/lib/",
     "cm": "cz",
-    "lint": "xo ./src/ --fix",
-    "lint:tests": "xo ./test/ --fix",
+    "lint": "xo ./packages/ ./scripts/ --fix",
     "prepare": "husky install",
-    "semantic-release": "semantic-release",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:matrix": "node scripts/e2e.mjs --playwright-version=1.50.0 && node scripts/e2e.mjs --playwright-version=1.58.2 && node scripts/e2e.mjs --playwright-version=latest",
+    "test:scripts": "node --test scripts/*.spec.mjs",
+    "test:unit": "export NODE_OPTIONS='$NODE_OPTIONS --experimental-vm-modules' && jest --coverage && npm run test:scripts",
     "test:watch": "jest --watch",
-    "test": "export NODE_OPTIONS='$NODE_OPTIONS --experimental-vm-modules' && jest --coverage",
     "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ntrotner/playwright-performance-reporter.git"
+    "url": "git+https://github.com/ntrotner/test-metrics.git"
   },
-  "keywords": [
-    "playwright",
-    "playwright-typescript",
-    "reporter",
-    "chrome-devtools-protocol"
-  ],
   "license": "MIT",
   "author": {
     "name": "Nikita Trotner",
@@ -49,27 +35,18 @@
     "node": ">=20.0"
   },
   "bugs": {
-    "url": "https://github.com/ntrotner/playwright-performance-reporter/issues"
+    "url": "https://github.com/ntrotner/test-metrics/issues"
   },
-  "homepage": "https://github.com/ntrotner/playwright-performance-reporter#readme",
-  "dependencies": {
-    "@types/chrome-remote-interface": "^0.33.0",
-    "chart.js": "4.5.1",
-    "chrome-remote-interface": "^0.34.0",
-    "JSONStream": "^1.3.5"
-  },
+  "homepage": "https://github.com/ntrotner/test-metrics#readme",
   "devDependencies": {
-    "@playwright/test": "^1.58.2",
     "@ryansonshine/commitizen": "^4.2.8",
     "@ryansonshine/cz-conventional-changelog": "^3.3.4",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.14.8",
-    "conventional-changelog-conventionalcommits": "^9.1.0",
     "eslint-plugin-import-newlines": "^1.4.0",
     "husky": "^9.1.4",
     "jest": "^30.2.0",
     "lint-staged": "^16.2.7",
-    "semantic-release": "^25.0.3",
     "ts-jest": "^29.4.6",
     "ts-node": "^10.2.1",
     "typescript": "^5.5.4",
@@ -81,62 +58,9 @@
     }
   },
   "lint-staged": {
-    "!(test/**/*|example/**/*)*.ts": "xo ./src/ --fix"
+    "{packages,scripts}/**/*.{ts,mjs}": "xo --fix"
   },
-  "release": {
-    "branches": [
-      "main"
-    ],
-    "plugins": [
-      [
-        "@semantic-release/commit-analyzer",
-        {
-          "preset": "conventionalcommits",
-          "releaseRules": [
-            {
-              "type": "chore",
-              "release": "patch"
-            },
-            {
-              "type": "fix",
-              "release": "patch"
-            },
-            {
-              "type": "feat",
-              "release": "minor"
-            },
-            {
-              "type": "build",
-              "release": "major"
-            }
-          ]
-        }
-      ],
-      [
-        "@semantic-release/release-notes-generator",
-        {
-          "preset": "conventionalcommits",
-          "presetConfig": {
-            "types": [
-              {
-                "type": "feat",
-                "section": "Features"
-              },
-              {
-                "type": "fix",
-                "section": "Bug Fixes"
-              },
-              {
-                "type": "build",
-                "section": "Dependencies and Other Build Updates",
-                "hidden": false
-              }
-            ]
-          }
-        }
-      ],
-      "@semantic-release/npm",
-      "@semantic-release/github"
-    ]
+  "overrides": {
+    "minimatch@^9": "^11.0.10"
   }
 }

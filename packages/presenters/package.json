@@ -1,0 +1,18 @@
+{
+  "name": "@test-metrics/presenters",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Presenters that write the collected metrics as JSON, Markdown and HTML reports",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@test-metrics/source": "./src/index.ts"
+    }
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@test-metrics/core": "0.0.0",
+    "chart.js": "4.5.1",
+    "JSONStream": "^1.3.5"
+  }
+}
