@@ -5,8 +5,9 @@
  * scratch folder `example/.e2e/playwright-<version>/`, runs the three example configs there and fails on a
  * non-zero exit of Playwright or a report file that one of the configs declares but that was not written.
  *
- * Usage: node scripts/e2e.mjs [--playwright-version=<version>|latest]
- * Without the flag, the version of `@playwright/test` installed in the repository is used.
+ * Usage: node scripts/e2e.mjs [--playwright-version=<version>|latest] [--with-deps]
+ * Without the version flag, the version of `@playwright/test` installed in the repository is used.
+ * `--with-deps` installs the system dependencies of Chromium as well (needs root, for fresh CI runners).
  */
 import {
   execFileSync,
@@ -41,11 +42,17 @@ const localImportPattern = /from\s+'(\.\/[^']+)'/g;
 
 /**
  * @param {string[]} args command line arguments
- * @returns {{playwrightVersion: string | undefined}} parsed arguments
+ * @returns {{playwrightVersion: string | undefined, withDeps: boolean}} parsed arguments
  */
 export function parseArguments(args) {
   let playwrightVersion;
+  let withDeps = false;
   for (const argument of args) {
+    if (argument === '--with-deps') {
+      withDeps = true;
+      continue;
+    }
+
     if (!argument.startsWith('--playwright-version=')) {
       throw new Error(`Unknown argument ${argument}`);
     }
@@ -56,7 +63,7 @@ export function parseArguments(args) {
     }
   }
 
-  return {playwrightVersion};
+  return {playwrightVersion, withDeps};
 }
 
 /**
@@ -137,8 +144,9 @@ function resolvePlaywrightVersion(requested) {
  * Scratch folder with the example's configs and tests, and the packed reporter as its dependency
  *
  * @param {string} version version of Playwright
+ * @param {boolean} withDeps whether to install the system dependencies of Chromium as well, which needs root
  */
-function prepareScratch(version) {
+function prepareScratch(version, withDeps) {
   const scratchDir = path.join(exampleDir, '.e2e', `playwright-${version}`);
   fs.rmSync(scratchDir, {recursive: true, force: true});
   fs.mkdirSync(scratchDir, {recursive: true});
@@ -163,7 +171,7 @@ function prepareScratch(version) {
     },
   }, null, 2));
   runOrThrow('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock'], scratchDir);
-  runOrThrow('npx', ['--no-install', 'playwright', 'install', ...(process.env.CI ? ['--with-deps'] : []), 'chromium'], scratchDir);
+  runOrThrow('npx', ['--no-install', 'playwright', 'install', ...(withDeps ? ['--with-deps'] : []), 'chromium'], scratchDir);
   return scratchDir;
 }
 
@@ -195,10 +203,10 @@ function runConfigs(scratchDir) {
 }
 
 function main(args) {
-  const {playwrightVersion} = parseArguments(args);
+  const {playwrightVersion, withDeps} = parseArguments(args);
   const version = resolvePlaywrightVersion(playwrightVersion);
   console.log(`E2e suite against @playwright/test@${version}`);
-  const scratchDir = prepareScratch(version);
+  const scratchDir = prepareScratch(version, withDeps);
   const failures = runConfigs(scratchDir);
   if (failures.length > 0) {
     console.error(`\nE2e suite failed against @playwright/test@${version}:\n${failures.map(failure => `- ${failure}`).join('\n')}`);

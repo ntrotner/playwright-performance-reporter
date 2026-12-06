@@ -18,11 +18,15 @@ const exampleDir = fileURLToPath(new URL('../example/', import.meta.url));
 describe('e2e', () => {
   describe('parseArguments', () => {
     it('reads the Playwright version', () => {
-      assert.deepEqual(parseArguments(['--playwright-version=1.50.0']), {playwrightVersion: '1.50.0'});
+      assert.deepEqual(parseArguments(['--playwright-version=1.50.0']), {playwrightVersion: '1.50.0', withDeps: false});
     });
 
     it('leaves the version open without the flag', () => {
-      assert.deepEqual(parseArguments([]), {playwrightVersion: undefined});
+      assert.deepEqual(parseArguments([]), {playwrightVersion: undefined, withDeps: false});
+    });
+
+    it('installs the system dependencies of the browser only with the flag', () => {
+      assert.deepEqual(parseArguments(['--with-deps', '--playwright-version=latest']), {playwrightVersion: 'latest', withDeps: true});
     });
 
     it('rejects unknown arguments and an empty version', () => {

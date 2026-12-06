@@ -43,4 +43,4 @@ jobs:
         with:
           node-version: 20.x
       - run: npm ci
-      - run: node scripts/e2e.mjs --playwright-version=${{ matrix.playwright-version }}
+      - run: node scripts/e2e.mjs --playwright-version=${{ matrix.playwright-version }} --with-deps

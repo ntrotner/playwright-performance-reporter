@@ -61,6 +61,6 @@ After running the tests, you will find the generated performance reports in the 
 - `example-chart-presenter.html`: A visual representation of the performance metrics in an HTML chart.
 - `example-comparison.json` / `example-comparison.html`: Comparison of the latest run against previous runs stored in `performance-history/`. Run the example at least twice to get a baseline, and four times to separate noise from real changes.
 
-The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version=<version>|latest]` packs the reporter, installs the tarball and that Playwright version into `example/.e2e/playwright-<version>/` and fails on a failing test or a report file a config declares but does not write. `npm test` runs it once against the installed Playwright, `npm run test:matrix` against 1.50.0, 1.58.2 and the latest 1.x, like the pull request pipeline.
+The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version=<version>|latest] [--with-deps]` packs the reporter, installs the tarball and that Playwright version into `example/.e2e/playwright-<version>/` and fails on a failing test or a report file a config declares but does not write. `npm test` runs it once against the installed Playwright, `npm run test:matrix` against 1.50.0, 1.58.2 and the latest 1.x, like the pull request pipeline.
 
 This simulation is the best way to understand how configuration abilities in `playwright.config.ts` affect the output and to verify that the reporter is correctly integrated into a Playwright workflow.
