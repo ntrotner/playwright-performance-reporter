@@ -1,66 +1,78 @@
 # AGENTS.md
 
-Welcome to **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/ntrotner/test-metrics)), the repository of the **playwright-performance-reporter** package! This document provides an overview of the project structure, how the library works, and how to run a full simulation.
+This is **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/ntrotner/test-metrics)), an npm workspace (`workspaces: ["packages/*"]`, one root `package-lock.json`) that publishes one package: **playwright-performance-reporter**, a Playwright reporter that measures performance metrics via the Chrome DevTools Protocol (CDP) while tests run, e.g. JS heap, Web Vitals, long tasks, network activity and CPU profiles, and writes them as JSON, Markdown and HTML reports. The other packages are private and inlined into its build.
 
-## Overview
+[`README.md`](README.md) is the documentation for users and contributors, and the npm page of the reporter:
 
-`playwright-performance-reporter` is a Playwright reporter designed to measure and publish performance metrics from browser dev-tools (CDP) during test execution. It allows developers to collect granular performance data such as JS heap size, garbage collection events, and other CDP-based metrics.
+- **Packages**: what each package of the workspace does.
+- **playwright-performance-reporter**: the user documentation (install, configuration, observers, presenters, output format, extending, limitations, FAQ).
+- **Development**: repository layout, commands, conventions and the release.
 
-## Project Structure
-
-The repository is the `test-metrics` npm workspace (`workspaces: ["packages/*"]`, one root `package-lock.json`). Only `playwright-performance-reporter` is published; the other packages are private and inlined into its build.
+## Packages
 
 - **`packages/core/`** (`@test-metrics/core`): Shared types (`src/types/`) and helpers (`src/helpers/{performance,network,platform}/`). Imports neither Playwright nor the DevTools protocol.
 - **`packages/metrics-engine/`** (`@test-metrics/metrics-engine`): Browser clients, metric observers and plugins (`src/browsers/`), the metrics engine (`src/engines/metrics-engine.ts`), its types and constants (`src/types/`: `Options` in `options.interfaces.ts`, `defaultOptions` in `options.consts.ts`).
 - **`packages/presenters/`** (`@test-metrics/presenters`): Presenters that write the collected metrics (JSON, Markdown, HTML charts, comparison), one folder each (`src/chart/chart.ts`, `src/comparison/comparison.ts`, ...).
-- **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter/playwright-reporter.ts`), its helpers (`src/helpers/platform/`), the in-worker measurement (`src/collector/`), the worker entry point (`src/worker/`, `playwright-performance-reporter/worker`; `./fixture` is a deprecated alias of it) and the public exports (`src/index.ts`). `npm run build` bundles it with tsdown into `lib/` (`index`, `worker/` and the shared `chunks/`, without hashes), inlining the private packages. Fixtures only serve specs, so the build never contains one and production code is never named after one.
-- **Specs** sit next to the file they test (`foo.ts` / `foo.spec.ts`); shared test doubles are `*.fixture.ts`, next to the file they fake and re-exported by the package's `src/fixtures.ts` (`@test-metrics/<package>/fixtures`, source condition only). Every helper has its own folder `src/helpers/<group>/<helper>/` (`<helper>.ts`, its spec, an `index.ts` that never exports a fixture), grouped into `performance`, `network` and `platform`. Types and constants live in descriptive `<topic>.interfaces.ts` / `<topic>.consts.ts` files, never in `types.ts`, `constants.ts` or `options.ts`. Packages import each other by name, never by a relative path; inside the repository the names resolve to the sources through the `@test-metrics/source` export condition.
+- **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter/playwright-reporter.ts`), its helpers (`src/helpers/platform/`), the in-worker measurement (`src/collector/`), the worker entry point (`src/worker/`, `playwright-performance-reporter/worker`; `./fixture` is a deprecated alias of it) and the public exports (`src/index.ts`). `npm run build` bundles it with tsdown into `lib/` (`index`, `worker/` and the shared `chunks/`, without hashes), inlining the private packages. `prepack` copies the root `README.md` and `LICENSE` into the tarball.
+
+`metrics-engine` and `presenters` depend on `core`, the reporter on all three. Only the reporter imports Playwright; `metrics-engine` imports `presenters` in specs only.
+
+Other folders:
+
 - **`scripts/`**: Plain Node scripts: `check-version.mjs` of the manual release and `e2e.mjs`, the e2e suite.
-- **`example/`**: A complete, runnable simulation of how the reporter integrates with a Playwright project.
+- **`example/`**: Runnable Playwright projects that use the built reporter, see [below](#the-example-simulation).
+- **`docs/images/`**: Screenshots of the README.
+- **`.github/workflows/`**: `pr.yml` (build, lint with xo in check mode, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `codeql-analysis.yml`.
 - **`package.json`**: The private root of the workspace with the tooling (Jest, xo, TypeScript, husky).
-- **`README.md`**: The main user-facing documentation.
 
-## Core Features & Configuration
+## Code conventions
 
-- **Metric Observers**: Collectors for specific performance metrics (e.g., `usedJsHeapSize`, `totalJsHeapSize`, `allPerformanceMetrics`).
-- **Sampling**: Ability to collect metrics at regular intervals during long-running test steps.
-- **Custom Presenters**: Flexible output formats. The library comes with `jsonChunkPresenter`, `jsonAggregatePresenter`, `chartPresenter`, `timelineDataPresenter` and `comparisonPresenter` out of the box.
-- **CDP Integration**: Leverages the Chrome DevTools Protocol to gather low-level performance data.
+- Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`).
+- Shared test doubles are `*.fixture.ts`, next to the file they fake and re-exported by the package's `src/fixtures.ts` (`@test-metrics/<package>/fixtures`, source condition only). Fixtures only serve specs, so the build never contains one and production code is never named after one.
+- Every helper has its own folder `src/helpers/<group>/<helper>/` (`<helper>.ts`, its spec, an `index.ts` that never exports a fixture), grouped into `performance`, `network` and `platform`.
+- Types and constants live in descriptive `<topic>.interfaces.ts` / `<topic>.consts.ts` files, never in `types.ts`, `constants.ts` or `options.ts`.
+- Packages import each other by name, never by a relative path. Inside the repository the names resolve to the sources through the `@test-metrics/source` export condition.
+- New observers and presenters need an entry in their `index.ts` map, a spec, and a row in the tables of the README.
+- Commits follow Conventional Commits, scoped by package or area, e.g. `feat(observers): ...`, `refactor(metrics-engine): ...`.
 
-## Running the Simulation (`example/` folder)
+## Commands
 
-The `example` folder is a crucial part of this repository as it provides a real-world scenario of how to use the library.
+Run them from the repository root; the full table is in the README under Development.
 
-### Key Components of the Example
+- `npm run build`: bundle the reporter into `packages/playwright-performance-reporter/lib/`.
+- `npm run typecheck`, `npm run lint` (applies fixes), `npm run test:unit`.
+- `npm run test:e2e` / `npm run test:matrix`: the e2e suite, see below.
 
-- **`example/playwright.config.ts`**: This file demonstrates how to configure the reporter within a Playwright setup. It includes:
-  - Registration of the reporter using the `reporter` property.
-  - Configuration of multiple presenters (JSON and HTML).
-  - Definition of metric observers for different test hooks (`onTest`, `onTestStep`) and periodic sampling.
-  - Browser launch options to enable remote debugging (`--remote-debugging-port=9222`), which is required for CDP metrics.
+## The example simulation
 
-- **`example/tests/example.spec.ts`**: A sample test suite that demonstrates how metrics are collected during actual test steps.
+`example/` shows how the reporter integrates with a Playwright project, and it is the best way to see how the options in a config affect the output.
 
-### How to Run the Simulation
+- **`example/playwright.config.ts`**: The main config. It registers the reporter with five presenters (JSON chunk, JSON aggregate, chart, comparison, Markdown summary), a budget, observers for `onTest`, `onTestStep` and sampling, and launches Chromium with `--remote-debugging-port=9222`, which the port mode needs for CDP.
+- **`example/playwright.multi-worker.config.ts`**: Parallel workers, each on its own debugging port (`tests-multi-worker/`).
+- **`example/playwright.fixture-mode.config.ts`**: `mode: 'fixture'`, measured inside the workers (`tests-fixture-mode/`, options in `performance-options.fixture-mode.ts`).
+- **`example/tests/example.spec.ts`**: The test suite of the main config, with metrics per `test.step()`.
 
-To see the reporter in action and verify its integration, you can run the following command from the project root:
+Run it from the repository root:
 
 ```bash
 cd example
-npm run test
+npm run test          # or test:multi-worker, test:fixture-mode
 ```
 
-**What this command does:**
-1. Navigates to the parent directory to install dependencies and build the reporter (`npm install && npm run build`, writing `packages/playwright-performance-reporter/lib/`).
-2. Navigates back to the `example` directory.
-3. Executes Playwright tests (`playwright test`).
+The script installs and builds the workspace (`packages/playwright-performance-reporter/lib/`), installs the example, which depends on the reporter via `file:`, and runs `playwright test`. The main config writes into `example/`:
 
-After running the tests, you will find the generated performance reports in the `example/` directory:
-- `example-json-writer.json`: The raw performance data in JSON format.
+- `example-json-writer.json`: The raw chunks (`jsonChunkPresenter`).
 - `example-json-aggregate.json`: The same data merged into one object per test case and step.
-- `example-chart-presenter.html`: A visual representation of the performance metrics in an HTML chart.
-- `example-comparison.json` / `example-comparison.html`: Comparison of the latest run against previous runs stored in `performance-history/`. Run the example at least twice to get a baseline, and four times to separate noise from real changes.
+- `example-chart-presenter.html`: The HTML charts.
+- `example-comparison.json` / `example-comparison.html`: The latest run compared against the previous runs in `performance-history/`. Run the example at least twice to get a baseline, and four times to separate noise from real changes.
+- `example-summary.md`: The Markdown summary with the verdicts of the comparison.
+- `traces/`: The Chrome traces of `traceCapture`.
 
-The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version=<version>|latest] [--with-deps]` packs the reporter, installs the tarball and that Playwright version into `example/.e2e/playwright-<version>/` and fails on a failing test or a report file a config declares but does not write. `npm test` runs it once against the installed Playwright, `npm run test:matrix` against 1.50.0, 1.58.2 and the latest 1.x, like the pull request pipeline.
+The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version=<version>|latest] [--with-deps]` packs the reporter, installs the tarball and that Playwright version into `example/.e2e/playwright-<version>/`, runs the three configs and fails on a failing test or a report file a config declares but does not write. `npm run test:e2e` runs it once against the installed Playwright, `npm run test:matrix` against 1.50.0, 1.58.2 and the latest 1.x, like the `e2e` workflow.
 
-This simulation is the best way to understand how configuration abilities in `playwright.config.ts` affect the output and to verify that the reporter is correctly integrated into a Playwright workflow.
+## Keeping the documentation in sync
+
+- A change to the public API, options, observers, presenters or output format updates the **playwright-performance-reporter** section of the README.
+- A change to the packages, layout, commands or release updates the README sections **Packages** and **Development** and this file.
+- A change to the Playwright versions of the matrix in `e2e.yml` updates the label of the Playwright badge and the requirements in the README.
+- `example/` stays runnable with the documented options; a new presenter or mode gets a place in a config there.

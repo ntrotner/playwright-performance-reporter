@@ -1,8 +1,44 @@
-# playwright-performance-reporter
+# test-metrics
 
 [![Release](https://github.com/ntrotner/test-metrics/actions/workflows/release.yml/badge.svg)](https://github.com/ntrotner/test-metrics/actions/workflows/release.yml)
 [![codecov](https://codecov.io/github/ntrotner/test-metrics/graph/badge.svg?token=3UGRT92UT9)](https://codecov.io/github/ntrotner/test-metrics)
+[![e2e](https://img.shields.io/github/actions/workflow/status/ntrotner/test-metrics/e2e.yml?branch=main&label=Playwright%201.50.0%20%7C%201.58.2%20%7C%20latest)](https://github.com/ntrotner/test-metrics/actions/workflows/e2e.yml)
 [![version](https://img.shields.io/npm/v/playwright-performance-reporter.svg?style=flat-square)](https://www.npmjs.com/package/playwright-performance-reporter)
+
+> Performance metrics for browser tests. This repository is the npm workspace of [**playwright-performance-reporter**](#playwright-performance-reporter) and the packages it is built from.
+
+Looking for the reporter? Install it with `npm install --save-dev playwright-performance-reporter` and continue with the [Quick start](#quick-start).
+
+## Contents
+
+- [Packages](#packages)
+- [playwright-performance-reporter](#playwright-performance-reporter)
+  - [Showcase](#showcase)
+  - [Install](#install)
+  - [Quick start](#quick-start)
+  - [How it works](#how-it-works)
+  - [Configuration reference](#configuration-reference)
+  - [Chromium observers](#chromium-observers)
+  - [Presenters](#presenters)
+  - [Output format](#output-format)
+  - [Extending](#extending)
+  - [Browser support and limitations](#browser-support-and-limitations)
+  - [Troubleshooting / FAQ](#troubleshooting--faq)
+- [Development](#development)
+- [License](#license)
+
+## Packages
+
+| Package | Published | Description |
+|---------|-----------|-------------|
+| [`playwright-performance-reporter`](packages/playwright-performance-reporter/) | [npm](https://www.npmjs.com/package/playwright-performance-reporter) | The Playwright reporter, the `./worker` entry point for multiple workers and the fixture mode, and the public API. Documented [below](#playwright-performance-reporter). |
+| [`@test-metrics/core`](packages/core/) | private | Types and helpers shared by all packages. Imports neither Playwright nor the DevTools protocol. |
+| [`@test-metrics/metrics-engine`](packages/metrics-engine/) | private | Browser clients, metric observers and plugins that measure via the Chrome DevTools Protocol, and the `Options` of the reporter. |
+| [`@test-metrics/presenters`](packages/presenters/) | private | Presenters that write the collected metrics as JSON, Markdown and HTML reports. |
+
+`metrics-engine` and `presenters` build on `core`, and `playwright-performance-reporter` on all three. The private packages are not published: the build of `playwright-performance-reporter` inlines them, and its package root re-exports their observers, plugins, presenters and types.
+
+## playwright-performance-reporter
 
 > A Playwright reporter that collects performance metrics from the browser dev tools (Chrome DevTools Protocol) while your tests run, and writes them as JSON, interactive HTML charts and run-over-run regression reports.
 
@@ -13,26 +49,11 @@
 - **Presenters.** Streamed JSON, aggregated JSON, timeline JSON, a Chart.js HTML report and a comparison against previous runs.
 - **Extensible.** Add your own observer for any CDP call, or your own presenter for any output format.
 
-## Contents
-
-- [Showcase](#showcase)
-- [Install](#install)
-- [Quick start](#quick-start)
-- [How it works](#how-it-works)
-- [Configuration reference](#configuration-reference)
-- [Chromium observers](#chromium-observers)
-- [Presenters](#presenters)
-- [Output format](#output-format)
-- [Extending](#extending)
-- [Browser support and limitations](#browser-support-and-limitations)
-- [Troubleshooting / FAQ](#troubleshooting--faq)
-- [For AI agents and contributors](#for-ai-agents-and-contributors)
-
-## Showcase
+### Showcase
 
 The screenshots and snippets below come from the runnable simulation in [`example/`](example/) (`cd example && npm run test`).
 
-### `chartPresenter`: interactive HTML report
+#### `chartPresenter`: interactive HTML report
 
 The report shows a summary card (average, min, max, data points) for every numeric metric of the selected test:
 
@@ -42,13 +63,13 @@ It also has a timeline chart for any test and metric, with one line per test exe
 
 ![Chart presenter: JSHeapUsedSize timeline of a test](docs/images/chart-presenter.png)
 
-### `comparisonPresenter`: regression tracking across runs
+#### `comparisonPresenter`: regression tracking across runs
 
 It plots each test step and metric across all stored runs. The plot shows the per-run median, a percentile band, and the current run highlighted. A machine-readable verdict goes into a JSON report.
 
 ![Comparison presenter: JS heap of a step across runs](docs/images/comparison-presenter.png)
 
-### `jsonChunkPresenter`: raw data export
+#### `jsonChunkPresenter`: raw data export
 
 This is the stop measurement of a `test.step('Open profile', ...)`. It is trimmed: there are 36 `allPerformanceMetrics` keys, and only a few are shown. The full schema is under [Output format](#output-format).
 
@@ -90,7 +111,7 @@ This is the stop measurement of a `test.step('Open profile', ...)`. It is trimme
 ]
 ```
 
-## Install
+### Install
 
 ```bash
 npm install --save-dev playwright-performance-reporter
@@ -101,12 +122,12 @@ yarn add --dev playwright-performance-reporter
 Requirements:
 
 - Node.js `>= 20`
-- `@playwright/test`
+- `@playwright/test` 1.50 or later (1.x). Every pull request, push to `main` and a weekly run test against 1.50.0, 1.58.2 and the latest 1.x.
 - Chromium. Other browsers run, but no metrics are collected for them (see [limitations](#browser-support-and-limitations)).
 
 The package is ESM-only (`"type": "module"`).
 
-## Quick start
+### Quick start
 
 This is a complete `playwright.config.ts`. Three parts are required:
 
@@ -176,7 +197,7 @@ Run `npx playwright test`. You get `performance.json` and `performance.html` in 
 
 A more complete setup is in [`example/playwright.config.ts`](example/playwright.config.ts). It configures four presenters, sampling, CPU profiling, Web Vitals, long tasks and network activity.
 
-## How it works
+### How it works
 
 ```text
 onTestBegin   ─► run `onTest.metrics`      onStart    ─► chunk with startMetrics  ─┐
@@ -192,11 +213,11 @@ onEnd         ─► presenter.close(); and presenter.delete() if the run failed
 - Before an observer is called on a target, the observer's `plugins` run on that target, for example to enable a CDP domain or force garbage collection.
 - Every measurement is written to all presenters right away as a small chunk (`ResultAccumulator`). Presenters merge or stream the chunks.
 
-## Configuration reference
+### Configuration reference
 
 The options are the second element of the reporter tuple: `['playwright-performance-reporter', options]`. They are typed as `Options` ([`packages/metrics-engine/src/types/options.interfaces.ts`](packages/metrics-engine/src/types/options.interfaces.ts)).
 
-### `Options`
+#### `Options`
 
 | Field             | Type                | Required | Default                                                          | Description                                                                                                                                                                                 |
 |-------------------|---------------------|----------|------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -213,7 +234,7 @@ The options are the second element of the reporter tuple: `['playwright-performa
 
 `defaultOptions` is exported as a ready-made starting point. It runs `allPerformanceMetrics` on `onTest` and samples `usedJsHeapSize` every 1000 ms. It is **not** applied automatically, so you have to pass it yourself: `['playwright-performance-reporter', defaultOptions]`.
 
-### `browsers`
+#### `browsers`
 
 ```ts
 type BrowserOptions = {
@@ -243,7 +264,7 @@ Only `chromium` collects data today. The `firefox` and `webkit` keys are accepte
 
 > Observers can keep state between calls. For example, `cpuProfiler` holds a lock and `networkActivity` keeps running counters. Use a **separate instance** for each hook and for each sampling entry, as in [`example/playwright.config.ts`](example/playwright.config.ts).
 
-### Multiple workers
+#### Multiple workers
 
 By default all tests share the browser on the one debugging port of the launch options, so only one worker can run. To measure multiple workers in parallel, give every worker's browser its own port with `perWorkerDebuggingPort` of `playwright-performance-reporter/worker`, and let the reporter connect to the port of the worker that runs a test:
 
@@ -278,7 +299,7 @@ export default defineConfig({
 - Workers on other machines (sharding) are not reachable. Use the [fixture mode](#fixture-mode) instead.
 - A runnable setup is in [`example/playwright.multi-worker.config.ts`](example/playwright.multi-worker.config.ts) (`cd example && npm run test:multi-worker`).
 
-### Fixture mode
+#### Fixture mode
 
 The fixture mode needs no debugging port at all. `withPerformance` of `playwright-performance-reporter/worker` wraps the `test` of your specs and measures every test inside its worker on Playwright's own CDP session (`browserContext.newCDPSession(page)`) and attaches the chunks to the test result. The reporter in the test runner reads them in `onTestEnd` and hands them to the presenters and budgets. This works with any amount of workers and with sharding, because the blob reporter keeps the attachments for `merge-reports`.
 
@@ -325,7 +346,7 @@ export default defineConfig({
 - `playwright-performance-reporter/fixture` still resolves to `playwright-performance-reporter/worker`, but is deprecated.
 - A runnable setup is in [`example/playwright.fixture-mode.config.ts`](example/playwright.fixture-mode.config.ts) (`cd example && npm run test:fixture-mode`).
 
-### API tests and request timing
+#### API tests and request timing
 
 `requestTiming` measures the requests of a test or step as Playwright sees them: the requests of every page of the context, and the requests of the `request` fixture. Unlike `networkActivity` it doesn't need a page, so it also measures API tests, but only in the [fixture mode](#fixture-mode).
 
@@ -346,7 +367,7 @@ budgets: {rules: [
 - Percentiles over few requests are noisy, check `requestCount` next to them.
 - `withPerformance` measures the recorded requests on a virtual target of type `playwright`, so they appear as their own entry in the output. Observers declare `capabilities: ['playwright']` to run on it.
 
-### Measuring without `test.step()`
+#### Measuring without `test.step()`
 
 By default only `test.step()` blocks are measured. `steps` selects other steps that Playwright reports, so existing specs can be measured without changes. For example, every navigation:
 
@@ -371,7 +392,7 @@ const options: Options = {
 - Invalid categories throw when the reporter is created.
 - The [fixture mode](#fixture-mode) only sees `test.step()`, so there `titlePattern` applies and the other categories are ignored with a warning.
 
-### Repeating for stable numbers
+#### Repeating for stable numbers
 
 A single execution of a step is a noisy sample. Lab tools like sitespeed.io and WebPageTest run several iterations and report the median. Use Playwright's `repeatEach` for the performance project, and condense the executions:
 
@@ -394,7 +415,7 @@ export default defineConfig({
 - `statisticsPresenter` leaves out retries by default, as a retry is not an independent sample. Budgets with `aggregate` include every execution.
 - `comparisonPresenter` merges the repeats of a test into the entry of its first repeat, with the median across the repeats as value and the spread of the repeats as band. Runs without repeats are compared as before.
 
-### Sampling
+#### Sampling
 
 Start and stop values alone are inaccurate for long steps. Sampling adds intermediate points:
 
@@ -419,7 +440,7 @@ const options: Options = {
 };
 ```
 
-### Conditions
+#### Conditions
 
 CI runners and laptops are fast, so regressions on mid-range phones and mobile networks stay hidden. `conditions` throttles every page and frame before it's measured:
 
@@ -454,7 +475,7 @@ const options: Options = {
 - Service workers and other workers are not throttled.
 - The applied conditions are written to the `conditions` field of the test entry (`TEST_CASE_PARENT`). `comparisonPresenter` only compares runs measured under the same conditions and lists the others in `excludedRuns`.
 
-### Performance score
+#### Performance score
 
 The reporter condenses the Web Vitals and the Total Blocking Time of every page into a Lighthouse-like score from 0 to 100, with the curves and weights of Lighthouse 10 to 12. It's written as an extra `stopMetrics` entry of the page with `performanceScore` and `performanceScoreMissing`. It works like any other metric, e.g. in a budget:
 
@@ -477,7 +498,7 @@ scoring: {device: 'mobile'},
 - `device` selects the curves. `mobile` expects slower values, so use it together with [`conditions`](#conditions) throttling, if available, to compare with Lighthouse mobile.
 - `comparisonPresenter` treats a lower score as regression.
 
-### Budgets
+#### Budgets
 Budgets turn measured metrics into a pass/fail gate. Each rule is checked against the final (`onStop`) metrics
 of every test and step. By default, a violation sets the status of the run to `failed`, so Playwright exits with a non-zero code.
 
@@ -517,7 +538,7 @@ Values are compared in the native unit of the metric:
 | Other `*Duration` / `*Time` of `allPerformanceMetrics`, e.g. `ScriptDuration`, `TaskDuration` | seconds |
 | Everything else, e.g. `Nodes`, `totalNetworkRequests` | count |
 
-## Chromium observers
+### Chromium observers
 
 The observers are available as `nativeChromiumObservers.<name>`. Each one is a class, so create instances with `new`. The sources are in [`packages/metrics-engine/src/browsers/chromium/observers/`](packages/metrics-engine/src/browsers/chromium/observers/).
 
@@ -579,7 +600,7 @@ Notes:
 - In port mode, Playwright doesn't wait for the measurements. The reporter measures the hooks in order, so the snapshots don't overlap, but the next step already runs while the stop snapshot of the previous step is taken. Its allocations can then be counted for the previous step, and the last step of a test can be missing. The [fixture mode](#fixture-mode) awaits every measurement.
 - `longTasks` keeps one buffer per page, which every `onStart` resets. Each step only measures its own long tasks, and `sampling` reports the growing values within the current step. Using it in both `onTest` and `onTestStep` makes the steps reset the test's buffer. After a navigation, the observer is reinstalled with `buffered: true` to include the new document's long tasks. `totalBlockingTime` is not limited to the window between FCP and Time to Interactive, so it differs from Lighthouse's TBT.
 
-### Plugins
+#### Plugins
 
 `nativeChromiumPlugins` are `(client: CDP.Client) => Promise<any>` functions that observers list in `plugins`. They run before each measurement, in order, and their errors are swallowed.
 
@@ -592,7 +613,7 @@ Notes:
 | `heapGarbageCollectorPlugin` | `HeapProfiler.collectGarbage` |
 | `createThrottlingPlugin(conditions)` | Factory for a plugin that applies resolved `conditions` (`Emulation.setCPUThrottlingRate`, `Network.emulateNetworkConditions`, `Network.setCacheDisabled`). Used by the reporter for `conditions`. |
 
-## Presenters
+### Presenters
 
 The presenters are available as `nativePresenters.<name>`. The sources are in [`packages/presenters/src/`](packages/presenters/src/).
 
@@ -609,7 +630,7 @@ The presenters are available as `nativePresenters.<name>`. The sources are in [`
 
 `jsonChunkPresenter`, `timelineDataPresenter` and `chartPresenter` open their file in the constructor. Make sure `outputDir` exists. `jsonAggregatePresenter` keeps the merged result in memory and only creates its file on `close()`, so `outputDir` must exist by the end of the run. `comparisonPresenter` creates its folders itself.
 
-### `comparisonPresenter`
+#### `comparisonPresenter`
 
 ```ts
 new nativePresenters.comparisonPresenter({
@@ -648,7 +669,7 @@ Only runs measured under the same [conditions](#conditions) are compared. Runs w
 
 Tests are matched across runs by the Playwright test id. Steps are matched by test id, step name and occurrence.
 
-### `markdownSummaryPresenter`
+#### `markdownSummaryPresenter`
 
 ```ts
 const comparison = new nativePresenters.comparisonPresenter({historyDir: './performance-history', outputDir: './'});
@@ -683,7 +704,7 @@ Example output:
 
 Budget violations are listed below the table if `budgets` are configured. Presenters receive them through the optional `onBudgetViolations(violations)` of `PresenterWriter`, which is called before `close`.
 
-### GitHub Actions
+#### GitHub Actions
 
 The workflow below keeps the history of `comparisonPresenter` in the Actions cache, writes the summary to the job summary, comments it on pull requests, and uploads the HTML reports:
 
@@ -722,11 +743,11 @@ jobs:
 
 Run the same runner type for every run, as the comparison is only meaningful on similar machines. The `metadata` of every run records the machine.
 
-## Output format
+### Output format
 
 All types are exported from the package root and live in [`packages/core/src/types/`](packages/core/src/types/) and [`packages/metrics-engine/src/types/options.interfaces.ts`](packages/metrics-engine/src/types/options.interfaces.ts).
 
-### JSON chunk format
+#### JSON chunk format
 
 `jsonChunkPresenter` writes `ResultAccumulator[]`. Every chunk holds one measurement. To get the full picture of a test, merge all chunks with the same keys, or use [`jsonAggregatePresenter`](#json-aggregate-format).
 
@@ -757,7 +778,7 @@ type TargetMetric = {
 
 Each `*Metrics` array holds one `TargetMetric` **per observer and per CDP target**. A `TargetMetric` can have an empty `metric` (`{}`), for example the `onStart` entry of `cpuProfiler`. See the trimmed real example in the [Showcase](#jsonchunkpresenter-raw-data-export).
 
-### JSON aggregate format
+#### JSON aggregate format
 
 `jsonAggregatePresenter` writes a single `ResultAccumulator` (same types as above, but one object instead of an array). All chunks of the same test case id and step id are merged:
 
@@ -802,7 +823,7 @@ This example is trimmed from the example run. Only one entry per metrics array a
 
 The output is compact JSON unless `pretty: true` is set.
 
-### Timeline data format
+#### Timeline data format
 
 `timelineDataPresenter` writes `TimelineDataPoint[]`. There is one point per test or step entry of each chunk that has numeric values. Strings and arrays are dropped. This example is trimmed from the example run:
 
@@ -820,7 +841,7 @@ The output is compact JSON unless `pretty: true` is set.
 
 `labels[i]` belongs to `values[i]`. `timestamp` is in ms since the first data point of the same `execution`.
 
-### Comparison report format
+#### Comparison report format
 
 `comparisonPresenter` writes a `ComparisonReport` (`schemaVersion: 1`). Trimmed from the example run:
 
@@ -874,9 +895,9 @@ The output is compact JSON unless `pretty: true` is set.
 
 The full type is `ComparisonReport` in [`packages/presenters/src/comparison/comparison.interfaces.ts`](packages/presenters/src/comparison/comparison.interfaces.ts).
 
-## Extending
+### Extending
 
-### Custom observer
+#### Custom observer
 
 Implement `ChromiumMetricObserver`. `FirefoxMetricObserver` and `WebkitMetricObserver` exist too, but those browsers are not measured yet. Write your values into `accumulator`. `client` is a connected [`chrome-remote-interface`](https://github.com/cyrus-and/chrome-remote-interface) client for one target.
 
@@ -918,7 +939,7 @@ export class DomElementCount implements ChromiumMetricObserver {
 
 Register it like a native observer: `onTestStep: {metrics: [new DomElementCount()]}`. If an observer throws, its measurement for that target is skipped. Use [`all-performance-metrics.ts`](packages/metrics-engine/src/browsers/chromium/observers/all-performance-metrics.ts) and [`cpu-profiler.ts`](packages/metrics-engine/src/browsers/chromium/observers/cpu-profiler.ts) as references.
 
-### Custom presenter
+#### Custom presenter
 
 Implement `PresenterWriter`. `write` is called for every chunk, `close` once when the run ends, and `delete` after `close` if the run failed and `deleteOnFailure` is `true`. The optional `onBudgetViolations(violations)` is called before `close` when `budgets` are configured.
 
@@ -960,7 +981,7 @@ export class NdjsonPresenter implements PresenterWriter {
 
 Use it with `presenters: [new NdjsonPresenter('./performance.ndjson')]`. If any `close()` rejects, the reporter logs `Error writing report` and skips deletion.
 
-## Browser support and limitations
+### Browser support and limitations
 
 | Browser  | Status                                                                                  |
 |----------|-----------------------------------------------------------------------------------------|
@@ -976,7 +997,7 @@ Use it with `presenters: [new NdjsonPresenter('./performance.ndjson')]`. If any 
 - **Units.** `allPerformanceMetrics` reports durations in **seconds** (Chromium's convention). `cpuProfile*`, `webVitals`, `longTasks` and `networkActivity` durations are in **milliseconds**.
 - **Viewing HTML reports.** `chartPresenter` and `comparisonPresenter` embed Chart.js, so the reports work offline and in artifact viewers with a strict Content Security Policy. Each report is about 210 kB larger for it. With `inlineAssets: false` they load the installed Chart.js version from `cdn.jsdelivr.net` instead.
 
-## Troubleshooting / FAQ
+### Troubleshooting / FAQ
 
 **Log says `Port for Chromium not found. Metrics fetch will not work!`**
 Add `'--remote-debugging-port=<port>'` to `use.launchOptions.args` of the project. The reporter falls back to `9222`.
@@ -1011,11 +1032,11 @@ Expected for the first runs. Keep `historyDir` between runs, and run at least `m
 **Heap values jump a lot.**
 Pass `{triggerGarbageCollectionOnObserve: true}` to the heap observers. Consider the V8 flags used in the example: `--js-flags="--predictable-gc-schedule --gc-interval=250"`.
 
-## For AI agents and contributors
+## Development
 
-Read [`AGENTS.md`](AGENTS.md) first. It describes the project and the `example/` simulation.
+Contributors and AI agents start with [`AGENTS.md`](AGENTS.md). It covers the code conventions, the `example/` simulation and the e2e suite.
 
-Project layout (an npm workspace; only `playwright-performance-reporter` is published, the other packages are private and bundled into it):
+### Repository layout
 
 ```text
 packages/
@@ -1042,14 +1063,14 @@ packages/
     src/collector/                # `mode: 'fixture'`: measures a test inside its worker via a worker local reporter
     src/types/                    # attachments.consts.ts: the attachment that carries the measurements of a worker
     lib/                          # build output (tsdown): index, worker/ and the shared chunks/
-scripts/                          # plain Node scripts, e.g. the version check of the release
-example/                          # runnable Playwright project using the built reporter
+scripts/                          # plain Node scripts: the version check of the release, the e2e suite
+example/                          # runnable Playwright projects using the built reporter, also the e2e suite
 docs/images/                      # README screenshots
 ```
 
-Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`), and so do shared test doubles (`foo.fixture.ts`), re-exported by the package's `src/fixtures.ts`. Every helper has its own folder `helpers/<group>/<helper>/` with an `index.ts`, grouped into `performance`, `network` and `platform`. Types and constants live in descriptive `<topic>.interfaces.ts` and `<topic>.consts.ts` files. Packages import each other by name (`@test-metrics/core`, ...), which resolves to their sources inside the repository.
+### Commands
 
-Commands (run from the repo root):
+Run them from the repository root.
 
 | Command                       | Purpose                                                         |
 |-------------------------------|-----------------------------------------------------------------|
@@ -1059,14 +1080,19 @@ Commands (run from the repo root):
 | `npm test`                    | `test:unit`, then `test:e2e`                                    |
 | `npm run test:unit`           | Jest with coverage, then the `scripts/` specs (`node --test`)   |
 | `npm run test:e2e`            | Pack the reporter, install the tarball with the installed `@playwright/test` into `example/.e2e/` and run the three example configs (needs network) |
-| `npm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the pull request pipeline does |
+| `npm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the `e2e` workflow does |
 | `npm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |
 | `cd example && npm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
 
-Conventions:
+### Conventions
 
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...). Releases are started by hand: the `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...), scoped by package or area, e.g. `feat(observers): ...`, `refactor(metrics-engine): ...` or `test(e2e): ...`.
 - New observers and presenters need an entry in their `index.ts` map, a spec next to them (`*.spec.ts`), and a row in the tables of this README.
+- The file layout rules (specs, fixtures, helpers, types and constants, imports between packages) are in [`AGENTS.md`](AGENTS.md#code-conventions).
+
+### Releasing
+
+Releases are started by hand. The `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes `playwright-performance-reporter` to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing. The published package carries this README and the LICENSE of the repository root.
 
 ## License
 

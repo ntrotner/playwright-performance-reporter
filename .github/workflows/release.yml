@@ -14,7 +14,8 @@ concurrency:
 jobs:
   release:
     name: Release
-    runs-on: ubuntu-latest
+    # npm test runs the e2e suite: Playwright 1.58 and older ship no Chromium for Ubuntu 26.04, the image ubuntu-latest points at
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     env:

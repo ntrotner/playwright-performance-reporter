@@ -1,12 +1,23 @@
 import assert from 'node:assert/strict';
 import process from 'node:process';
 import {
+  execFileSync,
   spawnSync,
 } from 'node:child_process';
+import {
+  mkdtempSync,
+  rmSync,
+} from 'node:fs';
+import {
+  tmpdir,
+} from 'node:os';
+import path from 'node:path';
 import {
   fileURLToPath,
 } from 'node:url';
 import {
+  after,
+  before,
   describe,
   it,
 } from 'node:test';
@@ -16,14 +27,35 @@ import {
 
 const script = fileURLToPath(new URL('check-version.mjs', import.meta.url));
 
+// A repository of its own, as a pull request checkout has no tags
+let repository;
+
 /**
- * Run the script as the release workflow does
+ * Run the script as the release workflow does, inside a repository whose newest tag is v1.2.3
  *
  * @param {string[]} args command line arguments
  */
 function runCli(args) {
-  return spawnSync(process.execPath, [script, ...args], {encoding: 'utf8'});
+  return spawnSync(process.execPath, [script, ...args], {cwd: repository, encoding: 'utf8'});
 }
+
+/**
+ * @param {string[]} args git arguments, run without the user's hooks and signing
+ */
+function git(args) {
+  execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgSign=false', '-c', 'tag.gpgSign=false', ...args], {cwd: repository, stdio: 'ignore'});
+}
+
+before(() => {
+  repository = mkdtempSync(path.join(tmpdir(), 'check-version-'));
+  git(['init', '--quiet']);
+  git(['commit', '--allow-empty', '--no-verify', '--quiet', '-m', 'init']);
+  git(['tag', 'v1.2.3']);
+});
+
+after(() => {
+  rmSync(repository, {recursive: true, force: true});
+});
 
 describe('check-version CLI', () => {
   it('rejects an input that is no semantic version', () => {
@@ -34,10 +66,10 @@ describe('check-version CLI', () => {
   });
 
   it('rejects a version that is not above the newest v* tag', () => {
-    const result = runCli(['0.0.1']);
+    const result = runCli(['1.2.3']);
 
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /not greater than the newest tag v\d+\.\d+\.\d+/);
+    assert.match(result.stderr, /1\.2\.3 is not greater than the newest tag v1\.2\.3/);
   });
 
   it('rejects a missing version', () => {
