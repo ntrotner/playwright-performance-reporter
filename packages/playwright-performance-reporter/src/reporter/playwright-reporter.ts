@@ -48,8 +48,8 @@ import {
   nativePresenters,
 } from '@test-metrics/presenters';
 import {
-  fixtureAttachmentName,
-} from '../fixture/attachments.consts.js';
+  measurementsAttachmentName,
+} from '../types/attachments.consts.js';
 import {
   buildTestCaseIdentifier,
   buildTestPerformance,
@@ -173,9 +173,9 @@ export class PerformanceReporter implements Reporter {
     }
 
     this.isMeasuredStep = createStepFilter(options.steps);
-    const fixtureIgnoredCategories = options.steps?.categories?.filter(category => category !== 'test.step') ?? [];
-    if (options.mode === 'fixture' && fixtureIgnoredCategories.length > 0) {
-      Logger.warning(`The fixture mode only measures test.step(), the step categories ${fixtureIgnoredCategories.join(', ')} are ignored`);
+    const ignoredStepCategories = options.steps?.categories?.filter(category => category !== 'test.step') ?? [];
+    if (options.mode === 'fixture' && ignoredStepCategories.length > 0) {
+      Logger.warning(`The fixture mode only measures test.step(), the step categories ${ignoredStepCategories.join(', ')} are ignored`);
     }
 
     this.metadata = collectRunMetadata(options.metadata);
@@ -313,7 +313,7 @@ export class PerformanceReporter implements Reporter {
       // Groups the repeats of the test for aggregated budgets, as in port mode
       const {id, name} = buildTestCaseIdentifier(test);
       this.testNames.set(id, name);
-      await this.readFixtureMeasurements(result);
+      await this.readWorkerMeasurements(result);
       return;
     }
 
@@ -670,12 +670,12 @@ export class PerformanceReporter implements Reporter {
   }
 
   /**
-   * Forward the measurements, which the fixture attached to the test, to the presenters
+   * Forward the measurements, which `withPerformance` attached to the test, to the presenters
    *
    * @param result result of the test with the attachments
    */
-  private async readFixtureMeasurements(result: TestResult) {
-    const attachment = result.attachments.find(attachment => attachment.name === fixtureAttachmentName);
+  private async readWorkerMeasurements(result: TestResult) {
+    const attachment = result.attachments.find(attachment => attachment.name === measurementsAttachmentName);
     if (!attachment?.body) {
       return;
     }

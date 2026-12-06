@@ -96,7 +96,7 @@ export class PerformanceCollector {
       debuggingPort: undefined,
       // Budgets are evaluated by the reporter of the test runner
       budgets: undefined,
-      // The fixture only sees `test.step()`, the reporter of the test runner warns about other categories
+      // `withPerformance` only sees `test.step()`, the reporter of the test runner warns about other categories
       steps: options.steps && {...options.steps, categories: options.steps.categories?.filter(category => category === 'test.step')},
       presenters: [collector],
     });

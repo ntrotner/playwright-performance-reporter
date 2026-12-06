@@ -10,7 +10,6 @@ describe('Public API', () => {
       'default',
       'defaultDebuggingPort',
       'defaultOptions',
-      'fixtureAttachmentName',
       'hookOrder',
       'hooks',
       'nativeChromiumObservers',

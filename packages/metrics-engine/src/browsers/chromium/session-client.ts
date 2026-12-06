@@ -77,7 +77,7 @@ export function createCdpSessionClient(session: CdpSessionLike): CDP.Client {
 }
 
 /**
- * Type of the virtual target of the fixture, which holds what Playwright recorded, e.g. the requests of a test
+ * Type of the virtual target of `withPerformance`, which holds what Playwright recorded, e.g. the requests of a test
  */
 export const playwrightTargetType = 'playwright';
 
@@ -142,7 +142,7 @@ export class ChromiumSessionDevelopmentTools extends ChromiumDevelopmentTools {
 }
 
 /**
- * Client of the virtual target of the fixture. The target has no page, so every command fails,
+ * Client of the virtual target of `withPerformance`. The target has no page, so every command fails,
  * also commands with a callback like the `IO.close` when the target is destroyed.
  */
 export function createRecordingClient(): CDP.Client {

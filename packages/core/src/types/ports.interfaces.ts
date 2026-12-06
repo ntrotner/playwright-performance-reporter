@@ -1,5 +1,5 @@
 /**
- * Connect to a separate browser per worker, e.g. with `perWorkerDebuggingPort` of `playwright-performance-reporter/fixture`
+ * Connect to a separate browser per worker, e.g. with `perWorkerDebuggingPort` of `playwright-performance-reporter/worker`
  */
 export type DebuggingPortOptions = {
   /**

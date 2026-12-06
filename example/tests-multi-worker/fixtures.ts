@@ -1,5 +1,5 @@
 import {test as base} from '@playwright/test';
-import {perWorkerDebuggingPort} from 'playwright-performance-reporter/fixture';
+import {perWorkerDebuggingPort} from 'playwright-performance-reporter/worker';
 
 // Every worker launches its browser on its own debugging port: 9222, 9223, ...
 export const test = base.extend(perWorkerDebuggingPort({base: 9222}));

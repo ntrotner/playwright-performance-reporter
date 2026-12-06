@@ -60,7 +60,4 @@ export {
   type WebkitMeasurePlugin,
   type WebkitMetricObserver,
 } from '@test-metrics/metrics-engine';
-export {
-  fixtureAttachmentName,
-} from './fixture/attachments.consts.js';
 export {PerformanceReporter as default} from './reporter/playwright-reporter.js';

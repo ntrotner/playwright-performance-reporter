@@ -1,7 +1,9 @@
 import {
   defaultDebuggingPort,
+} from '@test-metrics/core';
+import {
   perWorkerDebuggingPort,
-} from './index.js';
+} from './per-worker-debugging-port.js';
 
 type LaunchOptions = {args?: string[]; headless?: boolean};
 type LaunchOptionsFixture = [
@@ -23,7 +25,7 @@ async function launchOptionsOf(fixtures: ReturnType<typeof perWorkerDebuggingPor
   return provided;
 }
 
-describe('Per worker debugging port fixture', () => {
+describe('Per worker debugging port', () => {
   it('should launch every worker with its own port and keep the other options', async () => {
     const launchOptions = {headless: true, args: ['--remote-debugging-port=9222', '--mute-audio']};
 

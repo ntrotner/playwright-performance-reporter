@@ -48,7 +48,7 @@ export type RequestSource = {
 };
 
 /**
- * Recorded requests per client of the recording target of the fixture
+ * Recorded requests per client of the recording target of `withPerformance`
  */
 const requestSources = new WeakMap<CDP.Client, RequestSource>();
 
@@ -71,7 +71,7 @@ export class RequestTimingObserver implements ChromiumMetricObserver {
   public readonly plugins = [];
 
   /**
-   * Reads what Playwright recorded, so it runs on the recording target of the fixture
+   * Reads what Playwright recorded, so it runs on the recording target of `withPerformance`
    */
   public readonly capabilities = ['playwright'] as const;
 

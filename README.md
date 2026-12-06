@@ -206,7 +206,7 @@ The options are the second element of the reporter tuple: `['playwright-performa
 | `budgets`         | `BudgetOptions`     | no       | none (purely passive)                                            | Performance budgets checked against the final (`onStop`) metrics. A violation fails the run by default. See [Budgets](#budgets).                                                           |
 | `maxListeners`    | `number`            | no       | Node default (`10`)                                              | Sets `EventEmitter.setMaxListeners()` globally. Raise it if many presenters cause a `MaxListenersExceededWarning`. `0` removes the limit.                                                  |
 | `debuggingPort`   | `{perWorker: boolean; base?: number}` | no | one port from `launchOptions.args` | With `perWorker: true`, each test is measured on port `base + parallelIndex` of its worker. `base` defaults to the port in `launchOptions.args`, or `9222`. See [Multiple workers](#multiple-workers). |
-| `mode`            | `'port' \| 'fixture'` | no | `'port'` | `fixture`: tests are measured inside their worker by the `withPerformance` fixture, and the reporter only writes the attached measurements. See [Fixture mode](#fixture-mode). |
+| `mode`            | `'port' \| 'fixture'` | no | `'port'` | `fixture`: tests are measured inside their worker by `withPerformance` of `playwright-performance-reporter/worker`, and the reporter only writes the attached measurements. See [Fixture mode](#fixture-mode). |
 | `steps`           | `{categories?: StepCategory[]; titlePattern?: string; nested?: boolean}` | no | every `test.step()` | Steps measured by `onTestStep` and sampling. See [Measuring without `test.step()`](#measuring-without-teststep). |
 | `metadata`        | `Record<string, string> \| () => Record<string, string>` | no | detected | Information about the run, written to the `metadata` field of every test entry. Merged over the detected values: `ci`, `commit`, `branch`, `ciRunId`, `ciRunUrl` (GitHub Actions, GitLab CI, else git), `platform`, `cpu`, `memory`, `node`. |
 | `scoring`         | `{device?: 'mobile' \| 'desktop'} \| false` | no | `{device: 'desktop'}` | Lighthouse-like `performanceScore` of every page at the stop of a test or step. See [Performance score](#performance-score). |
@@ -245,12 +245,12 @@ Only `chromium` collects data today. The `firefox` and `webkit` keys are accepte
 
 ### Multiple workers
 
-By default all tests share the browser on the one debugging port of the launch options, so only one worker can run. To measure multiple workers in parallel, give every worker's browser its own port with the `perWorkerDebuggingPort` fixture, and let the reporter connect to the port of the worker that runs a test:
+By default all tests share the browser on the one debugging port of the launch options, so only one worker can run. To measure multiple workers in parallel, give every worker's browser its own port with `perWorkerDebuggingPort` of `playwright-performance-reporter/worker`, and let the reporter connect to the port of the worker that runs a test:
 
 ```ts
 // tests/fixtures.ts
 import {test as base} from '@playwright/test';
-import {perWorkerDebuggingPort} from 'playwright-performance-reporter/fixture';
+import {perWorkerDebuggingPort} from 'playwright-performance-reporter/worker';
 
 // Worker n launches its browser with --remote-debugging-port=9222 + n
 export const test = base.extend(perWorkerDebuggingPort({base: 9222}));
@@ -273,16 +273,16 @@ export default defineConfig({
 ```
 
 - Specs have to import `test` from the fixtures file, otherwise their browser has no debugging port.
-- `base` must be the same in the fixture and in the reporter. The ports `base` to `base + workers - 1` must be free.
+- `base` must be the same in `perWorkerDebuggingPort` and in the reporter. The ports `base` to `base + workers - 1` must be free.
 - Each worker keeps its own browser connection, active test and step, and sampling, so measurements of parallel tests don't mix.
 - Workers on other machines (sharding) are not reachable. Use the [fixture mode](#fixture-mode) instead.
 - A runnable setup is in [`example/playwright.multi-worker.config.ts`](example/playwright.multi-worker.config.ts) (`cd example && npm run test:multi-worker`).
 
 ### Fixture mode
 
-The fixture mode needs no debugging port at all. The `withPerformance` fixture measures every test inside its worker on Playwright's own CDP session (`browserContext.newCDPSession(page)`) and attaches the chunks to the test result. The reporter in the test runner reads them in `onTestEnd` and hands them to the presenters and budgets. This works with any amount of workers and with sharding, because the blob reporter keeps the attachments for `merge-reports`.
+The fixture mode needs no debugging port at all. `withPerformance` of `playwright-performance-reporter/worker` wraps the `test` of your specs and measures every test inside its worker on Playwright's own CDP session (`browserContext.newCDPSession(page)`) and attaches the chunks to the test result. The reporter in the test runner reads them in `onTestEnd` and hands them to the presenters and budgets. This works with any amount of workers and with sharding, because the blob reporter keeps the attachments for `merge-reports`.
 
-Keep the options in their own module, as the config and the fixture both need them:
+Keep the options in their own module, as the config and `withPerformance` both need them:
 
 ```ts
 // performance-options.ts
@@ -299,7 +299,7 @@ export const performanceOptions: Options = {
 ```ts
 // tests/fixtures.ts
 import {test as base} from '@playwright/test';
-import {withPerformance} from 'playwright-performance-reporter/fixture';
+import {withPerformance} from 'playwright-performance-reporter/worker';
 import {performanceOptions} from '../performance-options';
 
 export const test = withPerformance(base, performanceOptions);
@@ -322,6 +322,7 @@ export default defineConfig({
 - Only Chromium has CDP sessions. Tests of other browsers run unmeasured.
 - Sharding: run the shards with `--reporter=blob`, then `npx playwright merge-reports --config playwright.config.ts ./blob-report`. The presenters run during the merge.
 - `deleteOnFailure`, budgets and all presenters work as in port mode. The measurements are also visible as an attachment named `playwright-performance-reporter` in Playwright's HTML report.
+- `playwright-performance-reporter/fixture` still resolves to `playwright-performance-reporter/worker`, but is deprecated.
 - A runnable setup is in [`example/playwright.fixture-mode.config.ts`](example/playwright.fixture-mode.config.ts) (`cd example && npm run test:fixture-mode`).
 
 ### API tests and request timing
@@ -343,7 +344,7 @@ budgets: {rules: [
 - Use the `request` fixture of the test returned by `withPerformance`, its requests are recorded. `page.request` and request contexts created with `request.newContext()` are not.
 - Durations are in ms. For page requests they come from `request.timing()`. For the API request context they come from `APIResponse.timing()` in newer Playwright versions, or from the wall time around the call.
 - Percentiles over few requests are noisy, check `requestCount` next to them.
-- The fixture measures the recorded requests on a virtual target of type `playwright`, so they appear as their own entry in the output. Observers declare `capabilities: ['playwright']` to run on it.
+- `withPerformance` measures the recorded requests on a virtual target of type `playwright`, so they appear as their own entry in the output. Observers declare `capabilities: ['playwright']` to run on it.
 
 ### Measuring without `test.step()`
 
@@ -967,7 +968,7 @@ Use it with `presenters: [new NdjsonPresenter('./performance.ndjson')]`. If any 
 | Firefox  | Accepted in `browsers`, but the client is a stub that returns no metrics.               |
 | WebKit   | Accepted in `browsers`, but the client is a stub that returns no metrics.               |
 
-- **One worker by default.** The reporter connects to one fixed debugging port, so run with `workers: 1` and `fullyParallel: false`, or use [`debuggingPort.perWorker`](#multiple-workers) with the `perWorkerDebuggingPort` fixture, or the [fixture mode](#fixture-mode).
+- **One worker by default.** The reporter connects to one fixed debugging port, so run with `workers: 1` and `fullyParallel: false`, or use [`debuggingPort.perWorker`](#multiple-workers) with `perWorkerDebuggingPort`, or the [fixture mode](#fixture-mode).
 - **Browser detection.** The reporter uses `project.use.defaultBrowserType` and `project.use.launchOptions.args`. `devices[...]` presets set `defaultBrowserType`. Without it, nothing is measured.
 - **Asynchronous measurements.** Playwright does not wait for reporter hooks. The browser may already run the next action while metrics are fetched. `startMeasurementOffset` and `endMeasurementOffset` (ms) show how long a fetch took. High values mean the measurement drifted into later work.
 - **Hook order.** The reporter measures the hooks one after another, in the order Playwright calls them. A step starts measuring only after the previous step's `onStop` finished, so stateful observers like `cpuProfiler` don't overlap. Playwright closes the page right after the last step, so slow `onStop` observers of the last step, for example `cpuProfiler`, can miss it.
@@ -1037,9 +1038,10 @@ packages/
     src/index.ts                  # public exports: default reporter, nativeChromiumObservers, nativeChromiumPlugins, nativePresenters, types
     src/reporter/playwright-reporter.ts # Playwright Reporter: hooks, sampling timers, presenter fan-out
     src/helpers/platform/         # test-case, test-step and step-selection, built from Playwright's TestCase and TestStep
-    src/fixture/index.ts          # `playwright-performance-reporter/fixture`: perWorkerDebuggingPort, withPerformance
-    src/fixture/collector.ts      # fixture mode: measures a test inside its worker via a worker local reporter
-    lib/                          # build output (tsdown)
+    src/worker/                   # `playwright-performance-reporter/worker`: perWorkerDebuggingPort, withPerformance
+    src/collector/                # `mode: 'fixture'`: measures a test inside its worker via a worker local reporter
+    src/types/                    # attachments.consts.ts: the attachment that carries the measurements of a worker
+    lib/                          # build output (tsdown): index, worker/ and the shared chunks/
 scripts/                          # plain Node scripts, e.g. the version check of the release
 example/                          # runnable Playwright project using the built reporter
 docs/images/                      # README screenshots

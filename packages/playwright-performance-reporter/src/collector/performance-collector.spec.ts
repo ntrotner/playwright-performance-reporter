@@ -13,7 +13,7 @@ import {
 } from '../index.js';
 import {
   PerformanceCollector,
-} from './collector.js';
+} from './performance-collector.js';
 
 class PageFixture extends EventEmitter {
   public readonly frame = {url: () => this.currentUrl};

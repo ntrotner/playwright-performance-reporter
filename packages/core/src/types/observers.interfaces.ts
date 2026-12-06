@@ -25,7 +25,7 @@ export type MetricObserver<T> = {
 
   /**
    * What the observer needs: `cdp` observers use the Chrome DevTools Protocol, `playwright` observers read
-   * what the fixture recorded with Playwright, e.g. requests, and only run in the fixture mode. Defaults to `['cdp']`.
+   * what `withPerformance` recorded with Playwright, e.g. requests, and only run in the fixture mode. Defaults to `['cdp']`.
    */
   capabilities?: readonly ObserverCapability[];
   plugins: Array<MeasurePlugin<T>>;

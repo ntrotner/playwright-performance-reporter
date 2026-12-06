@@ -6,7 +6,7 @@ import {
 } from '@test-metrics/metrics-engine';
 import {
   withPerformance,
-} from './index.js';
+} from './with-performance.js';
 
 const mockCollector = {
   observeContext: jest.fn(),
@@ -16,7 +16,7 @@ const mockCollector = {
   stepEnd: jest.fn(),
 };
 
-jest.mock('./collector.js', () => ({
+jest.mock('../collector/performance-collector.js', () => ({
   // eslint-disable-next-line @typescript-eslint/naming-convention
   PerformanceCollector: jest.fn(() => mockCollector),
 }));

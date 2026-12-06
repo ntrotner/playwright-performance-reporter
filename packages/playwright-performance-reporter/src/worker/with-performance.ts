@@ -1,5 +1,4 @@
 import type {
-  Fixtures,
   PlaywrightTestArgs,
   PlaywrightTestOptions,
   PlaywrightWorkerArgs,
@@ -7,60 +6,14 @@ import type {
   TestType,
 } from '@playwright/test';
 import {
-  defaultDebuggingPort,
-} from '@test-metrics/core';
-import {
   type Options,
 } from '@test-metrics/metrics-engine';
 import {
-  fixtureAttachmentName,
-} from './attachments.consts.js';
+  measurementsAttachmentName,
+} from '../types/attachments.consts.js';
 import {
   PerformanceCollector,
-} from './collector.js';
-
-/**
- * Fixtures without own test or worker fixtures
- */
-type NoFixtures = Record<never, never>;
-
-/**
- * Options for the per worker debugging port
- */
-export type PerWorkerDebuggingPortOptions = {
-  /**
-   * Port of the worker with parallel index 0. Worker `n` uses `base + n`. Defaults to 9222.
-   */
-  base?: number;
-};
-
-/**
- * Worker fixtures that launch the browser of every worker with its own remote debugging port,
- * so the reporter can measure multiple workers in parallel.
- * Use together with the reporter option `debuggingPort: {perWorker: true}`.
- *
- * @example
- * import {test as base} from '@playwright/test';
- * import {perWorkerDebuggingPort} from 'playwright-performance-reporter/fixture';
- *
- * export const test = base.extend(perWorkerDebuggingPort());
- *
- * @param options first port
- */
-export function perWorkerDebuggingPort(options: PerWorkerDebuggingPortOptions = {}): Fixtures<NoFixtures, NoFixtures, NoFixtures, PlaywrightWorkerOptions> {
-  const base = options.base ?? defaultDebuggingPort;
-
-  return {
-    launchOptions: [async ({launchOptions}, use, workerInfo) => {
-      const args = (launchOptions.args ?? []).filter(argument => !argument.startsWith('--remote-debugging-port'));
-      await use({...launchOptions, args: [...args, `--remote-debugging-port=${base + workerInfo.parallelIndex}`]});
-    }, {scope: 'worker'}],
-  };
-}
-
-export {
-  defaultDebuggingPort,
-} from '@test-metrics/core';
+} from '../collector/performance-collector.js';
 
 /**
  * Collector of the test that currently runs in this worker. A worker runs one test at a time.
@@ -79,7 +32,7 @@ type BaseTestType = TestType<PlaywrightTestArgs & PlaywrightTestOptions, Playwri
  *
  * @example
  * import {test as base} from '@playwright/test';
- * import {withPerformance} from 'playwright-performance-reporter/fixture';
+ * import {withPerformance} from 'playwright-performance-reporter/worker';
  * import {performanceOptions} from './performance-options';
  *
  * export const test = withPerformance(base, performanceOptions);
@@ -109,7 +62,7 @@ export function withPerformance<T extends BaseTestType>(base: T, options: Option
       } finally {
         activeCollector = undefined;
         const chunks = await collector.testEnd();
-        await testInfo.attach(fixtureAttachmentName, {body: JSON.stringify(chunks), contentType: 'application/json'});
+        await testInfo.attach(measurementsAttachmentName, {body: JSON.stringify(chunks), contentType: 'application/json'});
       }
     }, {auto: true}],
   });

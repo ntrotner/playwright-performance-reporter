@@ -4,7 +4,7 @@ import {nativeChromiumObservers, nativePresenters} from 'playwright-performance-
 
 const PlaywrightPerformanceReporterOptions: Options = {
   deleteOnFailure: false,
-  // Connect to port 9222 + parallelIndex, matching the fixture in tests-multi-worker/fixtures.ts
+  // Connect to port 9222 + parallelIndex, matching `perWorkerDebuggingPort` in tests-multi-worker/fixtures.ts
   debuggingPort: {perWorker: true, base: 9222},
   presenters: [
     new nativePresenters.jsonAggregatePresenter({outputDir: './', outputFile: 'example-multi-worker.json'}),

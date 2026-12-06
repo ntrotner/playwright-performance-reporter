@@ -6,7 +6,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     // eslint-disable-next-line @typescript-eslint/naming-convention -- output path of the entry
-    'fixture/index': 'src/fixture/index.ts',
+    'worker/index': 'src/worker/index.ts',
   },
   outDir: 'lib',
   format: 'esm',

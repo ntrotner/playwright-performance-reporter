@@ -1,7 +1,7 @@
 import type {Options} from 'playwright-performance-reporter';
 import {nativeChromiumObservers, nativePresenters} from 'playwright-performance-reporter';
 
-// Shared by the reporter and the fixture: the fixture measures inside the workers, the reporter writes the output
+// Shared by the reporter and `withPerformance`: `withPerformance` measures inside the workers, the reporter writes the output
 export const performanceOptions: Options = {
   deleteOnFailure: false,
   mode: 'fixture',
