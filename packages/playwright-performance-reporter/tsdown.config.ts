@@ -21,6 +21,10 @@ export default defineConfig({
     // Declarations of the inlined workspace packages are only emitted by a full TypeScript program
     eager: true,
   },
+  outputOptions: {
+    // Without a hash, so stack traces and the files of two releases stay comparable
+    chunkFileNames: 'chunks/[name].js',
+  },
   inputOptions: {
     resolve: {
       // The workspace packages are inlined from their source
