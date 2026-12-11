@@ -10,14 +10,15 @@
     "builtin": true,
     "node": true
   },
+  "options": {
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false
+  },
   "rules": {
     "no-unused-vars": ["error", {"vars": "all", "varsIgnorePattern": "^_", "args": "after-used", "ignoreRestSiblings": true, "argsIgnorePattern": "^_", "caughtErrors": "all", "caughtErrorsIgnorePattern": "^_$"}],
     "new-cap": "off",
-    "no-async-promise-executor": "off",
-    "unicorn/prefer-logical-operator-over-ternary": "off",
     "typescript/no-empty-function": "off",
     "typescript/class-literal-property-style": "off",
-    "typescript/no-extraneous-class": "off",
     "vitest/require-mock-type-parameters": "off"
   },
   "ignorePatterns": ["**/lib/**", "example/.e2e/**", "coverage/**"]

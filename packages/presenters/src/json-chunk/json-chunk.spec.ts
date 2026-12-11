@@ -17,10 +17,28 @@ import {
   nativePresenters,
 } from '../index.js';
 
+/**
+ * Chunk of the test `key` with one measurement
+ *
+ * @param key key of the test
+ * @param name name of the measurement
+ */
+function chunk(key: string, name = key): ResultAccumulator {
+  return {
+    [key]: {
+      TEST_PARENT_KEY: {
+        name, startMeasurement: 1, endMeasurement: 2, startMetrics: [], stopMetrics: [], samplingMetrics: [],
+      },
+    },
+  };
+}
+
 describe('Json chunk presenter', () => {
   describe('JsonChunkPresenter', () => {
     let jsonChunkWriter: PresenterWriter;
     let outputDir: string;
+
+    const readOutput = () => fs.readFileSync(path.join(outputDir, 'output.json'), 'utf8');
 
     beforeEach(() => {
       outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'json-chunk-presenter-'));
@@ -47,49 +65,49 @@ describe('Json chunk presenter', () => {
     });
 
     it('should write the entries as one JSON array, in the order they were written', async () => {
-      await jsonChunkWriter.write({first: {TEST_PARENT_KEY: {value: 1}}} as unknown as ResultAccumulator);
-      await jsonChunkWriter.write({second: {TEST_PARENT_KEY: {value: 2}}} as unknown as ResultAccumulator);
+      await jsonChunkWriter.write(chunk('first'));
+      await jsonChunkWriter.write(chunk('second'));
       await jsonChunkWriter.close();
 
-      expect(fs.readFileSync(path.join(outputDir, 'output.json'), 'utf8')).toBe('[{"first":{"TEST_PARENT_KEY":{"value":1}}},{"second":{"TEST_PARENT_KEY":{"value":2}}}]');
+      expect(readOutput()).toBe('[{"first":{"TEST_PARENT_KEY":{"name":"first","startMeasurement":1,"endMeasurement":2,"startMetrics":[],"stopMetrics":[],"samplingMetrics":[]}}},'
+        + '{"second":{"TEST_PARENT_KEY":{"name":"second","startMeasurement":1,"endMeasurement":2,"startMetrics":[],"stopMetrics":[],"samplingMetrics":[]}}}]');
     });
 
     it('should write an empty array without entries', async () => {
       await jsonChunkWriter.close();
 
-      expect(fs.readFileSync(path.join(outputDir, 'output.json'), 'utf8')).toBe('[]');
+      expect(readOutput()).toBe('[]');
     });
 
     it('should leave out an entry that is not serializable and keep the file valid JSON', async () => {
-      await jsonChunkWriter.write({key: 2n} as unknown as ResultAccumulator);
-      await jsonChunkWriter.write({key: {TEST_PARENT_KEY: {value: 1}}} as unknown as ResultAccumulator);
-      await jsonChunkWriter.write({key: 3n} as unknown as ResultAccumulator);
+      const circular = chunk('circular');
+      Object.assign(circular.circular.TEST_PARENT_KEY, {self: circular});
+
+      expect(await jsonChunkWriter.write(circular)).toBe(false);
+      expect(await jsonChunkWriter.write(chunk('valid'))).toBe(true);
+      expect(await jsonChunkWriter.write(circular)).toBe(false);
       await jsonChunkWriter.close();
 
-      expect(JSON.parse(fs.readFileSync(path.join(outputDir, 'output.json'), 'utf8'))).toEqual([{key: {TEST_PARENT_KEY: {value: 1}}}]);
+      expect(JSON.parse(readOutput())).toEqual([chunk('valid')]);
     });
 
     it('should wait for the file to drain and keep every entry of large writes', async () => {
       // Each entry exceeds the buffer of the file stream, so every write waits for the drain
       const large = 'x'.repeat(256 * 1024);
-      const results = await Promise.all([1, 2, 3].map(async value => jsonChunkWriter.write({[`entry${value}`]: {TEST_PARENT_KEY: {large}}} as unknown as ResultAccumulator)));
+      const results = await Promise.all(['entry1', 'entry2', 'entry3'].map(async key => jsonChunkWriter.write(chunk(key, large))));
       await jsonChunkWriter.close();
 
       expect(results).toEqual([true, true, true]);
-      expect(JSON.parse(fs.readFileSync(path.join(outputDir, 'output.json'), 'utf8'))).toEqual([
-        {entry1: {TEST_PARENT_KEY: {large}}},
-        {entry2: {TEST_PARENT_KEY: {large}}},
-        {entry3: {TEST_PARENT_KEY: {large}}},
-      ]);
+      expect(JSON.parse(readOutput())).toEqual([chunk('entry1', large), chunk('entry2', large), chunk('entry3', large)]);
     });
 
     it('should refuse writes after close and close only once', async () => {
-      await jsonChunkWriter.write({key: {TEST_PARENT_KEY: {}}} as unknown as ResultAccumulator);
+      await jsonChunkWriter.write(chunk('key'));
 
       expect(await jsonChunkWriter.close()).toBe(true);
-      expect(await jsonChunkWriter.write({late: {TEST_PARENT_KEY: {}}} as unknown as ResultAccumulator)).toBe(false);
+      expect(await jsonChunkWriter.write(chunk('late'))).toBe(false);
       expect(await jsonChunkWriter.close()).toBe(true);
-      expect(fs.readFileSync(path.join(outputDir, 'output.json'), 'utf8')).toBe('[{"key":{"TEST_PARENT_KEY":{}}}]');
+      expect(JSON.parse(readOutput())).toEqual([chunk('key')]);
     });
 
     it('should delete file', async () => {

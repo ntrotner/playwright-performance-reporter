@@ -12,14 +12,23 @@ import {
  */
 export type CdpSessionLike = {
   send(method: string, parameters?: Record<string, unknown>): Promise<unknown>;
-  on(event: string, listener: (parameters: any) => void): unknown;
-  off(event: string, listener: (parameters: any) => void): unknown;
+  on(event: string, listener: (parameters: unknown) => void): unknown;
+  off(event: string, listener: (parameters: unknown) => void): unknown;
 };
 
 /**
  * Callback of a command in the style of `chrome-remote-interface`
  */
 type CommandCallback = (error: boolean, response: unknown) => void;
+
+/**
+ * Whether the argument of a domain member is an event listener, else it holds the parameters of a command
+ *
+ * @param argument argument of `client.Domain.member(argument)`
+ */
+function isListener(argument: unknown): argument is (parameters: unknown) => void {
+  return typeof argument === 'function';
+}
 
 /**
  * Make a Playwright CDP session usable like a `chrome-remote-interface` client, which observers expect:
@@ -49,14 +58,14 @@ export function createCdpSessionClient(session: CdpSessionLike): CDP.Client {
     return undefined;
   };
 
-  const subscribe = (event: string, listener: (parameters: any) => void) => {
+  const subscribe = (event: string, listener: (parameters: unknown) => void) => {
     session.on(event, listener);
     return () => session.off(event, listener);
   };
 
   const domain = (name: string) => new Proxy({}, {
-    get: (_, member) => (argument?: unknown): (() => unknown) | Promise<unknown> => typeof argument === 'function'
-      ? subscribe(`${name}.${String(member)}`, argument as (parameters: any) => void)
+    get: (_, member) => (argument?: unknown): (() => unknown) | Promise<unknown> => isListener(argument)
+      ? subscribe(`${name}.${String(member)}`, argument)
       : session.send(`${name}.${String(member)}`, argument as Record<string, unknown> | undefined),
   });
 

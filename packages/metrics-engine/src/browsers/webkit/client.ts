@@ -13,11 +13,6 @@ export class WebkitDevelopmentTools implements BrowserClient {
   /**
    * @inheritdoc
    */
-  constructor(private readonly options: Record<string, any>) {}
-
-  /**
-   * @inheritdoc
-   */
   async connect(): Promise<void> {}
 
   /**

@@ -68,7 +68,7 @@ export class HeapDiffObserver implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onStart(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
+  async onStart(_accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
     try {
       this.startIds.set(developmentTools, heapSnapshotIds(await takeHeapSnapshot(developmentTools)));
     } catch (error: unknown) {

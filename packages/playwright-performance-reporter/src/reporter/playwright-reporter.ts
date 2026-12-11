@@ -42,6 +42,7 @@ import {
   type Options,
   type BrowserDeveloperToolsClient,
   type BrowserClient,
+  type ProjectSettings,
   MetricsEngine,
 } from '@test-metrics/metrics-engine';
 import {
@@ -732,13 +733,13 @@ export class PerformanceReporter implements Reporter {
    * @param browserDetails project settings of playwright
    * @param result result of the test, which contains the parallel index of the worker
    */
-  private withDebuggingPort(browserDetails: Record<string, any>, result: TestResult): Record<string, any> {
+  private withDebuggingPort(browserDetails: ProjectSettings, result: TestResult): ProjectSettings {
     const {debuggingPort} = this.options;
     if (!debuggingPort?.perWorker) {
       return browserDetails;
     }
 
-    const launchOptions = browserDetails.launchOptions as {args?: string[]} | undefined;
+    const {launchOptions} = browserDetails;
     const args = launchOptions?.args ?? [];
     const configuredPort = args.find(argument => argument.startsWith('--remote-debugging-port='))?.split('=')[1];
     const base = debuggingPort.base ?? (configuredPort ? Number(configuredPort) : defaultDebuggingPort);

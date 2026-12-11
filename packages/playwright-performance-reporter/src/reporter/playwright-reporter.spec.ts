@@ -193,10 +193,12 @@ describe('Playwright Performance Reporter', () => {
   let options: Options;
   let playwrightPerformanceReporter: PlaywrightPerformanceReporter;
   let mockMetricsEngine: MetricsEngineFixture;
+  let presenterWrite: Mock<PresenterWriter['write']>;
 
   beforeEach(() => {
+    presenterWrite = vi.fn<PresenterWriter['write']>().mockResolvedValue(true);
     const presenter: PresenterWriter = {
-      write: vi.fn().mockResolvedValue(true),
+      write: presenterWrite,
       close: vi.fn().mockResolvedValue(true),
       delete: vi.fn().mockResolvedValue(true),
     };
@@ -934,7 +936,7 @@ describe('Playwright Performance Reporter', () => {
       const conditions = internals(reporter).conditions.chromium;
       expect(conditions).toEqual(expect.objectContaining({cpuSlowdown: 4, description: 'CPU 4x slowdown'}));
       expect(mockMetricsEngine.setupBrowser).toHaveBeenCalledWith('chromium', {defaultBrowserType: 'chromium'}, conditions);
-      const [[chunk]] = (options.presenters![0].write as Mock).mock.calls as Array<[Record<string, Record<string, {conditions?: unknown}>>]>;
+      const [[chunk]] = presenterWrite.mock.calls;
       expect(chunk['1f'].TEST_CASE_PARENT.conditions).toBe(conditions);
     });
   });
@@ -985,7 +987,7 @@ describe('Playwright Performance Reporter', () => {
       await reporter.onTestBegin({...mockTestCase, repeatEachIndex: 2}, {...mockTestResult, retry: 1});
       await reporter.onTestEnd(mockTestCase, mockTestResult);
 
-      const [[chunk]] = (options.presenters![0].write as Mock).mock.calls as Array<[Record<string, Record<string, {execution?: unknown}>>]>;
+      const [[chunk]] = presenterWrite.mock.calls;
       expect(chunk['1f'].TEST_CASE_PARENT.execution).toEqual({repeatEachIndex: 2, retry: 1});
       expect(internals(reporter).budgetStore).toContainEqual({name: 'title > path', testName: 'title > path', metric: {value: 2}});
     });
@@ -1004,7 +1006,7 @@ describe('Playwright Performance Reporter', () => {
 
       await reporter.onTestBegin(mockTestCase, mockTestResult);
 
-      const [[chunk]] = (options.presenters![0].write as Mock).mock.calls as Array<[Record<string, Record<string, {metadata?: Record<string, string>}>>]>;
+      const [[chunk]] = presenterWrite.mock.calls;
       expect(chunk['1f'].TEST_CASE_PARENT.metadata).toEqual(expect.objectContaining({release: '1.2.3', node: process.version}));
     });
 

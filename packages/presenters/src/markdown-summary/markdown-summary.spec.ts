@@ -130,8 +130,10 @@ describe('Markdown summary presenter', () => {
   });
 
   it('should label the repeats of a test and give them the verdict of the merged first repeat', async () => {
+    const comparison = new nativePresenters.comparisonPresenter({outputDir, historyDir: path.join(outputDir, 'history')});
+    vi.spyOn(comparison, 'getReport').mockResolvedValue(report);
     const presenter = new nativePresenters.markdownSummaryPresenter({
-      outputDir, outputFile: 'summary.md', metrics: ['largestContentfulPaint'], comparison: {getReport: vi.fn().mockResolvedValue(report)} as unknown as ComparisonPresenter,
+      outputDir, outputFile: 'summary.md', metrics: ['largestContentfulPaint'], comparison,
     });
     for (const [caseId, offset] of [['case', 0], ['case-repeat-1', 5000]] as const) {
       // eslint-disable-next-line no-await-in-loop

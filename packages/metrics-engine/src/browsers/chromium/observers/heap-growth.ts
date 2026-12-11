@@ -63,7 +63,7 @@ export class HeapGrowthObserver implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onStart(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
+  async onStart(_accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
     this.starts.set(developmentTools, {time: Date.now(), values: await this.readCounters(developmentTools)});
   }
 

@@ -28,9 +28,11 @@ vi.mock('../collector/performance-collector.js', () => ({
   // Vitest calls the implementation with `new`, which an arrow function refuses
   // eslint-disable-next-line @typescript-eslint/naming-convention
   PerformanceCollector: vi.fn(class {
-    constructor() {
-      Object.assign(this, mockCollector);
-    }
+    observeContext = mockCollector.observeContext;
+    testBegin = mockCollector.testBegin;
+    testEnd = mockCollector.testEnd;
+    stepBegin = mockCollector.stepBegin;
+    stepEnd = mockCollector.stepEnd;
   }),
 }));
 

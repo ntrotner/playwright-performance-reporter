@@ -41,7 +41,7 @@ Run them from the repository root with pnpm; the full table is in the README und
 
 - `pnpm run build`: bundle the reporter into `packages/playwright-performance-reporter/lib/`.
 - `pnpm run typecheck`, `pnpm run lint` (oxlint, then xo, which applies fixes), `pnpm run test:unit`.
-- Linting is split: oxlint (`.oxlintrc.json`) owns the `correctness` (error) and `suspicious` (warn) rules, xo (`xo.config.ts`) the style and type-aware `@typescript-eslint` rules; `eslint-plugin-oxlint` turns the oxlint-owned rules off in xo. A rule oxlint owns is disabled inline with `// oxlint-disable-next-line <plugin>/<rule> -- reason`. The pre-commit hook runs oxlint only.
+- Linting is split: oxlint (`.oxlintrc.json`) owns the `correctness` (error) and `suspicious` (warn) rules, xo (`xo.config.ts`) the style and type-aware `@typescript-eslint` rules; `eslint-plugin-oxlint` turns the oxlint-owned rules off in xo. A rule oxlint owns is disabled inline with `// oxlint-disable-next-line <plugin>/<rule> -- reason`; oxlint ignores `eslint-disable` comments and fails on an unused `oxlint-disable` directive. The pre-commit hook runs oxlint only.
 - `pnpm run test:e2e` / `pnpm run test:matrix`: the e2e suite, see below.
 
 ## The example simulation

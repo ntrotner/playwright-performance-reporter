@@ -11,6 +11,9 @@ import {
   type BrowserClient,
 } from '../client.js';
 import {
+  type ProjectSettings,
+} from '../../types/clients.interfaces.js';
+import {
   type ChromiumMetricObserver,
 } from '../../types/observers.interfaces.js';
 import {
@@ -46,13 +49,13 @@ export class ChromiumDevelopmentTools implements BrowserClient {
   /**
    * @inheritdoc
    */
-  constructor(private readonly options: Record<string, any>, private readonly conditions?: AppliedConditions) {}
+  constructor(private readonly options: ProjectSettings, private readonly conditions?: AppliedConditions) {}
 
   /**
    * @inheritdoc
    */
   public async connect() {
-    let unlockCallback;
+    let unlockCallback = this.connectLock.lock();
     while (!unlockCallback) {
       unlockCallback = this.connectLock.lock();
     }
@@ -70,36 +73,34 @@ export class ChromiumDevelopmentTools implements BrowserClient {
    * @inheritdoc
    */
   public async getMetric(metric: ChromiumMetricObserver, hookOrder: HookOrder): Promise<TargetMetric[]> {
-    return new Promise(async resolve => {
-      let newConnectionRequests: Promise<void> | undefined;
-      if (this.connectLock.isLocked()) {
-        await this.connectLock.notifyOnUnlock();
-      } else {
-        newConnectionRequests = this.connect();
-      }
+    let newConnectionRequests: Promise<void> | undefined;
+    if (this.connectLock.isLocked()) {
+      await this.connectLock.notifyOnUnlock();
+    } else {
+      newConnectionRequests = this.connect();
+    }
 
-      const currentAvailableTargets = this.targetsFor(metric);
-      const targetMetric: Record<string, TargetMetric> = {};
-      const metricRequests = [];
+    const currentAvailableTargets = this.targetsFor(metric);
+    const targetMetric: Record<string, TargetMetric> = {};
+    const metricRequests = [];
 
-      // Get metrics from available targets
-      metricRequests.push(...currentAvailableTargets.map(async targetId => this.runPredefinedMetricFetch(targetId, targetMetric, metric, hookOrder)));
+    // Get metrics from available targets
+    metricRequests.push(...currentAvailableTargets.map(async targetId => this.runPredefinedMetricFetch(targetId, targetMetric, metric, hookOrder)));
 
-      // Check if new targets were yielded from connection
-      await newConnectionRequests;
-      const newTargets = this.targetsFor(metric).filter(targetId => !currentAvailableTargets.includes(targetId));
-      if (newTargets.length > 0) {
-        metricRequests.push(...newTargets.map(async targetId => this.runPredefinedMetricFetch(targetId, targetMetric, metric, hookOrder)));
-      }
+    // Check if new targets were yielded from connection
+    await newConnectionRequests;
+    const newTargets = this.targetsFor(metric).filter(targetId => !currentAvailableTargets.includes(targetId));
+    if (newTargets.length > 0) {
+      metricRequests.push(...newTargets.map(async targetId => this.runPredefinedMetricFetch(targetId, targetMetric, metric, hookOrder)));
+    }
 
-      // Wait for metric request to be done and fill targets with metadata
-      await Promise.allSettled(metricRequests);
-      for (const targetId of Object.keys(targetMetric)) {
-        Object.assign(targetMetric[targetId], {...this.targets[targetId]});
-      }
+    // Wait for metric request to be done and fill targets with metadata
+    await Promise.allSettled(metricRequests);
+    for (const targetId of Object.keys(targetMetric)) {
+      Object.assign(targetMetric[targetId], {...this.targets[targetId]});
+    }
 
-      resolve(Object.values(targetMetric));
-    });
+    return Object.values(targetMetric);
   }
 
   /**
@@ -203,7 +204,7 @@ export class ChromiumDevelopmentTools implements BrowserClient {
     };
 
     let foundPort = false;
-    for (const argument of ((this.options.launchOptions?.args ?? []) as string[])) {
+    for (const argument of this.options.launchOptions?.args ?? []) {
       if (argument.includes('--remote-debugging-port')) {
         const port = argument.split('=')[1].trim();
         options.port = Number(port);

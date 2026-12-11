@@ -19,6 +19,7 @@ import {
 } from '../browsers/webkit/index.js';
 import {
   type BrowserDeveloperToolsClient,
+  type ProjectSettings,
 } from '../types/clients.interfaces.js';
 
 export class MetricsEngine {
@@ -30,7 +31,7 @@ export class MetricsEngine {
   /**
    * Options for connection to the browser
    */
-  private browserOptions: Record<string, any> = {};
+  private browserOptions: ProjectSettings = {};
 
   /**
    * Starts client
@@ -39,7 +40,7 @@ export class MetricsEngine {
    * @param options project settings of playwright, e.g. launch options
    * @param conditions throttling to apply to every target
    */
-  public async setupBrowser(browser: SupportedBrowsers | string, options: Record<string, any>, conditions?: AppliedConditions) {
+  public async setupBrowser(browser: string, options: ProjectSettings, conditions?: AppliedConditions) {
     this.browserOptions = options;
 
     switch (browser) {
@@ -49,12 +50,12 @@ export class MetricsEngine {
       }
 
       case 'firefox': {
-        this.browser = new FirefoxDevelopmentTools(this.browserOptions);
+        this.browser = new FirefoxDevelopmentTools();
         break;
       }
 
       case 'webkit': {
-        this.browser = new WebkitDevelopmentTools(this.browserOptions);
+        this.browser = new WebkitDevelopmentTools();
         break;
       }
 

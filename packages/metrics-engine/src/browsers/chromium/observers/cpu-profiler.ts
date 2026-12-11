@@ -82,7 +82,7 @@ export class CpuProfilerObserver implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onStart(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
+  async onStart(_accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
     const unlock = this.startLock.lock();
     if (!unlock) {
       throw new Error('CpuProfilerObserver.onStart command failed: Start already running');

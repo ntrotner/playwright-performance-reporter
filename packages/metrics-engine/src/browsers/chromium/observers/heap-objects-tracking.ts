@@ -34,16 +34,12 @@ export class HeapObjectsTracking implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onStart(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
-    return new Promise(async (resolve, reject) => {
-      try {
-        await developmentTools.HeapProfiler.startTrackingHeapObjects(this.startTrackingHeapObjectsOptions);
-      } catch {
-        reject(new Error('HeapProfiler.startTrackingHeapObjects command failed'));
-      }
-
-      resolve();
-    });
+  async onStart(_accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
+    try {
+      await developmentTools.HeapProfiler.startTrackingHeapObjects(this.startTrackingHeapObjectsOptions);
+    } catch (error) {
+      throw new Error('HeapProfiler.startTrackingHeapObjects command failed', {cause: error});
+    }
   }
 
   /**
@@ -55,22 +51,18 @@ export class HeapObjectsTracking implements ChromiumMetricObserver {
    * @inheritdoc
    */
   async onStop(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
-    return new Promise(async resolve => {
-      const subscriptions: Array<() => void> = [];
-      const chunks: string[] = [];
+    const subscriptions: Array<() => void> = [];
+    const chunks: string[] = [];
 
-      try {
-        subscriptions.push(this.listenForNextChunk(developmentTools, chunks));
-        await this.stopTrackingHeapObjects(developmentTools);
-        accumulator.heapObjectsTracking = chunks.join('');
-      } catch {} finally {
-        for (const subscription of subscriptions) {
-          subscription();
-        }
+    try {
+      subscriptions.push(this.listenForNextChunk(developmentTools, chunks));
+      await this.stopTrackingHeapObjects(developmentTools);
+      accumulator.heapObjectsTracking = chunks.join('');
+    } catch {} finally {
+      for (const subscription of subscriptions) {
+        subscription();
       }
-
-      resolve();
-    });
+    }
   }
 
   /**
@@ -85,14 +77,10 @@ export class HeapObjectsTracking implements ChromiumMetricObserver {
   }
 
   private async stopTrackingHeapObjects(developmentTools: CDP.Client): Promise<void> {
-    return new Promise(async (resolve, reject) => {
-      try {
-        await developmentTools.HeapProfiler.stopTrackingHeapObjects();
-      } catch {
-        reject(new Error('HeapProfiler.stopSampling command failed'));
-      }
-
-      resolve();
-    });
+    try {
+      await developmentTools.HeapProfiler.stopTrackingHeapObjects();
+    } catch (error) {
+      throw new Error('HeapProfiler.stopSampling command failed', {cause: error});
+    }
   }
 }

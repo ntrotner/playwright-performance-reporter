@@ -106,7 +106,7 @@ export type TestExecution = {
 /**
  * Plugin to execute before the metrics are fetched. Can be used to make the metrics fetch possible.
  */
-export type MeasurePlugin<T> = (developmentTools: T) => Promise<any>;
+export type MeasurePlugin<T> = (developmentTools: T) => Promise<unknown>;
 
 /**
  * Start metric measurement and write the preliminary result into the storage

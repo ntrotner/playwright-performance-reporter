@@ -1,7 +1,11 @@
-import {FlatXoConfig} from 'xo';
-// @ts-ignore - eslint-plugin-import-newlines is not migrated to flat config and exports no types
-import importNewlines from 'eslint-plugin-import-newlines';
+import {createRequire} from 'node:module';
 import oxlint from 'eslint-plugin-oxlint';
+import {type FlatXoConfig, type XoConfigItem} from 'xo';
+
+/**
+ * eslint-plugin-import-newlines is CommonJS without types, so it's required and typed as the plugin it is
+ */
+const importNewlines: NonNullable<XoConfigItem['plugins']>[string] = createRequire(import.meta.url)('eslint-plugin-import-newlines');
 
 export default [
   {
@@ -9,13 +13,16 @@ export default [
       'import-newlines': importNewlines,
     },
     rules: {
-      'new-cap': 'off',
-      'no-async-promise-executor': 'off',
+      // The observer and presenter maps of the public API construct lowercase classes, chrome-remote-interface has CDP.List()
+      'new-cap': ['error', {
+        newIsCapExceptionPattern: String.raw`^native(?:ChromiumObservers|ChromiumPlugins|Presenters)\.`,
+        capIsNewExceptionPattern: String.raw`^CDP(?:$|\.)`,
+      }],
       'import-newlines/enforce': ['error', {items: 0}],
-      'unicorn/prefer-logical-operator-over-ternary': 'off',
+      // The hooks an observer does not need are empty, as are the no-op mocks of the specs
       '@typescript-eslint/no-empty-function': 'off',
-      '@typescript-eslint/class-literal-property-style': 'off',
-      '@typescript-eslint/no-extraneous-class': 'off',
+      // Observers expose their name as a readonly field, part of the shape of the public observer classes
+      '@typescript-eslint/class-literal-property-style': ['error', 'fields'],
       // Packages import each other by name, never by a relative path into another package
       'import-x/no-relative-packages': 'error',
       // Xo's own options, plus the lowercase directives of oxlint (`// oxlint-disable-next-line ...`)
