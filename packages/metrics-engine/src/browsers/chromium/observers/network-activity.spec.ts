@@ -2,6 +2,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   type Har,
@@ -17,12 +25,12 @@ type Listener = (event: any) => void;
  */
 function createClient() {
   const listeners: Record<string, Listener> = {};
-  const subscribe = (event: string) => jest.fn((listener: Listener) => {
+  const subscribe = (event: string) => vi.fn((listener: Listener) => {
     listeners[event] = listener;
     return () => {};
   });
   const client = {
-    send: jest.fn(),
+    send: vi.fn(),
     Network: {
       requestWillBeSent: subscribe('requestWillBeSent'),
       responseReceived: subscribe('responseReceived'),

@@ -1,3 +1,11 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   Logger,
@@ -24,7 +32,7 @@ describe('Throttling', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('should throttle CPU and network, and disable the cache', async () => {
@@ -76,7 +84,7 @@ describe('Throttling', () => {
     });
 
     it('should only warn if throttling fails', async () => {
-      const warningSpy = jest.spyOn(Logger, 'warning').mockImplementation(() => {});
+      const warningSpy = vi.spyOn(Logger, 'warning').mockImplementation(() => {});
       mockClient.send.mockRejectedValue(new Error('Not supported'));
 
       await expect(applyConditions(new ChromiumDevelopmentTools({}, resolveConditions({cpuSlowdown: 4})), 'page')).resolves.toBeUndefined();

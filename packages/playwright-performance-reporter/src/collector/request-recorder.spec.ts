@@ -2,6 +2,12 @@
 import {
   EventEmitter,
 } from 'node:events';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type {
   APIRequestContext,
   BrowserContext,
@@ -48,14 +54,14 @@ describe('Request recorder', () => {
       status: () => status, url: () => 'https://api.shop.com/users', ...(timing ? {timing: () => timing} : {}),
     });
     const request = {
-      get: jest.fn(async () => response(200, {
+      get: vi.fn(async () => response(200, {
         startTime: 0, requestStart: 5, responseStart: 25, responseEnd: 40,
       })),
-      fetch: jest.fn(async () => response(404)),
-      post: jest.fn(async () => {
+      fetch: vi.fn(async () => response(404)),
+      post: vi.fn(async () => {
         throw new Error('ECONNREFUSED');
       }),
-      storageState: jest.fn(async () => ({cookies: []})),
+      storageState: vi.fn(async () => ({cookies: []})),
     };
     const wrapped = recorder.wrapApiRequest(request as unknown as APIRequestContext);
 

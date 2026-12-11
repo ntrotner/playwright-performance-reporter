@@ -1,5 +1,12 @@
 /* eslint-disable @typescript-eslint/naming-convention -- mirrors the script attribution of the Long Animation Frames API */
 import vm from 'node:vm';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   classifyMetric,
@@ -23,7 +30,7 @@ type Frame = Record<string, unknown>;
  */
 function createPage(supported = true) {
   const states: Array<{callback: (list: {getEntries: () => Frame[]}) => void; pending: Frame[]}> = [];
-  const observe = jest.fn();
+  const observe = vi.fn();
   const context = vm.createContext({
     PerformanceObserver: Object.assign(class {
       private readonly state: {callback: (list: {getEntries: () => Frame[]}) => void; pending: Frame[]};

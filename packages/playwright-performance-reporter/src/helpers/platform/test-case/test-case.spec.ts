@@ -1,3 +1,8 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import type {
   TestCase,
 } from '@playwright/test/reporter';

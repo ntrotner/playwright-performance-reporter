@@ -12,5 +12,8 @@
       "@test-metrics/source": "./src/fixtures.ts"
     }
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  }
 }

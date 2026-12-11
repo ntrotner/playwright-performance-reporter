@@ -1,4 +1,10 @@
 /* eslint-disable @typescript-eslint/naming-convention -- mirrors the CDP client and the heap snapshot format */
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   diffHeapSnapshots,
@@ -89,11 +95,11 @@ describe('Heap snapshot helpers', () => {
     let call = 0;
     const client = {
       HeapProfiler: {
-        addHeapSnapshotChunk: jest.fn(listener => {
+        addHeapSnapshotChunk: vi.fn(listener => {
           listeners.add(listener as (event: {chunk: string}) => void);
           return () => listeners.delete(listener as (event: {chunk: string}) => void);
         }),
-        takeHeapSnapshot: jest.fn(async () => {
+        takeHeapSnapshot: vi.fn(async () => {
           call++;
           const name = call === 1 ? 'first' : 'second';
           for (const listener of listeners) {

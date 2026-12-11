@@ -2,6 +2,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   nativeChromiumPlugins,
@@ -19,7 +27,7 @@ const snapshotOf = (ids: number[], className = 'Cart') => JSON.stringify({
 describe('Memory leak observers', () => {
   describe('heapGrowth', () => {
     const clientWith = (...values: Array<Record<string, number>>) => {
-      const getMetrics = jest.fn();
+      const getMetrics = vi.fn();
       for (const metrics of values) {
         getMetrics.mockResolvedValueOnce({metrics: Object.entries(metrics).map(([name, value]) => ({name, value}))});
       }
@@ -74,7 +82,7 @@ describe('Memory leak observers', () => {
 
     const clientWith = (...snapshots: string[]) => {
       const chunks: {listener: (event: {chunk: string}) => void} = {listener() {}};
-      const takeHeapSnapshot = jest.fn();
+      const takeHeapSnapshot = vi.fn();
       for (const snapshot of snapshots) {
         takeHeapSnapshot.mockImplementationOnce(async () => {
           // Chunks arrive before the command returns
@@ -87,7 +95,7 @@ describe('Memory leak observers', () => {
       return {
         HeapProfiler: {
           takeHeapSnapshot,
-          addHeapSnapshotChunk: jest.fn(listener => {
+          addHeapSnapshotChunk: vi.fn(listener => {
             chunks.listener = listener as typeof chunks.listener;
             return () => {
               chunks.listener = () => {};

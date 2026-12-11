@@ -1,4 +1,9 @@
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   defaultDebuggingPort,
 } from '@test-metrics/core';
 import {

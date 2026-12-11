@@ -1,4 +1,9 @@
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   type MetricSampling,
 } from '@test-metrics/core';
 import {

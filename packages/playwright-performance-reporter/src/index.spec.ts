@@ -1,3 +1,8 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import * as publicApi from './index.js';
 
 describe('Public API', () => {

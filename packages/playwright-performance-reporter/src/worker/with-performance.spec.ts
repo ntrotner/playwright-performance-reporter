@@ -1,3 +1,11 @@
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from 'vitest';
 import type {
   test as playwrightTest,
 } from '@playwright/test';
@@ -9,20 +17,25 @@ import {
 } from './with-performance.js';
 
 const mockCollector = {
-  observeContext: jest.fn(),
-  testBegin: jest.fn(),
-  testEnd: jest.fn(),
-  stepBegin: jest.fn(),
-  stepEnd: jest.fn(),
+  observeContext: vi.fn(),
+  testBegin: vi.fn(),
+  testEnd: vi.fn(),
+  stepBegin: vi.fn(),
+  stepEnd: vi.fn(),
 };
 
-jest.mock('../collector/performance-collector.js', () => ({
+vi.mock('../collector/performance-collector.js', () => ({
+  // Vitest calls the implementation with `new`, which an arrow function refuses
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  PerformanceCollector: jest.fn(() => mockCollector),
+  PerformanceCollector: vi.fn(class {
+    constructor() {
+      Object.assign(this, mockCollector);
+    }
+  }),
 }));
 
 type CollectorFixture = [
-  (fixtures: {context: unknown; browserName: string}, use: () => Promise<void>, testInfo: {attach: jest.Mock}) => Promise<void>,
+  (fixtures: {context: unknown; browserName: string}, use: () => Promise<void>, testInfo: {attach: Mock}) => Promise<void>,
   {auto: boolean},
 ];
 
@@ -30,11 +43,11 @@ type CollectorFixture = [
  * Test type of Playwright that records the fixtures it's extended with
  */
 function createBase() {
-  const originalStep = Object.assign(jest.fn(async (_title: string, body: (stepInfo: unknown) => Promise<unknown>) => body({})), {skip: jest.fn()});
+  const originalStep = Object.assign(vi.fn(async (_title: string, body: (stepInfo: unknown) => Promise<unknown>) => body({})), {skip: vi.fn()});
   const extended = {step: originalStep};
   let fixtures: Record<string, unknown> = {};
   const base = {
-    extend: jest.fn((extension: Record<string, unknown>) => {
+    extend: vi.fn((extension: Record<string, unknown>) => {
       fixtures = extension;
       return extended;
     }),
@@ -47,7 +60,7 @@ const options: Options = {deleteOnFailure: false, mode: 'fixture', browsers: {}}
 
 describe('withPerformance', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockCollector.testEnd.mockResolvedValue([{case: {}}]);
   });
 
@@ -55,7 +68,7 @@ describe('withPerformance', () => {
     const {base, originalStep, collectorFixture} = createBase();
     const test = withPerformance(base as unknown as typeof playwrightTest, options);
     const [fixture, settings] = collectorFixture();
-    const testInfo = {attach: jest.fn()};
+    const testInfo = {attach: vi.fn()};
     const context = {};
 
     await fixture({context, browserName: 'chromium'}, async () => {
@@ -75,7 +88,7 @@ describe('withPerformance', () => {
     const {base, collectorFixture} = createBase();
     const test = withPerformance(base as unknown as typeof playwrightTest, options);
     const [fixture] = collectorFixture();
-    const testInfo = {attach: jest.fn()};
+    const testInfo = {attach: vi.fn()};
 
     await expect(fixture({context: {}, browserName: 'chromium'}, async () => {
       await test.step('Failing step', async () => {
@@ -91,7 +104,7 @@ describe('withPerformance', () => {
     const {base, collectorFixture} = createBase();
     const test = withPerformance(base as unknown as typeof playwrightTest, options);
     const [fixture] = collectorFixture();
-    const testInfo = {attach: jest.fn()};
+    const testInfo = {attach: vi.fn()};
 
     await fixture({context: {}, browserName: 'firefox'}, async () => {
       await test.step('Open profile', async () => undefined);

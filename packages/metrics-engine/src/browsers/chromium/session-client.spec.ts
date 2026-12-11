@@ -2,6 +2,13 @@
 import {
   EventEmitter,
 } from 'node:events';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   resolveConditions,
@@ -18,7 +25,7 @@ import {
  * CDP session like Playwright's, which answers commands from a map
  */
 class SessionFixture extends EventEmitter {
-  public send = jest.fn(async (method: string, _parameters?: Record<string, unknown>): Promise<unknown> => {
+  public send = vi.fn(async (method: string, _parameters?: Record<string, unknown>): Promise<unknown> => {
     if (method === 'Failing.command') {
       throw new Error('Target closed');
     }
@@ -38,7 +45,7 @@ describe('CDP session client', () => {
     const client = createCdpSessionClient(session);
 
     await expect(client.send('Performance.getMetrics' as any)).resolves.toEqual({method: 'Performance.getMetrics'});
-    const callback = jest.fn();
+    const callback = vi.fn();
     // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression -- asserts that the callback form returns nothing
     expect(client.send('Runtime.evaluate' as any, {expression: '1'}, callback)).toBeUndefined();
     void client.send('Failing.command' as any, callback);
@@ -51,7 +58,7 @@ describe('CDP session client', () => {
 
   it('should send domain commands and subscribe to domain events', async () => {
     const client = createCdpSessionClient(session);
-    const listener = jest.fn();
+    const listener = vi.fn();
 
     await client.Profiler.setSamplingInterval({interval: 100});
     await client.Profiler.start();
@@ -67,7 +74,7 @@ describe('CDP session client', () => {
 
   it('should subscribe with on and not look like a promise', async () => {
     const client = createCdpSessionClient(session);
-    const listener = jest.fn();
+    const listener = vi.fn();
 
     client.on('disconnect', listener);
     session.emit('disconnect');

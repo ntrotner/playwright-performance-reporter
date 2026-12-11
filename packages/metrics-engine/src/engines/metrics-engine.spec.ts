@@ -1,4 +1,10 @@
 import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   type MetricObserver,
   type SupportedBrowsers,
 } from '@test-metrics/core';

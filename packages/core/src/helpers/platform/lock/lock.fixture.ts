@@ -1,5 +1,9 @@
+import {
+  vi,
+} from 'vitest';
+
 export class LockFixture {
-  public lock = jest.fn(() => () => {});
-  public isLocked = jest.fn(() => false);
-  public notifyOnUnlock = jest.fn(async () => {});
+  public lock = vi.fn(() => () => {});
+  public isLocked = vi.fn(() => false);
+  public notifyOnUnlock = vi.fn(async () => {});
 }

@@ -1,12 +1,21 @@
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from 'vitest';
+import {
   Logger,
 } from './index.js';
 
 describe('Logger', () => {
-  let log: jest.SpyInstance;
+  let log: MockInstance;
 
   beforeEach(() => {
-    log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   });
 
   afterEach(() => {

@@ -1,4 +1,10 @@
 import vm from 'node:vm';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   ChromiumCDPFixture,

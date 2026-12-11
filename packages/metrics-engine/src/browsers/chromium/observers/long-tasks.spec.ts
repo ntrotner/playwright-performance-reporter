@@ -1,4 +1,12 @@
 import vm from 'node:vm';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   ChromiumCDPFixture,
@@ -12,7 +20,7 @@ type Callback = (...arguments_: unknown[]) => void;
 type Page = {
   context: vm.Context;
   emit: (durations: number[]) => void;
-  observe: jest.Mock;
+  observe: Mock;
 };
 
 /**
@@ -20,7 +28,7 @@ type Page = {
  */
 function createPage(supportsLongTasks = true): Page {
   const callbacks: Array<(list: {getEntries: () => Array<{duration: number}>}) => void> = [];
-  const observe = jest.fn(() => {
+  const observe = vi.fn(() => {
     if (!supportsLongTasks) {
       throw new TypeError('longtask is not supported');
     }

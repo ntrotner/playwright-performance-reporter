@@ -2,6 +2,12 @@
 import {
   EventEmitter,
 } from 'node:events';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type {
   BrowserContext,
   TestInfo,
@@ -38,11 +44,11 @@ class PageFixture extends EventEmitter {
 
 class ContextFixture extends EventEmitter {
   public readonly session = Object.assign(new EventEmitter(), {
-    send: jest.fn(async () => ({metrics: [{name: 'JSHeapUsedSize', value: 42}]})),
+    send: vi.fn(async () => ({metrics: [{name: 'JSHeapUsedSize', value: 42}]})),
   });
 
   // eslint-disable-next-line @typescript-eslint/naming-convention -- mirrors the Playwright API
-  public newCDPSession = jest.fn(async () => this.session);
+  public newCDPSession = vi.fn(async () => this.session);
 
   constructor(private readonly openPages: PageFixture[]) {
     super();

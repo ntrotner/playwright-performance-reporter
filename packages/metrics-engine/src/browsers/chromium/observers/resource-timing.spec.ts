@@ -1,4 +1,11 @@
 import vm from 'node:vm';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   metricUnit,
@@ -64,7 +71,7 @@ describe('Resource timing observer', () => {
   /**
    * Answer Runtime.evaluate by running the expression against a fake performance API
    */
-  const evaluateWith = (entries: Array<Record<string, unknown>>, setResourceTimingBufferSize = jest.fn()) => {
+  const evaluateWith = (entries: Array<Record<string, unknown>>, setResourceTimingBufferSize = vi.fn()) => {
     mockClient.send.mockImplementation((_command: string, parameters: {expression: string}, callback: (error: boolean, response: unknown) => void) => {
       const value: unknown = vm.runInNewContext(parameters.expression, {
         performance: {setResourceTimingBufferSize, getEntriesByType: () => entries},
@@ -162,7 +169,7 @@ describe('Resource timing observer', () => {
   });
 
   it('should increase the buffer size of the page', async () => {
-    const setResourceTimingBufferSize = jest.fn();
+    const setResourceTimingBufferSize = vi.fn();
     evaluateWith([], setResourceTimingBufferSize);
 
     await new nativeChromiumObservers.resourceTiming().onStop({}, client);

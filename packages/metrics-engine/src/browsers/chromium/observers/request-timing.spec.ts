@@ -1,4 +1,10 @@
 /* eslint-disable @typescript-eslint/naming-convention -- metric names contain the endpoint names chosen by the user */
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   classifyMetric,
@@ -81,7 +87,7 @@ describe('Request timing observer', () => {
 
   it('should fail the commands of the recording target without unhandled rejections', async () => {
     const client = createRecordingClient();
-    const callback = jest.fn();
+    const callback = vi.fn();
 
     void client.send('IO.close' as any, callback);
     await expect(client.send('Runtime.evaluate' as any)).rejects.toThrow('Runtime.evaluate is not available, the recording target has no page');

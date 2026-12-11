@@ -23,11 +23,11 @@ Other folders:
 - **`example/`**: Runnable Playwright projects that use the built reporter, see [below](#the-example-simulation).
 - **`docs/images/`**: Screenshots of the README.
 - **`.github/workflows/`**: `pr.yml` (pnpm install from the frozen lockfile, build, lint with xo in check mode, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `codeql-analysis.yml`.
-- **`package.json`**: The private root of the workspace with the tooling (pnpm via `packageManager`, `pnpm.overrides`, Turborepo, Jest, xo, TypeScript, husky). Its `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` scripts call `turbo run`; the `*:root` scripts hold the commands, `turbo.json` their cache inputs.
+- **`package.json`**: The private root of the workspace with the tooling (pnpm via `packageManager`, `pnpm.overrides`, Turborepo, Vitest, xo, TypeScript, husky). Its `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` scripts call `turbo run`; the `*:root` scripts hold the commands, `turbo.json` their cache inputs.
 
 ## Code conventions
 
-- Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`).
+- Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`) and run on Vitest; they import `describe`, `it`, `expect`, `vi`, ... from `vitest` (no globals).
 - Shared test doubles are `*.fixture.ts`, next to the file they fake and re-exported by the package's `src/fixtures.ts` (`@test-metrics/<package>/fixtures`, source condition only). Fixtures only serve specs, so the build never contains one and production code is never named after one.
 - Every helper has its own folder `src/helpers/<group>/<helper>/` (`<helper>.ts`, its spec, an `index.ts` that never exports a fixture), grouped into `performance`, `network` and `platform`.
 - Types and constants live in descriptive `<topic>.interfaces.ts` / `<topic>.consts.ts` files, never in `types.ts`, `constants.ts` or `options.ts`.

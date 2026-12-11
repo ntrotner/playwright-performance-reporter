@@ -1,6 +1,11 @@
 /* eslint-disable @typescript-eslint/naming-convention -- environment variables of the CI providers */
 import process from 'node:process';
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   collectRunMetadata,
 } from './index.js';
 

@@ -3,6 +3,14 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import {
   type CDP,
 } from '../../../types/clients.interfaces.js';
 import {
@@ -153,18 +161,18 @@ describe('Trace capture observer', () => {
   });
 
   it('should fail the stop if Chrome never completes the trace', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       const observer = new nativeChromiumObservers.traceCapture({outputDir});
       await observer.onStart({}, client);
 
       const stop = observer.onStop({}, client);
       const assertion = expect(stop).rejects.toThrow('Trace was not completed in time');
-      await jest.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(30_000);
       await assertion;
       expect(mockClient.IO.read).not.toHaveBeenCalled();
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

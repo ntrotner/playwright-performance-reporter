@@ -1,6 +1,10 @@
+import {
+  vi,
+} from 'vitest';
+
 export class BrowserClientFixture {
-  public getMetric = jest.fn();
-  public destroy = jest.fn();
-  public getBrowserName = jest.fn();
-  public runCustomObserver = jest.fn();
+  public getMetric = vi.fn();
+  public destroy = vi.fn();
+  public getBrowserName = vi.fn();
+  public runCustomObserver = vi.fn();
 }

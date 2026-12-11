@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/naming-convention -- field names of the HAR format */
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   buildHar,
   harTimings,
   type NetworkRequestRecord,

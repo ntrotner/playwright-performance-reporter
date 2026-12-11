@@ -1078,7 +1078,7 @@ Run them from the repository root. The workspace uses [pnpm](https://pnpm.io/) (
 | `pnpm run build`               | Bundle the reporter into `packages/playwright-performance-reporter/lib/` (tsdown) |
 | `pnpm run typecheck`           | `tsc --noEmit` over all packages and their specs                |
 | `pnpm test`                    | `test:unit`, then `test:e2e`                                    |
-| `pnpm run test:unit`           | Jest with coverage, then the `scripts/` specs (`node --test`)   |
+| `pnpm run test:unit`           | Vitest with coverage (`vitest.config.ts`), then the `scripts/` specs (`node --test`); `pnpm run test:watch` runs Vitest in watch mode |
 | `pnpm run test:e2e`            | Pack the reporter, install the tarball with the reporter's `@playwright/test` into `example/.e2e/` and run the three example configs (needs network, never cached) |
 | `pnpm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the `e2e` workflow does |
 | `pnpm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |

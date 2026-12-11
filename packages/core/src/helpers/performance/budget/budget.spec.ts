@@ -1,4 +1,13 @@
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from 'vitest';
+import {
   type BudgetRule,
   type BudgetSample,
 } from '../../../types/index.js';
@@ -13,10 +22,10 @@ import {
 } from './index.js';
 
 describe('Budget helpers', () => {
-  let warningSpy: jest.SpyInstance;
+  let warningSpy: MockInstance;
 
   beforeEach(() => {
-    warningSpy = jest.spyOn(Logger, 'warning').mockImplementation(() => {});
+    warningSpy = vi.spyOn(Logger, 'warning').mockImplementation(() => {});
   });
 
   afterEach(() => {

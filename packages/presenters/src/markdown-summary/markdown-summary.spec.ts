@@ -4,6 +4,14 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import {
   type BudgetViolation,
   type ResultAccumulator,
 } from '@test-metrics/core';
@@ -108,7 +116,7 @@ describe('Markdown summary presenter', () => {
   });
 
   it('should add the verdicts of the comparison and the budget violations', async () => {
-    const comparison = {getReport: jest.fn().mockResolvedValue(report)};
+    const comparison = {getReport: vi.fn().mockResolvedValue(report)};
     const {markdown} = await render({comparison: comparison as unknown as ComparisonPresenter, metrics: ['largestContentfulPaint'], title: 'Perf'}, [{
       metric: 'largestContentfulPaint', name: 'Open | profile', actual: 3120, limit: 2500, direction: 'max', unit: 'ms',
     }]);
@@ -123,7 +131,7 @@ describe('Markdown summary presenter', () => {
 
   it('should label the repeats of a test and give them the verdict of the merged first repeat', async () => {
     const presenter = new nativePresenters.markdownSummaryPresenter({
-      outputDir, outputFile: 'summary.md', metrics: ['largestContentfulPaint'], comparison: {getReport: jest.fn().mockResolvedValue(report)} as unknown as ComparisonPresenter,
+      outputDir, outputFile: 'summary.md', metrics: ['largestContentfulPaint'], comparison: {getReport: vi.fn().mockResolvedValue(report)} as unknown as ComparisonPresenter,
     });
     for (const [caseId, offset] of [['case', 0], ['case-repeat-1', 5000]] as const) {
       // eslint-disable-next-line no-await-in-loop
