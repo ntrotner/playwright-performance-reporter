@@ -121,7 +121,7 @@ yarn add --dev playwright-performance-reporter
 
 Requirements:
 
-- Node.js `>= 20`
+- Node.js `>= 22`
 - `@playwright/test` 1.50 or later (1.x). Every pull request, push to `main` and a weekly run test against 1.50.0, 1.58.2 and the latest 1.x.
 - Chromium. Other browsers run, but no metrics are collected for them (see [limitations](#browser-support-and-limitations)).
 
@@ -1056,6 +1056,7 @@ packages/
   presenters/src/                 # json-chunk/, json-aggregate/, timeline-data/, chart/, comparison/, ... (register in index.ts)
     helpers/platform/html-assets/ # Chart.js embedding of the HTML reports
   playwright-performance-reporter/
+    README.md, LICENSE            # the npm page of the reporter and its license, published with lib/
     src/index.ts                  # public exports: default reporter, nativeChromiumObservers, nativeChromiumPlugins, nativePresenters, types
     src/reporter/playwright-reporter.ts # Playwright Reporter: hooks, sampling timers, presenter fan-out
     src/helpers/platform/         # test-case, test-step and step-selection, built from Playwright's TestCase and TestStep
@@ -1084,6 +1085,12 @@ Run them from the repository root. The workspace uses [pnpm](https://pnpm.io/) (
 | `pnpm run lint`                | oxlint (`.oxlintrc.json`: correctness and suspicious rules), then xo (style and type-aware rules) on `packages/` and `scripts/`. xo **applies fixes** (`--fix`). The pre-commit hook runs oxlint only |
 | `cd example && pnpm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
 
+### CI and dependencies
+
+- `pr.yml` runs on Node 22.x and 24.x: install from the frozen lockfile, build, oxlint and xo in check mode, a non-blocking pilot of oxlint's type-aware rules, typecheck, and the unit tests with coverage for codecov.
+- `e2e.yml` runs the e2e matrix, `release.yml` the manual release, both on Node 22.x.
+- Weekly: Dependabot (`.github/dependabot.yml`) opens grouped update pull requests for npm and GitHub Actions, `audit.yml` fails on a high or critical advisory of a production dependency (`pnpm audit --prod --audit-level=high`), and CodeQL scans the sources.
+
 ### Conventions
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...), scoped by package or area, e.g. `feat(observers): ...`, `refactor(metrics-engine): ...` or `test(e2e): ...`.
@@ -1092,7 +1099,7 @@ Run them from the repository root. The workspace uses [pnpm](https://pnpm.io/) (
 
 ### Releasing
 
-Releases are started by hand. The `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes `playwright-performance-reporter` to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing. The published package carries this README and the LICENSE of the repository root.
+Releases are started by hand. The `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes `playwright-performance-reporter` to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing. The published package carries its own [README](packages/playwright-performance-reporter/README.md) (install, `playwright.config.ts` usage, options, links to this README) and a copy of the LICENSE; keep both in sync with this README and the root LICENSE.
 
 ## License
 

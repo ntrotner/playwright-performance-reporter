@@ -87,7 +87,7 @@ describe('Heap snapshot helpers', () => {
     ['missing meta', JSON.stringify({nodes: [], strings: []}), 'missing meta'],
     ['missing fields', JSON.stringify({snapshot: {meta: {node_fields: ['type'], node_types: [types]}}, nodes: [], strings: []}), 'missing node fields'],
   ])('should reject %s', (_, json, error) => {
-    expect(() => heapSnapshotIds(json)).toThrow(error as string);
+    expect(() => heapSnapshotIds(json)).toThrow(error);
   });
 
   it('should take concurrent snapshots of a target one after another, as their chunks share one event', async () => {

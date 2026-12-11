@@ -46,7 +46,7 @@ const chunks: ResultAccumulator[] = [
   {case: entry('Open | profile', 1100, 2360, [{type: 'worker', metric: {JSHeapUsedSize: 1}}, {type: 'page', metric: {largestContentfulPaint: 1380, JSHeapUsedSize: 8_311_228, totalNetworkTransferSize: 421_888}}])},
   {case: entry('Open tab', 2400, 2500, [{type: 'page', metric: {largestContentfulPaint: 640, totalBlockingTime: 48}}])},
   {case: entry('test', 1000, 2600, [])},
-] as unknown as ResultAccumulator[];
+];
 
 const report = {
   status: 'ok',
@@ -140,7 +140,7 @@ describe('Markdown summary presenter', () => {
           ...entry('test', 1000 + offset, 2600 + offset, [], {execution: {repeatEachIndex: offset / 5000, retry: 0}}),
           ...entry('Open tab', 2400 + offset, 2500 + offset, [{type: 'page', metric: {largestContentfulPaint: 640 + offset}}]),
         },
-      } as unknown as ResultAccumulator);
+      });
     }
 
     await presenter.close();

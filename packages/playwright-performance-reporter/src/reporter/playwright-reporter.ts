@@ -263,9 +263,9 @@ export class PerformanceReporter implements Reporter {
 
     const worker = this.getWorker(result);
     const browserDetails = test.parent.project()?.use;
-    if (browserDetails && browserDetails.defaultBrowserType) {
+    if (browserDetails?.defaultBrowserType) {
       try {
-        await worker.metricsEngine.setupBrowser(browserDetails.defaultBrowserType, this.withDebuggingPort(browserDetails, result), this.conditions[browserDetails.defaultBrowserType as SupportedBrowsers]);
+        await worker.metricsEngine.setupBrowser(browserDetails.defaultBrowserType, this.withDebuggingPort(browserDetails, result), this.conditions[browserDetails.defaultBrowserType]);
       } catch {}
     }
 

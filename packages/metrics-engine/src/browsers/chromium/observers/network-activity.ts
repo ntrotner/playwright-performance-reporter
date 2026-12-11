@@ -323,7 +323,7 @@ export class NetworkActivityObserver implements ChromiumMetricObserver {
       requestId: event.requestId,
       url: event.request.url,
       method: event.request.method,
-      requestHeaders: event.request.headers as Record<string, string>,
+      requestHeaders: event.request.headers,
       resourceType: event.type ?? 'Other',
       documentUrl: event.documentURL,
       wallTime: event.wallTime,
@@ -343,7 +343,7 @@ export class NetworkActivityObserver implements ChromiumMetricObserver {
     Object.assign(record, {
       status: response.status,
       statusText: response.statusText,
-      responseHeaders: response.headers as Record<string, string>,
+      responseHeaders: response.headers,
       mimeType: response.mimeType,
       protocol: response.protocol,
       timing: response.timing,

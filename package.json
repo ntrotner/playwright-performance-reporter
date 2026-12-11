@@ -11,7 +11,7 @@
     "cm": "cz",
     "lint": "turbo run lint:root",
     "lint:root": "oxlint && xo ./packages/ ./scripts/ --fix",
-    "prepare": "husky install",
+    "prepare": "husky",
     "test": "pnpm run test:unit && pnpm run test:e2e",
     "test:e2e": "turbo run test:e2e:root",
     "test:e2e:root": "node scripts/e2e.mjs",
@@ -34,30 +34,30 @@
     "url": "https://github.com/ntrotner"
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22"
   },
   "bugs": {
     "url": "https://github.com/ntrotner/test-metrics/issues"
   },
   "homepage": "https://github.com/ntrotner/test-metrics#readme",
   "devDependencies": {
-    "@ryansonshine/commitizen": "^4.2.8",
-    "@ryansonshine/cz-conventional-changelog": "^3.3.4",
-    "@types/node": "^20.14.8",
-    "@vitest/coverage-v8": "^4.1.12",
-    "eslint-plugin-import-newlines": "^1.4.0",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "commitizen": "~5.0.1",
+    "cz-conventional-changelog": "4.0.0",
+    "eslint-plugin-import-newlines": "^1.4.1",
     "eslint-plugin-oxlint": "~1.97.0",
-    "husky": "^9.1.4",
-    "lint-staged": "^16.2.7",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "oxlint": "~1.97.0",
     "turbo": "^2.11.14",
-    "typescript": "^5.5.4",
-    "vitest": "^4.1.12",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "xo": "^1.2.3"
   },
   "config": {
     "commitizen": {
-      "path": "./node_modules/@ryansonshine/cz-conventional-changelog"
+      "path": "./node_modules/cz-conventional-changelog"
     }
   },
   "lint-staged": {
@@ -65,7 +65,9 @@
   },
   "pnpm": {
     "overrides": {
-      "minimatch@^9": "^11.0.10"
+      "minimatch@^9": "^11.0.10",
+      "eslint-plugin-unicorn>@eslint/plugin-kit": "^0.3.4",
+      "commitizen>cz-conventional-changelog": "4.0.0"
     }
   }
 }

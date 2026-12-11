@@ -2,7 +2,7 @@
 
 This is **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/ntrotner/test-metrics)), a pnpm workspace (`pnpm-workspace.yaml`: `packages/*` and `example`, one root `pnpm-lock.yaml`, tasks run through Turborepo's `turbo.json`) that publishes one package: **playwright-performance-reporter**, a Playwright reporter that measures performance metrics via the Chrome DevTools Protocol (CDP) while tests run, e.g. JS heap, Web Vitals, long tasks, network activity and CPU profiles, and writes them as JSON, Markdown and HTML reports. The other packages are private and inlined into its build.
 
-[`README.md`](README.md) is the documentation for users and contributors, and the npm page of the reporter:
+[`README.md`](README.md) is the documentation for users and contributors; the npm page of the reporter is the shorter [`packages/playwright-performance-reporter/README.md`](packages/playwright-performance-reporter/README.md), which links to it:
 
 - **Packages**: what each package of the workspace does.
 - **playwright-performance-reporter**: the user documentation (install, configuration, observers, presenters, output format, extending, limitations, FAQ).
@@ -13,7 +13,7 @@ This is **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/
 - **`packages/core/`** (`@test-metrics/core`): Shared types (`src/types/`) and helpers (`src/helpers/{performance,network,platform}/`). Imports neither Playwright nor the DevTools protocol.
 - **`packages/metrics-engine/`** (`@test-metrics/metrics-engine`): Browser clients, metric observers and plugins (`src/browsers/`), the metrics engine (`src/engines/metrics-engine.ts`), its types and constants (`src/types/`: `Options` in `options.interfaces.ts`, `defaultOptions` in `options.consts.ts`).
 - **`packages/presenters/`** (`@test-metrics/presenters`): Presenters that write the collected metrics (JSON, Markdown, HTML charts, comparison), one folder each (`src/chart/chart.ts`, `src/comparison/comparison.ts`, ...).
-- **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter/playwright-reporter.ts`), its helpers (`src/helpers/platform/`), the in-worker measurement (`src/collector/`), the worker entry point (`src/worker/`, `playwright-performance-reporter/worker`; `./fixture` is a deprecated alias of it) and the public exports (`src/index.ts`). `pnpm run build` bundles it with tsdown into `lib/` (`index`, `worker/` and the shared `chunks/`, without hashes), inlining the private packages. `prepack` copies the root `README.md` and `LICENSE` into the tarball.
+- **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter/playwright-reporter.ts`), its helpers (`src/helpers/platform/`), the in-worker measurement (`src/collector/`), the worker entry point (`src/worker/`, `playwright-performance-reporter/worker`; `./fixture` is a deprecated alias of it) and the public exports (`src/index.ts`). `pnpm run build` bundles it with tsdown into `lib/` (`index`, `worker/` and the shared `chunks/`, without hashes), inlining the private packages. Its own `README.md` (the npm page: install, `playwright.config.ts` usage, options, links to the root README) and a `LICENSE` copy are committed next to `package.json` and published with `lib/`.
 
 `metrics-engine` and `presenters` depend on `core`, the reporter on all three. Only the reporter imports Playwright; `metrics-engine` imports `presenters` in specs only.
 
@@ -22,7 +22,7 @@ Other folders:
 - **`scripts/`**: Plain Node scripts: `check-version.mjs` of the manual release and `e2e.mjs`, the e2e suite.
 - **`example/`**: Runnable Playwright projects that use the built reporter, see [below](#the-example-simulation).
 - **`docs/images/`**: Screenshots of the README.
-- **`.github/workflows/`**: `pr.yml` (pnpm install from the frozen lockfile, build, lint with oxlint and xo in check mode, a non-blocking pilot of oxlint's type-aware rules, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `codeql-analysis.yml`.
+- **`.github/workflows/`**: `pr.yml` (Node 22.x and 24.x: pnpm install from the frozen lockfile, build, lint with oxlint and xo in check mode, a non-blocking pilot of oxlint's type-aware rules, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `audit.yml` (weekly `pnpm audit --prod --audit-level=high`, fails on high or critical), `codeql-analysis.yml` (weekly and on pull requests). `.github/dependabot.yml` opens weekly grouped updates for npm and GitHub Actions.
 - **`package.json`**: The private root of the workspace with the tooling (pnpm via `packageManager`, `pnpm.overrides`, Turborepo, Vitest, oxlint, xo, TypeScript, husky). Its `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` scripts call `turbo run`; the `*:root` scripts hold the commands, `turbo.json` their cache inputs.
 
 ## Code conventions
@@ -73,7 +73,8 @@ The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version
 
 ## Keeping the documentation in sync
 
-- A change to the public API, options, observers, presenters or output format updates the **playwright-performance-reporter** section of the README.
+- A change to the public API, options, observers, presenters or output format updates the **playwright-performance-reporter** section of the README; a change to install, requirements, `playwright.config.ts` usage or `Options` updates the package README as well.
 - A change to the packages, layout, commands or release updates the README sections **Packages** and **Development** and this file.
 - A change to the Playwright versions of the matrix in `e2e.yml` updates the label of the Playwright badge and the requirements in the README.
+- A change to the Node versions of the workflows or `engines` updates the requirements in both READMEs.
 - `example/` stays runnable with the documented options; a new presenter or mode gets a place in a config there.

@@ -26,6 +26,7 @@ export class HeapDump implements ChromiumMetricObserver {
   private readonly takeHeapSnapshotOptions: Protocol.HeapProfiler.TakeHeapSnapshotRequest = {
     captureNumericValue: true,
     reportProgress: true,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- Chrome still honours it, its successor exposeInternals asks for a different snapshot
     treatGlobalObjectsAsRoots: true,
   };
 

@@ -15,12 +15,12 @@
   "license": "MIT",
   "dependencies": {
     "@test-metrics/core": "workspace:*",
-    "@types/chrome-remote-interface": "^0.33.0",
+    "@types/chrome-remote-interface": "^0.34.1",
     "chrome-remote-interface": "^0.34.0",
-    "devtools-protocol": "0.0.1173815"
+    "devtools-protocol": "0.0.1769413"
   },
   "devDependencies": {
     "@test-metrics/presenters": "workspace:*",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }

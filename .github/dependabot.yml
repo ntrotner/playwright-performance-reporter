@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # pnpm workspace: the root package.json, packages/* and example share pnpm-lock.yaml
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One pull request for the minor and patch updates, majors stay separate
+      dependencies:
+        update-types: [minor, patch]
+    ignore:
+      # The devDependency is one of the Playwright versions of the e2e matrix, keep it in sync by hand
+      - dependency-name: "@playwright/test"
+      # typescript-eslint, which xo runs on, supports TypeScript below 6.1
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

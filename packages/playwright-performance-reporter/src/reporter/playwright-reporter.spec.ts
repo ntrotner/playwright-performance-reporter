@@ -758,7 +758,7 @@ describe('Playwright Performance Reporter', () => {
       // Steps of the second test are measured in the browser of the second worker
       firstEngine.getMetric.mockClear();
       secondEngine.getMetric.mockClear();
-      await reporter.onStepBegin(projectTest('second', []), resultOf(1), {...mockTestStep, category: 'test.step'} as TestStep);
+      await reporter.onStepBegin(projectTest('second', []), resultOf(1), {...mockTestStep, category: 'test.step'});
       expect(firstEngine.getMetric).not.toHaveBeenCalled();
       expect(internals(reporter).workers.get(1)?.latestCaseId).toBe('second');
     });
@@ -968,7 +968,7 @@ describe('Playwright Performance Reporter', () => {
 
       await reporter.onStepBegin(mockTestCase, mockTestResult, navigation);
       await reporter.onStepBegin(mockTestCase, mockTestResult, click);
-      await reporter.onStepBegin(mockTestCase, mockTestResult, {...mockTestStep, category: 'test.step'} as TestStep);
+      await reporter.onStepBegin(mockTestCase, mockTestResult, {...mockTestStep, category: 'test.step'});
 
       expect(internals(reporter).executeMetrics).toHaveBeenCalledTimes(2);
       expect(internals(reporter).executeMetrics).toHaveBeenCalledWith(expect.anything(), '1f', expect.any(String), 'onTestStep', 'onStart', 'chromium');
@@ -982,7 +982,7 @@ describe('Playwright Performance Reporter', () => {
       mockMetricsEngine.getBrowser.mockReturnValue('chromium');
       mockMetricsEngine.getMetric.mockResolvedValue([{metric: {value: 2}}]);
 
-      await reporter.onTestBegin({...mockTestCase, repeatEachIndex: 2} as TestCase, {...mockTestResult, retry: 1});
+      await reporter.onTestBegin({...mockTestCase, repeatEachIndex: 2}, {...mockTestResult, retry: 1});
       await reporter.onTestEnd(mockTestCase, mockTestResult);
 
       const [[chunk]] = (options.presenters![0].write as Mock).mock.calls as Array<[Record<string, Record<string, {execution?: unknown}>>]>;

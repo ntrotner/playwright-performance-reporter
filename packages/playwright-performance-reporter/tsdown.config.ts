@@ -18,8 +18,10 @@ export default defineConfig({
   failOnWarn: true,
   tsconfig: 'tsconfig.build.json',
   dts: {
-    // Declarations of the inlined workspace packages are only emitted by a full TypeScript program
-    eager: true,
+    tsc: {
+      // Declarations of the inlined workspace packages are only emitted by a full TypeScript program
+      eager: true,
+    },
   },
   outputOptions: {
     // Without a hash, so stack traces and the files of two releases stay comparable
