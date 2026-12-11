@@ -22,8 +22,8 @@ Other folders:
 - **`scripts/`**: Plain Node scripts: `check-version.mjs` of the manual release and `e2e.mjs`, the e2e suite.
 - **`example/`**: Runnable Playwright projects that use the built reporter, see [below](#the-example-simulation).
 - **`docs/images/`**: Screenshots of the README.
-- **`.github/workflows/`**: `pr.yml` (pnpm install from the frozen lockfile, build, lint with xo in check mode, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `codeql-analysis.yml`.
-- **`package.json`**: The private root of the workspace with the tooling (pnpm via `packageManager`, `pnpm.overrides`, Turborepo, Vitest, xo, TypeScript, husky). Its `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` scripts call `turbo run`; the `*:root` scripts hold the commands, `turbo.json` their cache inputs.
+- **`.github/workflows/`**: `pr.yml` (pnpm install from the frozen lockfile, build, lint with oxlint and xo in check mode, a non-blocking pilot of oxlint's type-aware rules, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `codeql-analysis.yml`.
+- **`package.json`**: The private root of the workspace with the tooling (pnpm via `packageManager`, `pnpm.overrides`, Turborepo, Vitest, oxlint, xo, TypeScript, husky). Its `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` scripts call `turbo run`; the `*:root` scripts hold the commands, `turbo.json` their cache inputs.
 
 ## Code conventions
 
@@ -40,7 +40,8 @@ Other folders:
 Run them from the repository root with pnpm; the full table is in the README under Development. Turbo replays unchanged tasks from its local cache (`.turbo/`).
 
 - `pnpm run build`: bundle the reporter into `packages/playwright-performance-reporter/lib/`.
-- `pnpm run typecheck`, `pnpm run lint` (applies fixes), `pnpm run test:unit`.
+- `pnpm run typecheck`, `pnpm run lint` (oxlint, then xo, which applies fixes), `pnpm run test:unit`.
+- Linting is split: oxlint (`.oxlintrc.json`) owns the `correctness` (error) and `suspicious` (warn) rules, xo (`xo.config.ts`) the style and type-aware `@typescript-eslint` rules; `eslint-plugin-oxlint` turns the oxlint-owned rules off in xo. A rule oxlint owns is disabled inline with `// oxlint-disable-next-line <plugin>/<rule> -- reason`. The pre-commit hook runs oxlint only.
 - `pnpm run test:e2e` / `pnpm run test:matrix`: the e2e suite, see below.
 
 ## The example simulation

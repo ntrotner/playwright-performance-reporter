@@ -49,13 +49,13 @@ export class HeapObjectsTracking implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onSampling(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {}
+  async onSampling(_accumulator: Metric, _developmentTools: CDP.Client): Promise<void> {}
 
   /**
    * @inheritdoc
    */
   async onStop(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
-    return new Promise(async (resolve, reject) => {
+    return new Promise(async resolve => {
       const subscriptions: Array<() => void> = [];
       const chunks: string[] = [];
 

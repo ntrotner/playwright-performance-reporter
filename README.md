@@ -1081,7 +1081,7 @@ Run them from the repository root. The workspace uses [pnpm](https://pnpm.io/) (
 | `pnpm run test:unit`           | Vitest with coverage (`vitest.config.ts`), then the `scripts/` specs (`node --test`); `pnpm run test:watch` runs Vitest in watch mode |
 | `pnpm run test:e2e`            | Pack the reporter, install the tarball with the reporter's `@playwright/test` into `example/.e2e/` and run the three example configs (needs network, never cached) |
 | `pnpm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the `e2e` workflow does |
-| `pnpm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |
+| `pnpm run lint`                | oxlint (`.oxlintrc.json`: correctness and suspicious rules), then xo (style and type-aware rules) on `packages/` and `scripts/`. xo **applies fixes** (`--fix`). The pre-commit hook runs oxlint only |
 | `cd example && pnpm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
 
 ### Conventions

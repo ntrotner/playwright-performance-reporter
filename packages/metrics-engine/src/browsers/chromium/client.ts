@@ -162,9 +162,9 @@ export class ChromiumDevelopmentTools implements BrowserClient {
   /**
    * Targets an observer is measured on, by default all connected targets
    *
-   * @param metric observer to measure
+   * @param _metric observer to measure
    */
-  protected targetsFor(metric: ChromiumMetricObserver): string[] {
+  protected targetsFor(_metric: ChromiumMetricObserver): string[] {
     return Object.keys(this.clients);
   }
 

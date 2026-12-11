@@ -611,12 +611,12 @@ describe('Playwright Performance Reporter', () => {
       vi.restoreAllMocks();
     });
 
-    it.each<[string, BudgetRule]>([
-      ['neither max nor min', {metric: 'value'}],
-      ['max less than min', {metric: 'value', max: 1, min: 2}],
-      ['empty metric', {metric: '', max: 1}],
-    ])('should throw on invalid rule with %s', (_, rule) => {
-      expect(() => createReporter({rules: [rule]})).toThrow();
+    it.each<[string, BudgetRule, string]>([
+      ['neither max nor min', {metric: 'value'}, 'at least one of "max" or "min" is required'],
+      ['max less than min', {metric: 'value', max: 1, min: 2}, '"max" must not be less than "min"'],
+      ['empty metric', {metric: '', max: 1}, '"metric" must be a non-empty string'],
+    ])('should throw on invalid rule with %s', (_, rule, message) => {
+      expect(() => createReporter({rules: [rule]})).toThrow(message);
     });
 
     it('should capture final metrics in onTestEnd and onStepEnd', async () => {
@@ -947,7 +947,7 @@ describe('Playwright Performance Reporter', () => {
     it('should warn about categories the fixture mode does not measure', () => {
       const warningSpy = vi.spyOn(Logger, 'warning').mockImplementation(() => {});
 
-      // eslint-disable-next-line no-new -- the constructor warns, which is what is tested
+      // oxlint-disable-next-line no-new -- the constructor warns, which is what is tested
       new PlaywrightPerformanceReporter({...options, mode: 'fixture', steps: {categories: ['test.step', 'pw:api']}});
 
       expect(warningSpy).toHaveBeenCalledWith('The fixture mode only measures test.step(), the step categories pw:api are ignored');

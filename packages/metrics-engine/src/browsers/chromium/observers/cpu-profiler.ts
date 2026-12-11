@@ -107,7 +107,7 @@ export class CpuProfilerObserver implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onSampling(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {}
+  async onSampling(_accumulator: Metric, _developmentTools: CDP.Client): Promise<void> {}
 
   /**
    * @inheritdoc

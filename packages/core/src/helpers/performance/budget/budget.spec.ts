@@ -66,22 +66,22 @@ describe('Budget helpers', () => {
       }).not.toThrow();
     });
 
-    it.each<[string, BudgetRule]>([
-      ['missing bounds', {metric: 'a'}],
-      ['max less than min', {metric: 'a', min: 2, max: 1}],
-      ['empty metric', {metric: ' ', max: 1}],
-      ['NaN bound', {metric: 'a', max: Number.NaN}],
-      ['infinite bound', {metric: 'a', min: Number.POSITIVE_INFINITY}],
-    ])('should throw on %s', (_, rule) => {
+    it.each<[string, BudgetRule, string]>([
+      ['missing bounds', {metric: 'a'}, 'at least one of "max" or "min" is required'],
+      ['max less than min', {metric: 'a', min: 2, max: 1}, '"max" must not be less than "min"'],
+      ['empty metric', {metric: ' ', max: 1}, '"metric" must be a non-empty string'],
+      ['NaN bound', {metric: 'a', max: Number.NaN}, '"max" and "min" must be finite numbers'],
+      ['infinite bound', {metric: 'a', min: Number.POSITIVE_INFINITY}, '"max" and "min" must be finite numbers'],
+    ])('should throw on %s', (_, rule, message) => {
       expect(() => {
         validateBudgetRules([rule]);
-      }).toThrow();
+      }).toThrow(message);
     });
 
     it('should throw if rules are not an array', () => {
       expect(() => {
         validateBudgetRules(undefined as unknown as BudgetRule[]);
-      }).toThrow();
+      }).toThrow('"rules" must be an array');
     });
   });
 

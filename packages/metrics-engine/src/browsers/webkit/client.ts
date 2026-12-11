@@ -23,7 +23,7 @@ export class WebkitDevelopmentTools implements BrowserClient {
   /**
    * @inheritdoc
    */
-  async getMetric(metric: WebkitMetricObserver): Promise<TargetMetric[]> {
+  async getMetric(_metric: WebkitMetricObserver): Promise<TargetMetric[]> {
     return [];
   }
 

@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "pedantic": "off"
+  },
+  "env": {
+    "builtin": true,
+    "node": true
+  },
+  "rules": {
+    "no-unused-vars": ["error", {"vars": "all", "varsIgnorePattern": "^_", "args": "after-used", "ignoreRestSiblings": true, "argsIgnorePattern": "^_", "caughtErrors": "all", "caughtErrorsIgnorePattern": "^_$"}],
+    "new-cap": "off",
+    "no-async-promise-executor": "off",
+    "unicorn/prefer-logical-operator-over-ternary": "off",
+    "typescript/no-empty-function": "off",
+    "typescript/class-literal-property-style": "off",
+    "typescript/no-extraneous-class": "off",
+    "vitest/require-mock-type-parameters": "off"
+  },
+  "ignorePatterns": ["**/lib/**", "example/.e2e/**", "coverage/**"]
+}

@@ -64,6 +64,7 @@ describe('Chromium client', () => {
     expect(chromiumDevelopmentTools.getBrowserName()).toEqual('chromium');
   });
 
+  // oxlint-disable-next-line vitest/no-disabled-tests -- times out against the mocked client, kept for when it is fixed
   it.skip('should return an empty list if metric is unsupported', async () => {
     const testObserver = new nativeChromiumObservers.usedJsHeapSize();
     const response = await chromiumDevelopmentTools.getMetric(testObserver, 'onStart');
@@ -72,6 +73,7 @@ describe('Chromium client', () => {
     expect(response).toEqual([]);
   }, 30_000);
 
+  // oxlint-disable-next-line vitest/no-disabled-tests -- times out against the mocked client, kept for when it is fixed
   it.skip('should shortly remain in the waiting stage due to connect lock', async () => {
     internals(chromiumDevelopmentTools).connectLock.isLocked = vi.fn(() => true);
     internals(chromiumDevelopmentTools).connectLock.notifyOnUnlock = vi.fn(async () => {});

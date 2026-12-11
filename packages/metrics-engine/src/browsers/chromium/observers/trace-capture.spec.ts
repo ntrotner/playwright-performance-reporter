@@ -166,10 +166,11 @@ describe('Trace capture observer', () => {
       const observer = new nativeChromiumObservers.traceCapture({outputDir});
       await observer.onStart({}, client);
 
-      const stop = observer.onStop({}, client);
-      const assertion = expect(stop).rejects.toThrow('Trace was not completed in time');
-      await vi.advanceTimersByTimeAsync(30_000);
-      await assertion;
+      // The rejection is awaited while the timers run, so it never goes unhandled
+      await Promise.all([
+        expect(observer.onStop({}, client)).rejects.toThrow('Trace was not completed in time'),
+        vi.advanceTimersByTimeAsync(30_000),
+      ]);
       expect(mockClient.IO.read).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();

@@ -23,7 +23,7 @@ export class FirefoxDevelopmentTools implements BrowserClient {
   /**
    * @inheritdoc
    */
-  async getMetric(metric: FirefoxMetricObserver): Promise<TargetMetric[]> {
+  async getMetric(_metric: FirefoxMetricObserver): Promise<TargetMetric[]> {
     return [];
   }
 

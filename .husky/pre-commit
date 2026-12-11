@@ -1,4 +1,5 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-pnpm exec lint-staged
+# Sub-second correctness check; pnpm run lint applies xo's fixes
+pnpm exec oxlint

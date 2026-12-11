@@ -23,7 +23,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       # Check mode: pnpm run lint applies fixes
-      - run: pnpm exec xo ./packages/ ./scripts/
+      - run: pnpm exec oxlint && pnpm exec xo ./packages/ ./scripts/
+      # Pilot of oxlint's type-aware rules, which need oxlint-tsgolint: reported, never blocking
+      - name: Type-aware oxlint (pilot)
+        continue-on-error: true
+        run: pnpm --package=oxlint@$(node -p "require('oxlint/package.json').version") --package=oxlint-tsgolint dlx oxlint --type-aware
       - run: pnpm run typecheck
       - run: pnpm run test:unit
       - name: Upload Code Coverage

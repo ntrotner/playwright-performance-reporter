@@ -190,7 +190,7 @@ export class PerformanceReporter implements Reporter {
       ];
   }
 
-  onBegin(config: FullConfig, suite: Suite) {}
+  onBegin(_config: FullConfig, _suite: Suite) {}
 
   /**
    * Measure with an already connected browser client instead of connecting via the debugging port.
