@@ -5,7 +5,7 @@
 [![e2e](https://img.shields.io/github/actions/workflow/status/ntrotner/test-metrics/e2e.yml?branch=main&label=Playwright%201.50.0%20%7C%201.58.2%20%7C%20latest)](https://github.com/ntrotner/test-metrics/actions/workflows/e2e.yml)
 [![version](https://img.shields.io/npm/v/playwright-performance-reporter.svg?style=flat-square)](https://www.npmjs.com/package/playwright-performance-reporter)
 
-> Performance metrics for browser tests. This repository is the npm workspace of [**playwright-performance-reporter**](#playwright-performance-reporter) and the packages it is built from.
+> Performance metrics for browser tests. This repository is the pnpm workspace of [**playwright-performance-reporter**](#playwright-performance-reporter) and the packages it is built from.
 
 Looking for the reporter? Install it with `npm install --save-dev playwright-performance-reporter` and continue with the [Quick start](#quick-start).
 
@@ -51,7 +51,7 @@ Looking for the reporter? Install it with `npm install --save-dev playwright-per
 
 ### Showcase
 
-The screenshots and snippets below come from the runnable simulation in [`example/`](example/) (`cd example && npm run test`).
+The screenshots and snippets below come from the runnable simulation in [`example/`](example/) (`cd example && pnpm run test`).
 
 #### `chartPresenter`: interactive HTML report
 
@@ -297,7 +297,7 @@ export default defineConfig({
 - `base` must be the same in `perWorkerDebuggingPort` and in the reporter. The ports `base` to `base + workers - 1` must be free.
 - Each worker keeps its own browser connection, active test and step, and sampling, so measurements of parallel tests don't mix.
 - Workers on other machines (sharding) are not reachable. Use the [fixture mode](#fixture-mode) instead.
-- A runnable setup is in [`example/playwright.multi-worker.config.ts`](example/playwright.multi-worker.config.ts) (`cd example && npm run test:multi-worker`).
+- A runnable setup is in [`example/playwright.multi-worker.config.ts`](example/playwright.multi-worker.config.ts) (`cd example && pnpm run test:multi-worker`).
 
 #### Fixture mode
 
@@ -344,7 +344,7 @@ export default defineConfig({
 - Sharding: run the shards with `--reporter=blob`, then `npx playwright merge-reports --config playwright.config.ts ./blob-report`. The presenters run during the merge.
 - `deleteOnFailure`, budgets and all presenters work as in port mode. The measurements are also visible as an attachment named `playwright-performance-reporter` in Playwright's HTML report.
 - `playwright-performance-reporter/fixture` still resolves to `playwright-performance-reporter/worker`, but is deprecated.
-- A runnable setup is in [`example/playwright.fixture-mode.config.ts`](example/playwright.fixture-mode.config.ts) (`cd example && npm run test:fixture-mode`).
+- A runnable setup is in [`example/playwright.fixture-mode.config.ts`](example/playwright.fixture-mode.config.ts) (`cd example && pnpm run test:fixture-mode`).
 
 #### API tests and request timing
 
@@ -1064,25 +1064,25 @@ packages/
     src/types/                    # attachments.consts.ts: the attachment that carries the measurements of a worker
     lib/                          # build output (tsdown): index, worker/ and the shared chunks/
 scripts/                          # plain Node scripts: the version check of the release, the e2e suite
-example/                          # runnable Playwright projects using the built reporter, also the e2e suite
+example/                          # runnable Playwright projects using the built reporter (a workspace member), also the e2e suite
 docs/images/                      # README screenshots
 ```
 
 ### Commands
 
-Run them from the repository root.
+Run them from the repository root. The workspace uses [pnpm](https://pnpm.io/) (the version is pinned in `packageManager` of `package.json`, `corepack enable` provides it) and [Turborepo](https://turborepo.com/): `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` run through `turbo`, which replays a task from its local cache (`.turbo/`) while neither its inputs nor its config files (`tsconfig.json`, `xo.config.ts`, ...) changed. The `*:root` scripts hold the commands turbo runs.
 
-| Command                       | Purpose                                                         |
-|-------------------------------|-----------------------------------------------------------------|
-| `npm ci`                      | Install dependencies and link the workspace packages            |
-| `npm run build`               | Bundle the reporter into `packages/playwright-performance-reporter/lib/` (tsdown) |
-| `npm run typecheck`           | `tsc --noEmit` over all packages and their specs                |
-| `npm test`                    | `test:unit`, then `test:e2e`                                    |
-| `npm run test:unit`           | Jest with coverage, then the `scripts/` specs (`node --test`)   |
-| `npm run test:e2e`            | Pack the reporter, install the tarball with the installed `@playwright/test` into `example/.e2e/` and run the three example configs (needs network) |
-| `npm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the `e2e` workflow does |
-| `npm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |
-| `cd example && npm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
+| Command                        | Purpose                                                         |
+|--------------------------------|-----------------------------------------------------------------|
+| `pnpm install`                 | Install dependencies and link the workspace packages and `example/` (CI: `--frozen-lockfile`) |
+| `pnpm run build`               | Bundle the reporter into `packages/playwright-performance-reporter/lib/` (tsdown) |
+| `pnpm run typecheck`           | `tsc --noEmit` over all packages and their specs                |
+| `pnpm test`                    | `test:unit`, then `test:e2e`                                    |
+| `pnpm run test:unit`           | Jest with coverage, then the `scripts/` specs (`node --test`)   |
+| `pnpm run test:e2e`            | Pack the reporter, install the tarball with the reporter's `@playwright/test` into `example/.e2e/` and run the three example configs (needs network, never cached) |
+| `pnpm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the `e2e` workflow does |
+| `pnpm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |
+| `cd example && pnpm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
 
 ### Conventions
 

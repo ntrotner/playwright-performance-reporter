@@ -14,7 +14,7 @@ concurrency:
 jobs:
   release:
     name: Release
-    # npm test runs the e2e suite: Playwright 1.58 and older ship no Chromium for Ubuntu 26.04, the image ubuntu-latest points at
+    # pnpm test runs the e2e suite: Playwright 1.58 and older ship no Chromium for Ubuntu 26.04, the image ubuntu-latest points at
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -26,29 +26,35 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # The version of pnpm comes from packageManager in package.json
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org
-          cache: npm
-          cache-dependency-path: package-lock.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
       - name: Check version
         run: node scripts/check-version.mjs "$VERSION"
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
       - name: Build
-        run: npm run build
+        run: pnpm run build
       - name: Test
-        run: npm test
+        run: pnpm test
       # The version is set inside the runner only, the committed version stays 0.0.0
       - name: Set version
-        run: npm pkg set version="$VERSION" -w playwright-performance-reporter
-      # Publish before tagging: a failed tag can be redone, a published version cannot
+        working-directory: packages/playwright-performance-reporter
+        run: npm pkg set version="$VERSION"
+      # Publish before tagging: a failed tag can be redone, a published version cannot.
+      # --no-git-checks: the version set above is uncommitted, and the release runs from any branch
       - name: Publish
+        working-directory: packages/playwright-performance-reporter
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish -w playwright-performance-reporter
+        run: pnpm publish --no-git-checks
       - name: Tag
         run: |
           git tag "v$VERSION"

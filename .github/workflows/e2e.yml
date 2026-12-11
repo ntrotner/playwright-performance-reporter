@@ -25,11 +25,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      # The version of pnpm comes from packageManager in package.json
+      - uses: pnpm/action-setup@v6
       - name: Use Node.js 20.x
         uses: actions/setup-node@v4
         with:
           node-version: 20.x
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
       - run: node scripts/e2e.mjs --playwright-version=${{ matrix.playwright-version }} --with-deps

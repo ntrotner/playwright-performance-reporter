@@ -60,9 +60,9 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
-    "@test-metrics/core": "0.0.0",
-    "@test-metrics/metrics-engine": "0.0.0",
-    "@test-metrics/presenters": "0.0.0",
+    "@test-metrics/core": "workspace:*",
+    "@test-metrics/metrics-engine": "workspace:*",
+    "@test-metrics/presenters": "workspace:*",
     "devtools-protocol": "0.0.1173815",
     "tsdown": "^0.21.10"
   }

@@ -6,7 +6,7 @@
  * non-zero exit of Playwright or a report file that one of the configs declares but that was not written.
  *
  * Usage: node scripts/e2e.mjs [--playwright-version=<version>|latest] [--with-deps]
- * Without the version flag, the version of `@playwright/test` installed in the repository is used.
+ * Without the version flag, the version of `@playwright/test` installed for the reporter is used.
  * `--with-deps` installs the system dependencies of Chromium as well (needs root, for fresh CI runners).
  */
 import {
@@ -130,7 +130,7 @@ function runOrThrow(command, args, cwd) {
  */
 function resolvePlaywrightVersion(requested) {
   if (requested === undefined) {
-    return JSON.parse(fs.readFileSync(path.join(rootDir, 'node_modules', '@playwright', 'test', 'package.json'), 'utf8')).version;
+    return JSON.parse(fs.readFileSync(path.join(reporterDir, 'node_modules', '@playwright', 'test', 'package.json'), 'utf8')).version;
   }
 
   if (requested === 'latest') {
@@ -157,9 +157,9 @@ function prepareScratch(version, withDeps) {
     }
   }
 
-  runOrThrow('npm', ['run', 'build'], rootDir);
+  runOrThrow('pnpm', ['run', 'build'], rootDir);
   const {name, version: reporterVersion} = JSON.parse(fs.readFileSync(path.join(reporterDir, 'package.json'), 'utf8'));
-  runOrThrow('npm', ['pack', '--pack-destination', scratchDir], reporterDir);
+  runOrThrow('pnpm', ['pack', '--pack-destination', scratchDir], reporterDir);
   const tarball = `${name}-${reporterVersion}.tgz`;
 
   fs.writeFileSync(path.join(scratchDir, 'package.json'), JSON.stringify({

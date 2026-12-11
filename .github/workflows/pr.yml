@@ -12,18 +12,20 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      # The version of pnpm comes from packageManager in package.json
+      - uses: pnpm/action-setup@v6
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - run: npm run build
-      # Check mode: npm run lint applies fixes
-      - run: npx xo ./packages/ ./scripts/
-      - run: npm run typecheck
-      - run: npm run test:unit
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      # Check mode: pnpm run lint applies fixes
+      - run: pnpm exec xo ./packages/ ./scripts/
+      - run: pnpm run typecheck
+      - run: pnpm run test:unit
       - name: Upload Code Coverage
         uses: codecov/codecov-action@v4.2.0
         env:

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This is **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/ntrotner/test-metrics)), an npm workspace (`workspaces: ["packages/*"]`, one root `package-lock.json`) that publishes one package: **playwright-performance-reporter**, a Playwright reporter that measures performance metrics via the Chrome DevTools Protocol (CDP) while tests run, e.g. JS heap, Web Vitals, long tasks, network activity and CPU profiles, and writes them as JSON, Markdown and HTML reports. The other packages are private and inlined into its build.
+This is **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/ntrotner/test-metrics)), a pnpm workspace (`pnpm-workspace.yaml`: `packages/*` and `example`, one root `pnpm-lock.yaml`, tasks run through Turborepo's `turbo.json`) that publishes one package: **playwright-performance-reporter**, a Playwright reporter that measures performance metrics via the Chrome DevTools Protocol (CDP) while tests run, e.g. JS heap, Web Vitals, long tasks, network activity and CPU profiles, and writes them as JSON, Markdown and HTML reports. The other packages are private and inlined into its build.
 
 [`README.md`](README.md) is the documentation for users and contributors, and the npm page of the reporter:
 
@@ -13,7 +13,7 @@ This is **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/
 - **`packages/core/`** (`@test-metrics/core`): Shared types (`src/types/`) and helpers (`src/helpers/{performance,network,platform}/`). Imports neither Playwright nor the DevTools protocol.
 - **`packages/metrics-engine/`** (`@test-metrics/metrics-engine`): Browser clients, metric observers and plugins (`src/browsers/`), the metrics engine (`src/engines/metrics-engine.ts`), its types and constants (`src/types/`: `Options` in `options.interfaces.ts`, `defaultOptions` in `options.consts.ts`).
 - **`packages/presenters/`** (`@test-metrics/presenters`): Presenters that write the collected metrics (JSON, Markdown, HTML charts, comparison), one folder each (`src/chart/chart.ts`, `src/comparison/comparison.ts`, ...).
-- **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter/playwright-reporter.ts`), its helpers (`src/helpers/platform/`), the in-worker measurement (`src/collector/`), the worker entry point (`src/worker/`, `playwright-performance-reporter/worker`; `./fixture` is a deprecated alias of it) and the public exports (`src/index.ts`). `npm run build` bundles it with tsdown into `lib/` (`index`, `worker/` and the shared `chunks/`, without hashes), inlining the private packages. `prepack` copies the root `README.md` and `LICENSE` into the tarball.
+- **`packages/playwright-performance-reporter/`**: The published package: the Playwright reporter (`src/reporter/playwright-reporter.ts`), its helpers (`src/helpers/platform/`), the in-worker measurement (`src/collector/`), the worker entry point (`src/worker/`, `playwright-performance-reporter/worker`; `./fixture` is a deprecated alias of it) and the public exports (`src/index.ts`). `pnpm run build` bundles it with tsdown into `lib/` (`index`, `worker/` and the shared `chunks/`, without hashes), inlining the private packages. `prepack` copies the root `README.md` and `LICENSE` into the tarball.
 
 `metrics-engine` and `presenters` depend on `core`, the reporter on all three. Only the reporter imports Playwright; `metrics-engine` imports `presenters` in specs only.
 
@@ -22,8 +22,8 @@ Other folders:
 - **`scripts/`**: Plain Node scripts: `check-version.mjs` of the manual release and `e2e.mjs`, the e2e suite.
 - **`example/`**: Runnable Playwright projects that use the built reporter, see [below](#the-example-simulation).
 - **`docs/images/`**: Screenshots of the README.
-- **`.github/workflows/`**: `pr.yml` (build, lint with xo in check mode, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `codeql-analysis.yml`.
-- **`package.json`**: The private root of the workspace with the tooling (Jest, xo, TypeScript, husky).
+- **`.github/workflows/`**: `pr.yml` (pnpm install from the frozen lockfile, build, lint with xo in check mode, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `codeql-analysis.yml`.
+- **`package.json`**: The private root of the workspace with the tooling (pnpm via `packageManager`, `pnpm.overrides`, Turborepo, Jest, xo, TypeScript, husky). Its `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` scripts call `turbo run`; the `*:root` scripts hold the commands, `turbo.json` their cache inputs.
 
 ## Code conventions
 
@@ -37,11 +37,11 @@ Other folders:
 
 ## Commands
 
-Run them from the repository root; the full table is in the README under Development.
+Run them from the repository root with pnpm; the full table is in the README under Development. Turbo replays unchanged tasks from its local cache (`.turbo/`).
 
-- `npm run build`: bundle the reporter into `packages/playwright-performance-reporter/lib/`.
-- `npm run typecheck`, `npm run lint` (applies fixes), `npm run test:unit`.
-- `npm run test:e2e` / `npm run test:matrix`: the e2e suite, see below.
+- `pnpm run build`: bundle the reporter into `packages/playwright-performance-reporter/lib/`.
+- `pnpm run typecheck`, `pnpm run lint` (applies fixes), `pnpm run test:unit`.
+- `pnpm run test:e2e` / `pnpm run test:matrix`: the e2e suite, see below.
 
 ## The example simulation
 
@@ -52,14 +52,14 @@ Run them from the repository root; the full table is in the README under Develop
 - **`example/playwright.fixture-mode.config.ts`**: `mode: 'fixture'`, measured inside the workers (`tests-fixture-mode/`, options in `performance-options.fixture-mode.ts`).
 - **`example/tests/example.spec.ts`**: The test suite of the main config, with metrics per `test.step()`.
 
-Run it from the repository root:
+Run it after `pnpm install` at the repository root:
 
 ```bash
 cd example
-npm run test          # or test:multi-worker, test:fixture-mode
+pnpm run test         # or test:multi-worker, test:fixture-mode
 ```
 
-The script installs and builds the workspace (`packages/playwright-performance-reporter/lib/`), installs the example, which depends on the reporter via `file:`, and runs `playwright test`. The main config writes into `example/`:
+The example is a member of the workspace and depends on the reporter via `workspace:*`. The script builds the reporter (`packages/playwright-performance-reporter/lib/`) and runs `playwright test`. The main config writes into `example/`:
 
 - `example-json-writer.json`: The raw chunks (`jsonChunkPresenter`).
 - `example-json-aggregate.json`: The same data merged into one object per test case and step.
@@ -68,7 +68,7 @@ The script installs and builds the workspace (`packages/playwright-performance-r
 - `example-summary.md`: The Markdown summary with the verdicts of the comparison.
 - `traces/`: The Chrome traces of `traceCapture`.
 
-The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version=<version>|latest] [--with-deps]` packs the reporter, installs the tarball and that Playwright version into `example/.e2e/playwright-<version>/`, runs the three configs and fails on a failing test or a report file a config declares but does not write. `npm run test:e2e` runs it once against the installed Playwright, `npm run test:matrix` against 1.50.0, 1.58.2 and the latest 1.x, like the `e2e` workflow.
+The same projects are the e2e suite: `node scripts/e2e.mjs [--playwright-version=<version>|latest] [--with-deps]` packs the reporter, installs the tarball and that Playwright version into `example/.e2e/playwright-<version>/`, runs the three configs and fails on a failing test or a report file a config declares but does not write. `pnpm run test:e2e` runs it once against the reporter's installed Playwright, `pnpm run test:matrix` against 1.50.0, 1.58.2 and the latest 1.x, like the `e2e` workflow.
 
 ## Keeping the documentation in sync
 

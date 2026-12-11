@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Example project for playwright-performance-reporter",
   "scripts": {
-    "test": "cd .. && npm install && npm run build && cd example && npm install && playwright test",
-    "test:multi-worker": "cd .. && npm install && npm run build && cd example && npm install && playwright test --config playwright.multi-worker.config.ts",
-    "test:fixture-mode": "cd .. && npm install && npm run build && cd example && npm install && playwright test --config playwright.fixture-mode.config.ts"
+    "test": "pnpm --dir .. run build && playwright test",
+    "test:multi-worker": "pnpm --dir .. run build && playwright test --config playwright.multi-worker.config.ts",
+    "test:fixture-mode": "pnpm --dir .. run build && playwright test --config playwright.fixture-mode.config.ts"
   },
   "author": {
     "name": "Nikita Trotner",
@@ -14,10 +14,11 @@
   },
   "license": "ISC",
   "dependencies": {
-    "playwright-performance-reporter": "file:../packages/playwright-performance-reporter"
+    "playwright-performance-reporter": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",
     "@types/node": "^24.3.1"
-  }
+  },
+  "private": true
 }
