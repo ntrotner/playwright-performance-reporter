@@ -92,13 +92,13 @@ export class CpuProfilerObserver implements ChromiumMetricObserver {
       await developmentTools.Profiler.setSamplingInterval({interval: this.options.samplingIntervalInMicroseconds});
     } catch (error: unknown) {
       unlock();
-      throw new Error(`CpuProfilerObserver.onStart command failed: ${String(error)}`);
+      throw new Error(`CpuProfilerObserver.onStart command failed: ${String(error)}`, {cause: error});
     }
 
     try {
       await developmentTools.Profiler.start();
     } catch (error: unknown) {
-      throw new Error(`CpuProfilerObserver.onStart command failed: ${String(error)}`);
+      throw new Error(`CpuProfilerObserver.onStart command failed: ${String(error)}`, {cause: error});
     } finally {
       unlock();
     }
@@ -117,7 +117,7 @@ export class CpuProfilerObserver implements ChromiumMetricObserver {
       const {profile} = await developmentTools.Profiler.stop();
       Object.assign(accumulator, this.summarizeCpuProfile(profile));
     } catch (error: unknown) {
-      throw new Error(`CpuProfilerObserver.onStop command failed: ${String(error)}`);
+      throw new Error(`CpuProfilerObserver.onStop command failed: ${String(error)}`, {cause: error});
     }
   }
 

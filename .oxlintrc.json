@@ -16,10 +16,21 @@
   },
   "rules": {
     "no-unused-vars": ["error", {"vars": "all", "varsIgnorePattern": "^_", "args": "after-used", "ignoreRestSiblings": true, "argsIgnorePattern": "^_", "caughtErrors": "all", "caughtErrorsIgnorePattern": "^_$"}],
+    // HAR custom fields (_error, _resourceType, _transferSize) must start with an underscore
+    "no-underscore-dangle": ["warn", {"allow": ["_error", "_resourceType", "_transferSize"]}],
     "new-cap": "off",
     "typescript/no-empty-function": "off",
     "typescript/class-literal-property-style": "off",
     "vitest/require-mock-type-parameters": "off"
   },
+  "overrides": [
+    {
+      // Like xo, which has the rule off: spec helpers stay next to the tests that use them
+      "files": ["**/*.spec.ts"],
+      "rules": {
+        "unicorn/consistent-function-scoping": "off"
+      }
+    }
+  ],
   "ignorePatterns": ["**/lib/**", "example/.e2e/**", "coverage/**"]
 }

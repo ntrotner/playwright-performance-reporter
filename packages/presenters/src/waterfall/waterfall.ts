@@ -145,7 +145,7 @@ export class WaterfallPresenter implements PresenterWriter {
     }
 
     const entries = [...har.log.entries]
-      .sort((a, b) => Date.parse(a.startedDateTime) - Date.parse(b.startedDateTime))
+      .toSorted((a, b) => Date.parse(a.startedDateTime) - Date.parse(b.startedDateTime))
       .slice(0, this.options.maxRequests ?? 200);
     const start = Math.min(...entries.map(entry => Date.parse(entry.startedDateTime)));
     const end = Math.max(...entries.map(entry => Date.parse(entry.startedDateTime) + entry.time));
@@ -179,7 +179,7 @@ export class WaterfallPresenter implements PresenterWriter {
     }
 
     const domainRows = [...domains.entries()]
-      .sort((a, b) => b[1].transferSize - a[1].transferSize)
+      .toSorted((a, b) => b[1].transferSize - a[1].transferSize)
       .map(([host, domain]) => `<tr><td>${escapeHtml(host)}</td><td class="number">${domain.requests}</td><td class="number">${formatBytes(domain.transferSize)}</td></tr>`);
 
     return `<section>

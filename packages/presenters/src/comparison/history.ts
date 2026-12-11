@@ -232,7 +232,7 @@ function weightedPercentile(values: number[], weights: number[], fraction: numbe
     return percentile(values, fraction);
   }
 
-  const order = [...values.keys()].sort((a, b) => values[a] - values[b]);
+  const order = [...values.keys()].toSorted((a, b) => values[a] - values[b]);
   let cumulativeWeight = 0;
   for (const index of order) {
     cumulativeWeight += weights[index];
@@ -380,7 +380,7 @@ export function summarizeEntities(chunks: ResultAccumulator[], bandPercentile: n
   const occurrences = new Map<string, number>();
   const stepCounts = new Map<string, number>();
   const entities: Record<string, EntitySummary> = {};
-  for (const raw of rawEntities.sort((a, b) => (a.start ?? a.firstSeen) - (b.start ?? b.firstSeen))) {
+  for (const raw of rawEntities.toSorted((a, b) => (a.start ?? a.firstSeen) - (b.start ?? b.firstSeen))) {
     const isTest = raw.stepId === testCaseParent;
     const occurrenceKey = `${raw.caseId}|${raw.name}`;
     const occurrence = occurrences.get(occurrenceKey) ?? 0;
@@ -491,7 +491,7 @@ export function mergeRepeats(entities: Record<string, EntitySummary>, repeats: M
       continue;
     }
 
-    const [first, ...others] = [...group].sort((a, b) => (repeats.get(a.testId) ?? 0) - (repeats.get(b.testId) ?? 0));
+    const [first, ...others] = [...group].toSorted((a, b) => (repeats.get(a.testId) ?? 0) - (repeats.get(b.testId) ?? 0));
     const metricNames = new Set(group.flatMap(entity => Object.keys(entity.metrics)));
     const metrics: Record<string, MetricSummary> = {};
     for (const metricName of metricNames) {
@@ -545,7 +545,7 @@ function metadataOf(chunks: ResultAccumulator[]): {metadata?: Record<string, str
 function summarizeAttribution(observations: Observation[]): WebVitalsAttribution | undefined {
   const latest = (key: string) => observations
     .filter(observation => typeof observation.metric[key] === 'string')
-    .sort((a, b) => b.time - a.time)[0]?.metric;
+    .toSorted((a, b) => b.time - a.time)[0]?.metric;
 
   const attribution: WebVitalsAttribution = {};
   const lcp = latest('lcpElement');
@@ -574,7 +574,7 @@ function summarizeAttribution(observations: Observation[]): WebVitalsAttribution
 function summarizeLongAnimationFrameScripts(observations: Observation[]): LongAnimationFrameScript[] | undefined {
   const latest = observations
     .filter(observation => typeof observation.metric.loafTopScripts === 'string')
-    .sort((a, b) => b.time - a.time)[0];
+    .toSorted((a, b) => b.time - a.time)[0];
   if (!latest) {
     return undefined;
   }
@@ -603,7 +603,7 @@ export async function loadRun(filePath: string, requiredMetrics: string[], bandP
     return {excluded: {file, reason: `Unreadable json: ${String(error)}`}};
   }
 
-  if (!Array.isArray(chunks) || chunks.some(chunk => typeof chunk !== 'object' || chunk === null || Array.isArray(chunk))) {
+  if (!Array.isArray(chunks) || chunks.some((chunk: unknown) => typeof chunk !== 'object' || chunk === null || Array.isArray(chunk))) {
     return {excluded: {file, reason: 'Not a list of json chunks'}};
   }
 
@@ -654,7 +654,7 @@ export async function loadHistory(historyDir: string, requiredMetrics: string[],
     return {runs, excluded};
   }
 
-  for (const file of files.sort()) {
+  for (const file of files.toSorted()) {
     if (!file.endsWith('.json') || ignored.has(path.resolve(historyDir, file))) {
       continue;
     }
@@ -669,5 +669,5 @@ export async function loadHistory(historyDir: string, requiredMetrics: string[],
     }
   }
 
-  return {runs: runs.sort((a, b) => a.startedAt - b.startedAt), excluded};
+  return {runs: runs.toSorted((a, b) => a.startedAt - b.startedAt), excluded};
 }

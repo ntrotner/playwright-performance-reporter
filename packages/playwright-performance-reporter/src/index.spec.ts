@@ -8,7 +8,7 @@ import * as publicApi from './index.js';
 describe('Public API', () => {
   it('should export the same values as before the workspace split', () => {
     // Exports before the workspace split, which must not change
-    expect(Object.keys(publicApi).sort()).toEqual([
+    expect(Object.keys(publicApi).toSorted()).toEqual([
       'HookOrderToMeasurementOffsetOrder',
       'HookOrderToMeasurementOrder',
       'HookOrderToMetricOrder',

@@ -197,7 +197,7 @@ function queryString(url: string): Array<{name: string; value: string}> {
  * @param creator name and version of the creator
  */
 export function buildHar(records: NetworkRequestRecord[], page: {id: string; title: string}, creator: {name: string; version: string}): Har {
-  const entries = [...records].sort((a, b) => a.timestamp - b.timestamp).map((record): HarEntry => {
+  const entries = [...records].toSorted((a, b) => a.timestamp - b.timestamp).map((record): HarEntry => {
     const timings = harTimings(record);
     const time = [timings.blocked, timings.dns, timings.connect, timings.send, timings.wait, timings.receive]
       .filter(value => value > 0)

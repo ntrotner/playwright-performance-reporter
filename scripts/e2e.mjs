@@ -94,7 +94,7 @@ export function expectedReports(configPath) {
   }
 
   const reports = new Set(sources.flatMap(text => [...text.matchAll(reportFilePattern)].map(([, file]) => file)));
-  return [...reports].sort((a, b) => a.localeCompare(b));
+  return [...reports].toSorted((a, b) => a.localeCompare(b));
 }
 
 /**
@@ -194,8 +194,8 @@ function runConfigs(scratchDir) {
       failures.push(`${config}: Playwright exited with ${status}`);
     }
 
-    for (const report of reports.filter(report => !fs.existsSync(path.join(scratchDir, report)))) {
-      failures.push(`${config}: report ${report} was not written`);
+    for (const missing of reports.filter(report => !fs.existsSync(path.join(scratchDir, report)))) {
+      failures.push(`${config}: report ${missing} was not written`);
     }
   }
 

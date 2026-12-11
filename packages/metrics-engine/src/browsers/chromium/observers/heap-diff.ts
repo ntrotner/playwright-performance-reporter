@@ -72,7 +72,7 @@ export class HeapDiffObserver implements ChromiumMetricObserver {
     try {
       this.startIds.set(developmentTools, heapSnapshotIds(await takeHeapSnapshot(developmentTools)));
     } catch (error: unknown) {
-      throw new Error(`HeapDiffObserver.onStart command failed: ${String(error)}`);
+      throw new Error(`HeapDiffObserver.onStart command failed: ${String(error)}`, {cause: error});
     }
   }
 
@@ -110,7 +110,7 @@ export class HeapDiffObserver implements ChromiumMetricObserver {
         accumulator.heapDiffFile = heapDiffFile;
       }
     } catch (error: unknown) {
-      throw new Error(`HeapDiffObserver.onStop command failed: ${String(error)}`);
+      throw new Error(`HeapDiffObserver.onStop command failed: ${String(error)}`, {cause: error});
     }
   }
 }

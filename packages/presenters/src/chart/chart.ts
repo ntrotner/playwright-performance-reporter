@@ -482,7 +482,7 @@ export class ChartPresenter extends TimelineDataPresenter {
       }
     }
 
-    return [...availableMetrics].sort();
+    return [...availableMetrics].toSorted();
   }
 
   /**
@@ -494,7 +494,7 @@ export class ChartPresenter extends TimelineDataPresenter {
   private computeMetricsSummary(testName: string): Map<string, MetricSummary> {
     const testDatapoints = this.timelineData
       .filter(d => d.name === testName)
-      .sort((a, b) => a.timestamp - b.timestamp);
+      .toSorted((a, b) => a.timestamp - b.timestamp);
 
     if (testDatapoints.length === 0) {
       return new Map();
@@ -682,7 +682,7 @@ export class ChartPresenter extends TimelineDataPresenter {
       }
     }
 
-    return [...metricSet].sort();
+    return [...metricSet].toSorted();
   }
 
   /**

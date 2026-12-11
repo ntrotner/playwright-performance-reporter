@@ -676,7 +676,7 @@ export class PerformanceReporter implements Reporter {
    * @param result result of the test with the attachments
    */
   private async readWorkerMeasurements(result: TestResult) {
-    const attachment = result.attachments.find(attachment => attachment.name === measurementsAttachmentName);
+    const attachment = result.attachments.find(candidate => candidate.name === measurementsAttachmentName);
     if (!attachment?.body) {
       return;
     }

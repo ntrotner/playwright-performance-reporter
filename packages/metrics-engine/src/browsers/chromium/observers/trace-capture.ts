@@ -150,10 +150,7 @@ export class TraceCaptureObserver implements ChromiumMetricObserver {
       throw new Error('TraceCaptureObserver.onStart command failed: Trace already running');
     }
 
-    let markEnded = () => {};
-    const ended = new Promise<void>(resolve => {
-      markEnded = resolve;
-    });
+    const {promise: ended, resolve: markEnded} = Promise.withResolvers<void>();
     const runningTrace: RunningTrace = {ended, markEnded};
     this.runningTraces.set(developmentTools, runningTrace);
     try {
@@ -165,7 +162,7 @@ export class TraceCaptureObserver implements ChromiumMetricObserver {
       });
     } catch (error: unknown) {
       this.releaseTrace(developmentTools, runningTrace);
-      throw new Error(`TraceCaptureObserver.onStart command failed: ${String(error)}`);
+      throw new Error(`TraceCaptureObserver.onStart command failed: ${String(error)}`, {cause: error});
     }
   }
 
@@ -202,7 +199,7 @@ export class TraceCaptureObserver implements ChromiumMetricObserver {
       };
       Object.assign(accumulator, result);
     } catch (error: unknown) {
-      throw new Error(`TraceCaptureObserver.onStop command failed: ${String(error)}`);
+      throw new Error(`TraceCaptureObserver.onStop command failed: ${String(error)}`, {cause: error});
     } finally {
       this.releaseTrace(developmentTools, runningTrace);
     }

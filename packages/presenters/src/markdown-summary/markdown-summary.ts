@@ -287,7 +287,7 @@ export class MarkdownSummaryPresenter implements PresenterWriter {
    */
   private orderedRows(): Array<{row: SummaryRow; key: string; repeat?: number}> {
     const occurrences = new Map<string, number>();
-    const rows = [...this.rows.values()].sort((a, b) => a.start - b.start);
+    const rows = [...this.rows.values()].toSorted((a, b) => a.start - b.start);
     const repeats = this.repeatsOf(rows);
     const keyed = rows.map(row => {
       const occurrenceKey = `${row.caseId}|${row.name}`;
@@ -326,7 +326,7 @@ export class MarkdownSummaryPresenter implements PresenterWriter {
         continue;
       }
 
-      const [first] = [...tests].sort((a, b) => (a.repeatEachIndex ?? 0) - (b.repeatEachIndex ?? 0));
+      const [first] = [...tests].toSorted((a, b) => (a.repeatEachIndex ?? 0) - (b.repeatEachIndex ?? 0));
       for (const test of tests) {
         repeats.set(test.caseId, {index: test.repeatEachIndex ?? 0, firstCaseId: first.caseId});
       }

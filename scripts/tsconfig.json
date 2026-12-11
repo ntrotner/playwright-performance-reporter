@@ -1,0 +1,8 @@
+{
+  // Only for the type-aware lint rules of xo: the scripts are plain JavaScript, `pnpm run typecheck` does not check them
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true
+  },
+  "include": ["*.mjs"]
+}

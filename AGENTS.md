@@ -19,7 +19,7 @@ This is **test-metrics** ([github.com/ntrotner/test-metrics](https://github.com/
 
 Other folders:
 
-- **`scripts/`**: Plain Node scripts: `check-version.mjs` of the manual release and `e2e.mjs`, the e2e suite.
+- **`scripts/`**: Plain Node scripts: `check-version.mjs` of the manual release and `e2e.mjs`, the e2e suite. `scripts/tsconfig.json` (`allowJs`) only gives xo's type-aware rules a TypeScript program for them; `pnpm run typecheck` does not check them.
 - **`example/`**: Runnable Playwright projects that use the built reporter, see [below](#the-example-simulation).
 - **`docs/images/`**: Screenshots of the README.
 - **`.github/workflows/`**: `pr.yml` (Node 22.x and 24.x: pnpm install from the frozen lockfile, build, lint with oxlint and xo in check mode, a non-blocking pilot of oxlint's type-aware rules, typecheck, unit tests with coverage), `e2e.yml` (the e2e matrix on pull requests, pushes to `main` and weekly; its status is the Playwright badge of the README), `release.yml` (manual release), `audit.yml` (weekly `pnpm audit --prod --audit-level=high`, fails on high or critical), `codeql-analysis.yml` (weekly and on pull requests). `.github/dependabot.yml` opens weekly grouped updates for npm and GitHub Actions.

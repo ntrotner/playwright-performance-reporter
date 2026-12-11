@@ -160,7 +160,7 @@ export function diffHeapSnapshots(earlierIds: Set<number>, laterJson: string, to
     classes.set(node.className, heapClass);
   });
 
-  diff.topClasses = [...classes.values()].sort((a, b) => b.selfSize - a.selfSize || b.count - a.count).slice(0, topClasses);
+  diff.topClasses = [...classes.values()].toSorted((a, b) => b.selfSize - a.selfSize || b.count - a.count).slice(0, topClasses);
   return diff;
 }
 

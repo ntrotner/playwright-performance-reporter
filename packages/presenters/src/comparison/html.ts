@@ -337,12 +337,12 @@ function escapeHtml(text: string): string {
  * @param runAxis sorting and labeling of the runs on the x-axis
  */
 export function renderComparisonHtml(report: ComparisonReport, runs: RunSummary[], runAxis: RunAxis): string {
-  const sortedRuns = [...runs].sort((a, b) => runAxis.sortValue(a) - runAxis.sortValue(b));
+  const sortedRuns = [...runs].toSorted((a, b) => runAxis.sortValue(a) - runAxis.sortValue(b));
   const currentRun = runs.find(run => run.id === report.currentRun?.id);
 
   const values = buildValueMatrix(sortedRuns);
   const metricNames = [...new Set(Object.values(values).flatMap(metrics => Object.keys(metrics)))]
-    .sort((a, b) => Number(b === entityDurationMetric) - Number(a === entityDurationMetric) || a.localeCompare(b));
+    .toSorted((a, b) => Number(b === entityDurationMetric) - Number(a === entityDurationMetric) || a.localeCompare(b));
 
   const data: EmbeddedData = {
     currentRunId: report.currentRun?.id,

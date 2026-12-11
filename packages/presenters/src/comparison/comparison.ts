@@ -32,6 +32,24 @@ import {
 } from './comparison.interfaces.js';
 
 /**
+ * Throttling a run was measured under
+ *
+ * @param run summary of the run
+ */
+function conditionsOf(run: RunSummary): string {
+  return run.conditions ?? unthrottledDescription;
+}
+
+/**
+ * Reference to a run in the report
+ *
+ * @param run summary of the run
+ */
+function describeRun(run: RunSummary) {
+  return {id: run.id, file: run.file, startedAt: new Date(run.startedAt).toISOString()};
+}
+
+/**
  * Compare the current run against previous runs and write a json and html report
  */
 export class ComparisonPresenter implements PresenterWriter {
@@ -219,7 +237,6 @@ export class ComparisonPresenter implements PresenterWriter {
     }
 
     const current = loaded.run;
-    const conditionsOf = (run: RunSummary) => run.conditions ?? unthrottledDescription;
     report.conditions = conditionsOf(current);
     // Runs under other throttling are not comparable, e.g. a CPU slowdown would look like a regression
     const comparableRuns = history.runs.filter(run => conditionsOf(run) === report.conditions);
@@ -230,7 +247,6 @@ export class ComparisonPresenter implements PresenterWriter {
         .map(run => ({file: run.file, reason: `Different measurement conditions: ${conditionsOf(run)}`})),
     ];
     const {recent, baseline} = splitRuns(comparableRuns, current, this.settings);
-    const describeRun = (run: RunSummary) => ({id: run.id, file: run.file, startedAt: new Date(run.startedAt).toISOString()});
     const comparisons = compareRuns(recent, baseline, this.settings);
     report.currentRun = describeRun(current);
     report.recentRuns = recent.map(run => describeRun(run));
