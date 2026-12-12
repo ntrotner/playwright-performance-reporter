@@ -13,16 +13,19 @@ import {
   type ResultAccumulator,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   nativePresenters,
-} from '../index.js';
+} from '..';
 import {
   type StatisticsReport,
-} from './index.js';
+} from '.';
 
 /**
  * Chunks of one execution of a test with two steps of the same name and one other step
  */
-const execution = (caseId: string, repeatEachIndex: number, retry: number, lcp: number) => [
+const execution = (caseId: string, repeatEachIndex: number, retry: number, lcp: number) => fake<ResultAccumulator[]>([
   {
     [caseId]: {
       TEST_CASE_PARENT: {
@@ -49,7 +52,7 @@ const execution = (caseId: string, repeatEachIndex: number, retry: number, lcp: 
       },
     },
   },
-] as unknown as ResultAccumulator[];
+]);
 
 describe('Statistics presenter', () => {
   let outputDir: string;
@@ -70,7 +73,7 @@ describe('Statistics presenter', () => {
     }
 
     expect(await presenter.close()).toBe(true);
-    return {presenter, report: JSON.parse(fs.readFileSync(path.join(outputDir, 'statistics.json'), 'utf8')) as StatisticsReport};
+    return {presenter, report: fake<StatisticsReport>(JSON.parse(fs.readFileSync(path.join(outputDir, 'statistics.json'), 'utf8')))};
   };
 
   it('should compute statistics across the repeats of a test, without retries', async () => {
@@ -92,7 +95,7 @@ describe('Statistics presenter', () => {
     // Page values are preferred and string metrics are left out
     // The retry of repeat-2 is a separate execution, which is left out
     expect(test.steps[0].metrics.largestContentfulPaint).toEqual({
-      count: 3, min: 100, max: 600, mean: 300, mad: expect.any(Number) as number, p50: 200, p75: 400, p95: 560,
+      count: 3, min: 100, max: 600, mean: 300, mad: fake<number>(expect.any(Number)), p50: 200, p75: 400, p95: 560,
     });
     expect(test.steps[0].metrics).not.toHaveProperty('title');
   });

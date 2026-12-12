@@ -4,6 +4,7 @@ import {
   testCaseParent,
   type ResultAccumulator,
   type TargetMetric,
+  isResultAccumulator,
   unthrottledDescription,
   entityDurationMetric,
   median,
@@ -12,7 +13,7 @@ import {
 import {
   classifyMetric,
   ignoredMetrics,
-} from './comparison.consts.js';
+} from './comparison.consts';
 import {
   type EntitySummary,
   type ExcludedRun,
@@ -21,7 +22,7 @@ import {
   type LongAnimationFrameScript,
   type RunSummary,
   type WebVitalsAttribution,
-} from './comparison.interfaces.js';
+} from './comparison.interfaces';
 
 /**
  * Single metric value at a point in time
@@ -567,6 +568,16 @@ function summarizeAttribution(observations: Observation[]): WebVitalsAttribution
 }
 
 /**
+ * Whether a parsed entry of `loafTopScripts` is a script with its source and duration
+ *
+ * @param script parsed entry
+ */
+function isLongAnimationFrameScript(script: unknown): script is LongAnimationFrameScript {
+  return typeof script === 'object' && script !== null && 'sourceURL' in script && 'duration' in script
+    && typeof script.sourceURL === 'string' && typeof script.duration === 'number';
+}
+
+/**
  * Scripts of the latest long animation frames measurement of an entity
  *
  * @param observations observations of an entity
@@ -581,7 +592,7 @@ function summarizeLongAnimationFrameScripts(observations: Observation[]): LongAn
 
   try {
     const scripts: unknown = JSON.parse(String(latest.metric.loafTopScripts));
-    return Array.isArray(scripts) && scripts.length > 0 ? scripts as LongAnimationFrameScript[] : undefined;
+    return Array.isArray(scripts) && scripts.length > 0 && scripts.every(script => isLongAnimationFrameScript(script)) ? scripts : undefined;
   } catch {
     return undefined;
   }
@@ -603,11 +614,15 @@ export async function loadRun(filePath: string, requiredMetrics: string[], bandP
     return {excluded: {file, reason: `Unreadable json: ${String(error)}`}};
   }
 
-  if (!Array.isArray(chunks) || chunks.some((chunk: unknown) => typeof chunk !== 'object' || chunk === null || Array.isArray(chunk))) {
+  if (!Array.isArray(chunks)) {
     return {excluded: {file, reason: 'Not a list of json chunks'}};
   }
 
-  const results = chunks as ResultAccumulator[];
+  const results = chunks.filter(chunk => isResultAccumulator(chunk));
+  if (results.length !== chunks.length) {
+    return {excluded: {file, reason: 'Not a list of json chunks'}};
+  }
+
   const metricNames = collectMetricNames(results);
   const missingMetrics = requiredMetrics.filter(metric => !metricNames.has(metric));
   if (missingMetrics.length > 0) {

@@ -6,11 +6,12 @@ import {
   testCaseParent,
   type Har,
   type HarEntry,
+  isHar,
   Logger,
 } from '@test-metrics/core';
 import {
   type WaterfallPresenterOptions,
-} from './waterfall.interfaces.js';
+} from './waterfall.interfaces';
 
 /**
  * HAR file written for a test or step
@@ -139,7 +140,12 @@ export class WaterfallPresenter implements PresenterWriter {
     const title = `<h2>${escapeHtml(testName.replace(/^ > /, ''))} &rsaquo; ${escapeHtml(reference.stepName)}</h2>`;
     let har: Har;
     try {
-      har = JSON.parse(await fs.promises.readFile(reference.file, 'utf8')) as Har;
+      const parsed: unknown = JSON.parse(await fs.promises.readFile(reference.file, 'utf8'));
+      if (!isHar(parsed)) {
+        throw new TypeError('No list of entries');
+      }
+
+      har = parsed;
     } catch (error) {
       return `<section>${title}<p class="muted">Unreadable HAR file ${escapeHtml(reference.file)}: ${escapeHtml(String(error))}</p></section>`;
     }

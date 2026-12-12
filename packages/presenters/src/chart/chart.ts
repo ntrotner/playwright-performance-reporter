@@ -5,15 +5,15 @@ import {
 import {
   TimelineDataPresenter,
   type TimelineDataPoint,
-} from '../timeline-data/index.js';
+} from '../timeline-data';
 import {
   chartJsScriptTag,
   reportContentSecurityPolicy,
-} from '../helpers/platform/html-assets/index.js';
+} from '../helpers/platform/html-assets';
 import {
   type ArtifactLink,
   type MetricSummary,
-} from './chart.interfaces.js';
+} from './chart.interfaces';
 
 /**
  * Presenter that generates an HTML chart visualization using Chart.js

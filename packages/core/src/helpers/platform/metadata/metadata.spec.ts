@@ -6,8 +6,11 @@ import {
   it,
 } from 'vitest';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   collectRunMetadata,
-} from './index.js';
+} from '.';
 
 describe('Run metadata', () => {
   it('should detect commit, branch and run of GitHub Actions', () => {
@@ -33,7 +36,7 @@ describe('Run metadata', () => {
     const metadata = collectRunMetadata(undefined, {});
 
     expect(metadata).toEqual(expect.objectContaining({
-      platform: expect.any(String) as string, cpu: expect.stringContaining(' x ') as string, memory: expect.stringMatching(/GiB$/) as string, node: process.version,
+      platform: fake<string>(expect.any(String)), cpu: fake<string>(expect.stringContaining(' x ')), memory: fake<string>(expect.stringMatching(/GiB$/)), node: process.version,
     }));
     // The tests run inside the git repository
     expect(metadata.commit).toMatch(/^[\da-f]{40}$/);

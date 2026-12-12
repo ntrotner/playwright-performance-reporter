@@ -1,9 +1,9 @@
 import {
   nativeChromiumObservers,
-} from '../browsers/chromium/observers/index.js';
+} from '../browsers/chromium/observers';
 import {
   type Options,
-} from './options.interfaces.js';
+} from './options.interfaces';
 
 export const defaultOptions: Options = {
   deleteOnFailure: false,

@@ -16,17 +16,20 @@ import {
   type ResultAccumulator,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   nativePresenters,
-} from '../index.js';
+} from '..';
 import {
   type ComparisonPresenter,
-} from '../comparison/index.js';
+} from '../comparison';
 import {
   type ComparisonReport,
-} from '../comparison/comparison.interfaces.js';
+} from '../comparison/comparison.interfaces';
 import {
   formatMetricValue,
-} from './index.js';
+} from '.';
 
 const entry = (name: string, start: number, end: number, stopMetrics: Array<{type?: string; metric: Record<string, string | number>}>, extra: Record<string, unknown> = {}) => ({
   [name === 'test' ? 'TEST_CASE_PARENT' : `id-${name}`]: {
@@ -48,7 +51,7 @@ const chunks: ResultAccumulator[] = [
   {case: entry('test', 1000, 2600, [])},
 ];
 
-const report = {
+const report = fake<ComparisonReport>({
   status: 'ok',
   message: 'Compared 2 step(s): 1 regressed',
   steps: [
@@ -62,7 +65,7 @@ const report = {
       key: 'case|Open tab|0', kind: 'step', status: 'improved', changes: [{metric: 'TaskDuration', relativeChange: -0.1}],
     },
   ],
-} as unknown as ComparisonReport;
+});
 
 describe('Markdown summary presenter', () => {
   let outputDir: string;
@@ -117,7 +120,7 @@ describe('Markdown summary presenter', () => {
 
   it('should add the verdicts of the comparison and the budget violations', async () => {
     const comparison = {getReport: vi.fn().mockResolvedValue(report)};
-    const {markdown} = await render({comparison: comparison as unknown as ComparisonPresenter, metrics: ['largestContentfulPaint'], title: 'Perf'}, [{
+    const {markdown} = await render({comparison: fake<ComparisonPresenter>(comparison), metrics: ['largestContentfulPaint'], title: 'Perf'}, [{
       metric: 'largestContentfulPaint', name: 'Open | profile', actual: 3120, limit: 2500, direction: 'max', unit: 'ms',
     }]);
 

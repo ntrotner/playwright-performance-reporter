@@ -1,5 +1,4 @@
 import type CDP from 'chrome-remote-interface';
-import type Protocol from 'devtools-protocol/types/protocol';
 import {
   type Metric,
   type ObserverOptions,
@@ -7,10 +6,10 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 
 export class AllPerformanceMetrics implements ChromiumMetricObserver {
   public readonly name = 'allPerformanceMetrics';
@@ -49,19 +48,19 @@ export class AllPerformanceMetrics implements ChromiumMetricObserver {
   private async common(accumulator: Metric, client: CDP.Client) {
     return new Promise(resolve => {
       client.send('Performance.getMetrics', (error, cdpResponse) => {
-        if (!cdpResponse || Boolean(error)) {
+        if (!cdpResponse || !('metrics' in cdpResponse) || Boolean(error)) {
           resolve(false);
           return;
         }
 
-        if ((cdpResponse as Protocol.Performance.GetMetricsResponse).metrics.length === 0) {
+        if (cdpResponse.metrics.length === 0) {
           resolve(false);
           return;
         }
 
         Object.assign(
           accumulator,
-          Object.fromEntries((cdpResponse as Protocol.Performance.GetMetricsResponse).metrics.map(metric => [metric.name, metric.value])),
+          Object.fromEntries(cdpResponse.metrics.map(metric => [metric.name, metric.value])),
         );
         resolve(true);
       });

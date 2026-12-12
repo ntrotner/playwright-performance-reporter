@@ -1,1 +1,1 @@
-export * from './observers.js';
+export * from './observers';

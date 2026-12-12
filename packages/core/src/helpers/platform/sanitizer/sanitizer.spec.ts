@@ -5,7 +5,7 @@ import {
 } from 'vitest';
 import {
   sanitizeStringInput,
-} from './index.js';
+} from '.';
 
 describe('Sanitizer helpers', () => {
   describe('sanitizeStringInput', () => {

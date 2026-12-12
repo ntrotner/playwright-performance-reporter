@@ -4,10 +4,10 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 
 /**
  * Counters of the Performance domain that grow with a leak

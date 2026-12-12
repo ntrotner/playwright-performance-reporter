@@ -15,7 +15,7 @@ import {
 } from '@test-metrics/core';
 import {
   nativePresenters,
-} from '../index.js';
+} from '..';
 
 const entry = (name: string, stopMetrics: TargetMetric[]) => ({
   name,

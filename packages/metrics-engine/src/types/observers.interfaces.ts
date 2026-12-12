@@ -1,10 +1,11 @@
 import {
   type MeasurePlugin,
   type MetricObserver,
+  type SupportedBrowsers,
 } from '@test-metrics/core';
 import {
   type BrowserDeveloperToolsClient,
-} from './clients.interfaces.js';
+} from './clients.interfaces';
 
 /**
  * Chromium specific metric observer and measure plugin
@@ -23,3 +24,8 @@ export type FirefoxMeasurePlugin = MeasurePlugin<BrowserDeveloperToolsClient['fi
  */
 export type WebkitMetricObserver = MetricObserver<BrowserDeveloperToolsClient['webkit']>;
 export type WebkitMeasurePlugin = MeasurePlugin<BrowserDeveloperToolsClient['webkit']>;
+
+/**
+ * Metric observer of one of the supported browsers
+ */
+export type BrowserMetricObserver = {[Browser in SupportedBrowsers]: MetricObserver<BrowserDeveloperToolsClient[Browser]>}[SupportedBrowsers];

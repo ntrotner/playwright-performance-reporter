@@ -10,10 +10,13 @@ import {
   type StepSelection,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   createStepFilter,
-} from './index.js';
+} from '.';
 
-const step = (category: string, title: string, parent?: TestStep) => ({category, title, parent}) as unknown as TestStep;
+const step = (category: string, title: string, parent?: TestStep) => fake<TestStep>({category, title, parent});
 
 describe('Step selection', () => {
   const outer = step('test.step', 'Open profile');
@@ -44,6 +47,6 @@ describe('Step selection', () => {
   });
 
   it('should throw on unknown categories', () => {
-    expect(() => createStepFilter({categories: ['test.attach' as 'hook']})).toThrow('Invalid steps: unknown category "test.attach"');
+    expect(() => createStepFilter({categories: [fake<'hook'>('test.attach')]})).toThrow('Invalid steps: unknown category "test.attach"');
   });
 });

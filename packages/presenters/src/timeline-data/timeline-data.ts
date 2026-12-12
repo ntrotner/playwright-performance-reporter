@@ -9,7 +9,7 @@ import {
 import {
   type TimelineDataPoint,
   type ChartPresenterOptions,
-} from './timeline-data.interfaces.js';
+} from './timeline-data.interfaces';
 
 /**
  * Base presenter that collects timeline data points and writes to file

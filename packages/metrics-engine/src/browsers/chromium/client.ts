@@ -9,16 +9,16 @@ import {
 } from '@test-metrics/core';
 import {
   type BrowserClient,
-} from '../client.js';
+} from '../client';
 import {
   type ProjectSettings,
-} from '../../types/clients.interfaces.js';
+} from '../../types/clients.interfaces';
 import {
   type ChromiumMetricObserver,
-} from '../../types/observers.interfaces.js';
+} from '../../types/observers.interfaces';
 import {
   createThrottlingPlugin,
-} from './plugins/throttling.js';
+} from './plugins/throttling';
 
 /**
  * Targets that load content and therefore can be throttled
@@ -34,7 +34,7 @@ export class ChromiumDevelopmentTools implements BrowserClient {
   /**
    * Chrome dev tools target for metadata extraction
    */
-  protected readonly targets: Record<string, CDP.Target> = {};
+  protected readonly targets: Record<string, Partial<CDP.Target>> = {};
 
   /**
    * Lock to indicate if connection request is going on
@@ -148,7 +148,7 @@ export class ChromiumDevelopmentTools implements BrowserClient {
    * @param client CDP client of the target
    * @param target target to throttle
    */
-  protected async applyConditions(client: CDP.Client, target: CDP.Target) {
+  protected async applyConditions(client: CDP.Client, target: Pick<CDP.Target, 'type' | 'url'>) {
     if (!this.conditions || !throttledTargetTypes.has(target.type)) {
       return;
     }

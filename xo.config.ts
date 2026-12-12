@@ -35,6 +35,23 @@ export default [
     space: true
   },
   {
+    // The bundler, vitest and `moduleResolution: bundler` resolve relative imports without an extension and folders through their index.ts.
+    // Xo's resolver does not map `.js` to `.ts`, so the endings are matched by name instead of `import-x/extensions`.
+    files: ['**/*.ts'],
+    rules: {
+      'import-x/extensions': 'off',
+      // Xo's own paths, plus the relative imports with an extension
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        paths: ['error', 'domain', 'freelist', 'smalloc', 'punycode', 'sys', 'querystring', 'colors'],
+        patterns: [{
+          regex: String.raw`^\.{1,2}/.*\.[cm]?[jt]s$`,
+          message: 'Import relative files without an extension.',
+        }],
+      }],
+      'import-x/no-useless-path-segments': ['error', {noUselessIndex: true}],
+    },
+  },
+  {
     ignores: ['xo.config.ts'],
   },
   // Last: turns off the rules oxlint owns (correctness and suspicious), so xo keeps the style and type-aware rules

@@ -1,7 +1,7 @@
 import {
   type hookOrder,
   type hooks,
-} from './hooks.consts.js';
+} from './hooks.consts';
 
 export type Hooks = typeof hooks[number];
 

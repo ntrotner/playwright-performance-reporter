@@ -16,11 +16,14 @@ import {
   metricUnit,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 type Callback = (...arguments_: unknown[]) => void;
 type Frame = Record<string, unknown>;
@@ -78,7 +81,7 @@ describe('Long animation frames observer', () => {
 
   beforeEach(() => {
     client = new ChromiumCDPFixture();
-    cdp = client as unknown as CDP.Client;
+    cdp = fake<CDP.Client>(client);
   });
 
   const evaluateIn = (page: ReturnType<typeof createPage>) => {
@@ -121,7 +124,7 @@ describe('Long animation frames observer', () => {
       totalLoafBlockingDuration: 120,
       maxLoafDuration: 120,
       totalForcedStyleAndLayoutDuration: 15,
-      loafTopScripts: expect.any(String) as string,
+      loafTopScripts: fake<string>(expect.any(String)),
     });
     expect(JSON.parse(String(stop.loafTopScripts))).toEqual([
       {...script('app.js', 140, {forcedStyleAndLayoutDuration: 15}), count: 2},

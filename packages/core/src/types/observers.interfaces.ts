@@ -3,7 +3,7 @@ import {
   type OnSamplingMeasure,
   type OnStartMeasure,
   type OnStopMeasure,
-} from './index.js';
+} from '.';
 
 /**
  * Options for garbage collector observer

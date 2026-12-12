@@ -3,6 +3,7 @@ import path from 'node:path';
 import process from 'node:process';
 import {
   type BudgetViolation,
+  type MetricUnit,
   type PresenterWriter,
   type ResultAccumulator,
   type TargetMetric,
@@ -14,11 +15,11 @@ import {
 import {
   type ComparisonReport,
   type StepComparison,
-} from '../comparison/comparison.interfaces.js';
+} from '../comparison/comparison.interfaces';
 import {
   type MarkdownSummaryPresenterOptions,
   type SummaryRow,
-} from './markdown-summary.interfaces.js';
+} from './markdown-summary.interfaces';
 
 /**
  * Column labels of well known metrics
@@ -52,6 +53,17 @@ const verdicts: Record<StepComparison['status'], string> = {
 };
 
 /**
+ * Formatters of a finite value, by the unit of its metric
+ */
+const formatters: Record<MetricUnit, (value: number) => string> = {
+  bytes: value => Math.abs(value) >= 1024 * 1024 ? `${(value / (1024 * 1024)).toFixed(1)} MB` : `${(value / 1024).toFixed(1)} kB`,
+  ms: value => Math.abs(value) >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.round(value)} ms`,
+  s: value => `${value.toFixed(2)} s`,
+  score: value => value.toFixed(3),
+  count: value => Number.isInteger(value) ? String(value) : value.toFixed(2),
+};
+
+/**
  * Format a value in the unit of its metric
  *
  * @param metric metric name
@@ -62,31 +74,7 @@ export function formatMetricValue(metric: string, value: number | undefined): st
     return '–';
   }
 
-  switch (metricUnit(metric)) {
-    case 'bytes': {
-      if (Math.abs(value) >= 1024 * 1024) {
-        return `${(value / (1024 * 1024)).toFixed(1)} MB`;
-      }
-
-      return `${(value / 1024).toFixed(1)} kB`;
-    }
-
-    case 'ms': {
-      return Math.abs(value) >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.round(value)} ms`;
-    }
-
-    case 's': {
-      return `${value.toFixed(2)} s`;
-    }
-
-    case 'score': {
-      return value.toFixed(3);
-    }
-
-    case 'count': {
-      return Number.isInteger(value) ? String(value) : value.toFixed(2);
-    }
-  }
+  return formatters[metricUnit(metric)](value);
 }
 
 /**

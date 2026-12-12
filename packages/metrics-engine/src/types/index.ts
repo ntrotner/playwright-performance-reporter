@@ -1,4 +1,4 @@
-export type * from './clients.interfaces.js';
-export type * from './observers.interfaces.js';
-export type * from './options.interfaces.js';
-export * from './options.consts.js';
+export type * from './clients.interfaces';
+export type * from './observers.interfaces';
+export type * from './options.interfaces';
+export * from './options.consts';

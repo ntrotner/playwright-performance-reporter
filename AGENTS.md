@@ -29,9 +29,11 @@ Other folders:
 
 - Specs sit next to the file they test (`foo.ts` / `foo.spec.ts`) and run on Vitest; they import `describe`, `it`, `expect`, `vi`, ... from `vitest` (no globals).
 - Shared test doubles are `*.fixture.ts`, next to the file they fake and re-exported by the package's `src/fixtures.ts` (`@test-metrics/<package>/fixtures`, source condition only). Fixtures only serve specs, so the build never contains one and production code is never named after one.
+- Specs don't assert types (`as`): a partial fake, an asymmetric matcher or an invalid value is typed with `fake<T>()` of `@test-metrics/core/fixtures`, the only assertion, which `.oxlintrc.json` allows in `*.fixture.ts`. Production code narrows with type guards instead. oxlint's type-aware pilot reports both, and an inline `oxlint-disable` of a type-aware rule fails the plain oxlint run as unused.
 - Every helper has its own folder `src/helpers/<group>/<helper>/` (`<helper>.ts`, its spec, an `index.ts` that never exports a fixture), grouped into `performance`, `network` and `platform`.
 - Types and constants live in descriptive `<topic>.interfaces.ts` / `<topic>.consts.ts` files, never in `types.ts`, `constants.ts` or `options.ts`.
 - Packages import each other by name, never by a relative path. Inside the repository the names resolve to the sources through the `@test-metrics/source` export condition.
+- Relative imports in TypeScript have no extension, and a folder is imported by its path, not by `/index` (`from './helpers'`, `from '.'`). tsdown, Vitest and `moduleResolution: bundler` resolve them. xo rejects a `.js`/`.ts` ending and a `/index` segment. The `scripts/*.mjs` run on Node and keep their `.mjs` endings.
 - New observers and presenters need an entry in their `index.ts` map, a spec, and a row in the tables of the README.
 - Commits follow Conventional Commits, scoped by package or area, e.g. `feat(observers): ...`, `refactor(metrics-engine): ...`.
 

@@ -1,3 +1,3 @@
-export * from './browsers/client.fixture.js';
-export * from './browsers/chromium/chromium-cdp.fixture.js';
-export * from './engines/metrics-engine.fixture.js';
+export * from './browsers/client.fixture';
+export * from './browsers/chromium/chromium-cdp.fixture';
+export * from './engines/metrics-engine.fixture';

@@ -12,14 +12,14 @@ import {
 } from '@test-metrics/core';
 import {
   scaledMedianAbsoluteDeviation,
-} from '../comparison/compare-runs.js';
+} from '../comparison/compare-runs';
 import {
   type MetricStatistics,
   type StatisticsPresenterOptions,
   type StatisticsReport,
   type StepStatistics,
   type TestStatistics,
-} from './statistics.interfaces.js';
+} from './statistics.interfaces';
 
 /**
  * Merged measurements of a test or step in one execution

@@ -12,7 +12,7 @@ import {
 } from '@test-metrics/core';
 import {
   type JsonChunkPresenterOptions,
-} from './json-chunk.interfaces.js';
+} from './json-chunk.interfaces';
 
 /**
  * Write JSON chunks in an array of entries

@@ -8,18 +8,22 @@ import {
   vi,
 } from 'vitest';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   type BudgetRule,
   type BudgetSample,
-} from '../../../types/index.js';
+} from '../../../types';
 import {
   Logger,
-} from '../../platform/logger/index.js';
+} from '../../platform/logger';
 import {
+  aggregateValues,
   evaluateBudgets,
   formatBudgetViolation,
   globToRegExp,
   validateBudgetRules,
-} from './index.js';
+} from '.';
 
 describe('Budget helpers', () => {
   let warningSpy: MockInstance;
@@ -80,7 +84,7 @@ describe('Budget helpers', () => {
 
     it('should throw if rules are not an array', () => {
       expect(() => {
-        validateBudgetRules(undefined as unknown as BudgetRule[]);
+        validateBudgetRules(fake<BudgetRule[]>(undefined));
       }).toThrow('"rules" must be an array');
     });
   });
@@ -193,10 +197,27 @@ describe('Budget helpers', () => {
       expect(evaluateBudgets(samples, [{metric: 'lcp', max: 5000, aggregate: 'p75'}]).map(violation => violation.actual)).toEqual([5550]);
     });
 
-    it('should throw on an unknown aggregate', () => {
+    it.each([
+      ['p0', 2000],
+      ['p50', 2100],
+      ['p90', 7620],
+      ['p99.5', 8931],
+      ['p100', 9000],
+    ] as const)('should check the configured percentile %s', (aggregate, actual) => {
       expect(() => {
-        validateBudgetRules([{metric: 'lcp', max: 1, aggregate: 'p99' as 'p95'}]);
-      }).toThrow('"aggregate" must be one of');
+        validateBudgetRules([{metric: 'lcp', max: 1, aggregate}]);
+      }).not.toThrow();
+      expect(evaluateBudgets(samples, [{metric: 'lcp', max: 1999, aggregate}]).map(violation => [violation.actual, violation.aggregate])).toEqual([[actual, aggregate], [3000, aggregate]]);
+    });
+
+    it.each(['p101', 'p-5', 'p1e2', 'p0x10'] as const)('should throw on the unknown aggregate %s', aggregate => {
+      expect(() => {
+        validateBudgetRules([{metric: 'lcp', max: 1, aggregate}]);
+      }).toThrow('"aggregate" must be one of each, median, mean, min, max or a percentile from p0 to p100, e.g. p95');
+    });
+
+    it('should throw on an aggregate that is no percentile from p0 to p100 when not validated', () => {
+      expect(() => aggregateValues([1], 'p101')).toThrow('Invalid aggregate "p101"');
     });
 
     it('should describe an aggregated violation', () => {

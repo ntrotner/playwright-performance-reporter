@@ -14,8 +14,11 @@ import {
   type ResultAccumulator,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   nativePresenters,
-} from '../index.js';
+} from '..';
 
 /**
  * Chunk of the test `key` with one measurement
@@ -51,14 +54,14 @@ describe('Json chunk presenter', () => {
     });
 
     it('should write to file', async () => {
-      const success = await jsonChunkWriter.write({key: {TEST_PARENT_KEY: {}}} as unknown as ResultAccumulator);
+      const success = await jsonChunkWriter.write(fake<ResultAccumulator>({key: {TEST_PARENT_KEY: {}}}));
       await jsonChunkWriter.close();
 
       expect(success).toBe(true);
     });
 
     it('should fail when object is not serializable', async () => {
-      const success = await jsonChunkWriter.write({key: 2n} as unknown as ResultAccumulator);
+      const success = await jsonChunkWriter.write(fake<ResultAccumulator>({key: 2n}));
       await jsonChunkWriter.close();
 
       expect(success).toEqual(false);
@@ -111,7 +114,7 @@ describe('Json chunk presenter', () => {
     });
 
     it('should delete file', async () => {
-      await jsonChunkWriter.write({key: {TEST_PARENT_KEY: {}}} as unknown as ResultAccumulator);
+      await jsonChunkWriter.write(fake<ResultAccumulator>({key: {TEST_PARENT_KEY: {}}}));
       await new Promise(resolve => {
         setTimeout(resolve, 2000);
       });

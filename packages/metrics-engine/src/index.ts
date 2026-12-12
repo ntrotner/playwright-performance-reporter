@@ -1,14 +1,14 @@
-export * from './types/index.js';
-export type * from './browsers/client.js';
-export * from './browsers/chromium/session-client.js';
+export * from './types';
+export type * from './browsers/client';
+export * from './browsers/chromium/session-client';
 export {
   nativeChromiumObservers,
-} from './browsers/chromium/observers/index.js';
+} from './browsers/chromium/observers';
 export {
   registerRequestSource,
   type RequestSource,
-} from './browsers/chromium/observers/request-timing.js';
+} from './browsers/chromium/observers/request-timing';
 export {
   nativeChromiumPlugins,
-} from './browsers/chromium/plugins/index.js';
-export * from './engines/metrics-engine.js';
+} from './browsers/chromium/plugins';
+export * from './engines/metrics-engine';

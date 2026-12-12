@@ -11,14 +11,17 @@ import {
   metricUnit,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   type CDP,
-} from '../../../types/clients.interfaces.js';
+} from '../../../types/clients.interfaces';
 import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 const navigationTiming = {
   timeToFirstByte: 212.4,
@@ -53,7 +56,7 @@ describe('Navigation timing observer', () => {
 
   beforeEach(() => {
     mockClient = new ChromiumCDPFixture();
-    client = mockClient as unknown as CDP.Client;
+    client = fake<CDP.Client>(mockClient);
     executedCommands = [];
     expressions = [];
   });

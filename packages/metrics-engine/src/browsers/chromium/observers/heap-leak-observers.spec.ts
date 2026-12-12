@@ -12,11 +12,14 @@ import {
 } from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 const snapshotOf = (ids: number[], className = 'Cart') => JSON.stringify({
   snapshot: {meta: {node_fields: ['type', 'name', 'id', 'self_size'], node_types: [['object']]}},
@@ -32,7 +35,7 @@ describe('Memory leak observers', () => {
         getMetrics.mockResolvedValueOnce({metrics: Object.entries(metrics).map(([name, value]) => ({name, value}))});
       }
 
-      return {Performance: {getMetrics}} as unknown as CDP.Client;
+      return fake<CDP.Client>({Performance: {getMetrics}});
     };
 
     it('should report the growth between start and stop after garbage collection', async () => {
@@ -92,17 +95,17 @@ describe('Memory leak observers', () => {
         });
       }
 
-      return {
+      return fake<CDP.Client>({
         HeapProfiler: {
           takeHeapSnapshot,
-          addHeapSnapshotChunk: vi.fn(listener => {
-            chunks.listener = listener as typeof chunks.listener;
+          addHeapSnapshotChunk: vi.fn((listener: typeof chunks.listener) => {
+            chunks.listener = listener;
             return () => {
               chunks.listener = () => {};
             };
           }),
         },
-      } as unknown as CDP.Client;
+      });
     };
 
     it('should report the classes added between start and stop and write the snapshot on request', async () => {

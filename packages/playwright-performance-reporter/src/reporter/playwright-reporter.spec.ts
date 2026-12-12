@@ -29,7 +29,6 @@ import {
   type BudgetSample,
   Logger,
   type AppliedConditions,
-  type HookOrder,
   type Hooks,
   type ResultAccumulator,
   type SupportedBrowsers,
@@ -39,12 +38,18 @@ import {
   type Options,
 } from '@test-metrics/metrics-engine';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   MetricsEngineFixture,
 } from '@test-metrics/metrics-engine/fixtures';
+import {
+  type ReportedTestCase,
+} from '../types/reporter.interfaces';
 import PlaywrightPerformanceReporter, {
   nativeChromiumObservers,
   nativePresenters,
-} from '../index.js';
+} from '..';
 
 const mockSuite: Suite = {
   allTests(): TestCase[] {
@@ -178,28 +183,31 @@ type ReporterInternals = {
   samplingRunner: Map<Hooks, Map<string, () => void>>;
   budgetStore: Array<Pick<BudgetSample, 'name'> & {metric: Record<string, number>}>;
   conditions: Partial<Record<SupportedBrowsers, AppliedConditions>>;
-  createTestPerformance(caseId: string, stepId: string, name: string): ResultAccumulator;
-  executeMetrics(results: ResultAccumulator, caseId: string, stepId: string, hook: Hooks, hookOrder: HookOrder, browser: SupportedBrowsers): Promise<void>;
-  executeSamplingMetrics(results: ResultAccumulator, caseId: string, stepId: string, hook: Hooks, browser: SupportedBrowsers): Promise<void>;
-  destroySamplingRunner(caseId: string, stepId: string, hook: Hooks): void;
-  getWorker(result: TestResult): unknown;
-  getWorkerOfCase(caseId: string): Record<string, unknown>;
-  withDebuggingPort(browserDetails: Record<string, unknown>, result: TestResult): Record<string, unknown>;
+  // Properties instead of methods, as the tests replace them with mocks
+  createTestPerformance: (caseId: string, stepId: string, name: string) => ResultAccumulator;
+  executeMetrics: PlaywrightPerformanceReporter['executeMetrics'];
+  executeSamplingMetrics: PlaywrightPerformanceReporter['executeSamplingMetrics'];
+  destroySamplingRunner: (caseId: string, stepId: string, hook: Hooks) => void;
+  getWorker: (result: TestResult) => unknown;
+  getWorkerOfCase: (caseId: string) => Record<string, unknown>;
+  withDebuggingPort: (browserDetails: Record<string, unknown>, result: TestResult) => Record<string, unknown>;
 };
 
-const internals = (reporter: PlaywrightPerformanceReporter) => reporter as unknown as ReporterInternals;
+const internals = (reporter: PlaywrightPerformanceReporter) => fake<ReporterInternals>(reporter);
 
 describe('Playwright Performance Reporter', () => {
   let options: Options;
   let playwrightPerformanceReporter: PlaywrightPerformanceReporter;
   let mockMetricsEngine: MetricsEngineFixture;
   let presenterWrite: Mock<PresenterWriter['write']>;
+  let presenterClose: Mock<PresenterWriter['close']>;
 
   beforeEach(() => {
     presenterWrite = vi.fn<PresenterWriter['write']>().mockResolvedValue(true);
+    presenterClose = vi.fn<PresenterWriter['close']>().mockResolvedValue(true);
     const presenter: PresenterWriter = {
       write: presenterWrite,
-      close: vi.fn().mockResolvedValue(true),
+      close: presenterClose,
       delete: vi.fn().mockResolvedValue(true),
     };
     options = {
@@ -563,24 +571,23 @@ describe('Playwright Performance Reporter', () => {
 
     it('should close the presenters after the running hooks finished', async () => {
       mockMetricsEngine.getBrowser.mockReturnValue('chromium');
-      const presenter = options.presenters![0];
       let finishStop = () => {};
       internals(playwrightPerformanceReporter).executeMetrics = vi.fn(async () => new Promise<void>(resolve => {
         finishStop = resolve;
       }));
 
       void playwrightPerformanceReporter.onTestEnd(mockTestCase, mockTestResult);
-      const end = playwrightPerformanceReporter.onEnd({status: 'passed'} as FullResult);
+      const end = playwrightPerformanceReporter.onEnd({status: 'passed', startTime: new Date(0), duration: 0});
       await Promise.resolve();
       await Promise.resolve();
 
-      expect(presenter.close).not.toHaveBeenCalled();
+      expect(presenterClose).not.toHaveBeenCalled();
 
       finishStop();
       await end;
 
-      expect(presenter.write).toHaveBeenCalled();
-      expect(presenter.close).toHaveBeenCalled();
+      expect(presenterWrite).toHaveBeenCalled();
+      expect(presenterClose).toHaveBeenCalled();
     });
   });
 
@@ -595,7 +602,7 @@ describe('Playwright Performance Reporter', () => {
       return reporter;
     };
 
-    const getBudgetStore = (reporter: PlaywrightPerformanceReporter) => (reporter as unknown as {budgetStore: BudgetSample[]}).budgetStore;
+    const getBudgetStore = (reporter: PlaywrightPerformanceReporter) => fake<{budgetStore: BudgetSample[]}>(reporter).budgetStore;
     const buildResult = (status: FullResult['status']): FullResult => ({status, startTime: new Date(0), duration: 0});
 
     beforeEach(() => {
@@ -715,7 +722,7 @@ describe('Playwright Performance Reporter', () => {
 
     it('should close presenters when evaluation fails', async () => {
       const reporter = createReporter({rules: [{metric: 'value', max: 5}]});
-      getBudgetStore(reporter).push(null as unknown as BudgetSample);
+      getBudgetStore(reporter).push(fake<BudgetSample>(null));
       const result = buildResult('passed');
 
       await reporter.onEnd(result);
@@ -728,11 +735,11 @@ describe('Playwright Performance Reporter', () => {
 
   describe('workers', () => {
     const resultOf = (parallelIndex: number): TestResult => ({...mockTestResult, parallelIndex});
-    const projectTest = (id: string, args: string[]) => ({
+    const projectTest = (id: string, args: string[]): ReportedTestCase => ({
       ...mockTestCase,
       id,
-      parent: {...mockSuite, project: () => ({use: {defaultBrowserType: 'chromium', launchOptions: {args: ['--headless', ...args]}}})},
-    }) as unknown as TestCase;
+      parent: {project: () => ({use: {defaultBrowserType: 'chromium', launchOptions: {args: ['--headless', ...args]}}})},
+    });
 
     afterEach(() => {
       vi.useRealTimers();
@@ -842,7 +849,7 @@ describe('Playwright Performance Reporter', () => {
     });
 
     it('should not measure in the test runner', async () => {
-      const testCase = {...mockTestCase, parent: {...mockSuite, project: () => ({use: {defaultBrowserType: 'chromium'}})}} as unknown as TestCase;
+      const testCase: ReportedTestCase = {...mockTestCase, parent: {project: () => ({use: {defaultBrowserType: 'chromium'}})}};
 
       await reporter.onTestBegin(testCase, mockTestResult);
       await reporter.onStepBegin(testCase, mockTestResult, mockTestStep);
@@ -927,7 +934,7 @@ describe('Playwright Performance Reporter', () => {
 
     it('should pass the conditions to the browser and record them on the test', async () => {
       const reporter = createReporter({chromium: {conditions: {cpuSlowdown: 4}}});
-      const testCase = {...mockTestCase, parent: {...mockSuite, project: () => ({use: {defaultBrowserType: 'chromium'}})}} as unknown as TestCase;
+      const testCase: ReportedTestCase = {...mockTestCase, parent: {project: () => ({use: {defaultBrowserType: 'chromium'}})}};
       mockMetricsEngine.getBrowser.mockReturnValue('chromium');
       mockMetricsEngine.getMetric.mockResolvedValue([]);
 
@@ -943,7 +950,7 @@ describe('Playwright Performance Reporter', () => {
 
   describe('step selection', () => {
     it('should throw on invalid steps', () => {
-      expect(() => new PlaywrightPerformanceReporter({...options, steps: {categories: ['unknown' as 'hook']}})).toThrow('Invalid steps');
+      expect(() => new PlaywrightPerformanceReporter({...options, steps: {categories: [fake<'hook'>('unknown')]}})).toThrow('Invalid steps');
     });
 
     it('should warn about categories the fixture mode does not measure', () => {
@@ -1014,7 +1021,7 @@ describe('Playwright Performance Reporter', () => {
       vi.spyOn(Logger, 'error').mockImplementation(() => {});
       vi.spyOn(Logger, 'info').mockImplementation(() => {});
       const calls: string[] = [];
-      const presenter: PresenterWriter = {
+      const presenter = {
         write: vi.fn().mockResolvedValue(true),
         close: vi.fn(async () => {
           calls.push('close');
@@ -1024,7 +1031,7 @@ describe('Playwright Performance Reporter', () => {
         onBudgetViolations: vi.fn(async () => {
           calls.push('violations');
         }),
-      };
+      } satisfies PresenterWriter;
       const withoutHook: PresenterWriter = {write: vi.fn(), close: vi.fn().mockResolvedValue(true), delete: vi.fn()};
       const reporter = new PlaywrightPerformanceReporter({
         ...options, presenters: [presenter, withoutHook], budgets: {rules: [{metric: 'value', max: 1}]},
@@ -1062,7 +1069,7 @@ describe('Playwright Performance Reporter', () => {
       }
 
       const results = internals(reporter).createTestPerformance('1f', 'step', 'step');
-      internals(reporter).options = {...internals(reporter).options, browsers: {chromium: {onTestStep: {metrics: metrics.map(() => ({name: 'observer'}) as unknown as ChromiumMetricObserver)}}}};
+      internals(reporter).options = {...internals(reporter).options, browsers: {chromium: {onTestStep: {metrics: metrics.map(() => fake<ChromiumMetricObserver>({name: 'observer'}))}}}};
       await internals(reporter).executeMetrics(results, '1f', 'step', 'onTestStep', 'onStop', 'chromium');
       return results['1f'].step.stopMetrics as Array<{id?: string; type?: string; metric: Record<string, unknown>}>;
     };

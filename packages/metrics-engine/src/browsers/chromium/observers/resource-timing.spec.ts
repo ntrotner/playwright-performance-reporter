@@ -12,14 +12,17 @@ import {
   type Metric,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   type ResourceTimingResult,
-} from './resource-timing.js';
+} from './resource-timing';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 const resourceEntry = (overrides: Record<string, unknown> = {}) => ({
   name: 'https://example.com/app.js',
@@ -82,7 +85,7 @@ describe('Resource timing observer', () => {
 
   beforeEach(() => {
     mockClient = new ChromiumCDPFixture();
-    client = mockClient as unknown as CDP.Client;
+    client = fake<CDP.Client>(mockClient);
   });
 
   it('should only evaluate in the page without enabling any domain', async () => {
@@ -105,7 +108,7 @@ describe('Resource timing observer', () => {
 
     await observer.onStop(accumulator, client);
 
-    const {resourceTimings, ...aggregates} = accumulator as unknown as ResourceTimingResult;
+    const {resourceTimings, ...aggregates} = fake<ResourceTimingResult>(accumulator);
     expect(resourceTimings).toHaveLength(3);
     expect(resourceTimings[0]).toEqual({
       name: 'https://example.com/app.js',
@@ -163,7 +166,7 @@ describe('Resource timing observer', () => {
 
     await observer.onStop(accumulator, client);
 
-    const {resourceTimings, ...aggregates} = accumulator as unknown as ResourceTimingResult;
+    const {resourceTimings, ...aggregates} = fake<ResourceTimingResult>(accumulator);
     expect(resourceTimings).toEqual([]);
     expect(Object.values(aggregates).every(value => value === 0)).toBe(true);
   });

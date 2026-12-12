@@ -1,11 +1,10 @@
 import type CDP from 'chrome-remote-interface';
-import type Protocol from 'devtools-protocol/types/protocol';
 import {
   type Metric,
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 
 /**
  * Options for the WebVitalsObserver
@@ -107,13 +106,14 @@ export class WebVitalsObserver implements ChromiumMetricObserver {
   private async common(accumulator: Metric, client: CDP.Client) {
     return new Promise(resolve => {
       client.send('Runtime.evaluate', {expression: this.getWebVitalsExpression(this.options.attribution ?? false), returnByValue: true}, (error, cdpResponse) => {
-        const result = (cdpResponse as Protocol.Runtime.EvaluateResponse | undefined)?.result;
-        if (error || result?.type !== 'object' || result.value === undefined) {
+        const result = cdpResponse && 'result' in cdpResponse ? cdpResponse.result : undefined;
+        const value: unknown = result?.value;
+        if (error || result?.type !== 'object' || value === undefined) {
           resolve(false);
           return;
         }
 
-        Object.assign(accumulator, result.value as Record<string, unknown>);
+        Object.assign(accumulator, value);
         resolve(true);
       });
     });

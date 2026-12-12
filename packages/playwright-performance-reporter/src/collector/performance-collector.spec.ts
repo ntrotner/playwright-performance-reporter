@@ -13,13 +13,16 @@ import type {
   TestInfo,
 } from '@playwright/test';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   nativeChromiumObservers,
   type Options,
   type ResultAccumulator,
-} from '../index.js';
+} from '..';
 import {
   PerformanceCollector,
-} from './performance-collector.js';
+} from './performance-collector';
 
 class PageFixture extends EventEmitter {
   public readonly frame = {url: () => this.currentUrl};
@@ -82,9 +85,9 @@ describe('Performance collector', () => {
   it('should measure the test and its nested steps on the pages of the context', async () => {
     const page = new PageFixture('about:blank');
     const context = new ContextFixture([page]);
-    const collector = new PerformanceCollector(options, testInfo as unknown as TestInfo);
+    const collector = new PerformanceCollector(options, fake<TestInfo>(testInfo));
 
-    collector.observeContext(context as unknown as BrowserContext);
+    collector.observeContext(fake<BrowserContext>(context));
     await collector.testBegin();
     page.navigate('https://example.com');
     await collector.stepBegin('outer');
@@ -112,8 +115,8 @@ describe('Performance collector', () => {
 
   it('should measure pages opened later and skip pages without session', async () => {
     const context = new ContextFixture([]);
-    const collector = new PerformanceCollector(options, testInfo as unknown as TestInfo);
-    collector.observeContext(context as unknown as BrowserContext);
+    const collector = new PerformanceCollector(options, fake<TestInfo>(testInfo));
+    collector.observeContext(fake<BrowserContext>(context));
 
     context.newCDPSession.mockRejectedValueOnce(new Error('Target closed'));
     context.emit('page', new PageFixture('https://closed.com'));
@@ -128,8 +131,8 @@ describe('Performance collector', () => {
 
   it('should apply the title pattern of the step selection to test.step()', async () => {
     const context = new ContextFixture([new PageFixture('https://example.com')]);
-    const collector = new PerformanceCollector({...options, steps: {categories: ['test.step', 'pw:api'], titlePattern: 'Open *'}}, testInfo as unknown as TestInfo);
-    collector.observeContext(context as unknown as BrowserContext);
+    const collector = new PerformanceCollector({...options, steps: {categories: ['test.step', 'pw:api'], titlePattern: 'Open *'}}, fake<TestInfo>(testInfo));
+    collector.observeContext(fake<BrowserContext>(context));
 
     await collector.stepBegin('Open profile');
     await collector.stepBegin('Open nested');

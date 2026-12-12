@@ -14,6 +14,7 @@ export {
   testCaseParent,
   type AppliedConditions,
   type BudgetAggregate,
+  type BudgetPercentile,
   type BudgetOptions,
   type BudgetRule,
   type BudgetSample,
@@ -60,4 +61,4 @@ export {
   type WebkitMeasurePlugin,
   type WebkitMetricObserver,
 } from '@test-metrics/metrics-engine';
-export {PerformanceReporter as default} from './reporter/playwright-reporter.js';
+export {PerformanceReporter as default} from './reporter/playwright-reporter';

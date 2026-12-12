@@ -1,7 +1,7 @@
 import {
   type BudgetViolation,
   type ResultAccumulator,
-} from './index.js';
+} from '.';
 
 export type PresenterWriter = {
   /**

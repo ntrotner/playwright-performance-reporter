@@ -1,1 +1,1 @@
-export * from './performance-score.js';
+export * from './performance-score';

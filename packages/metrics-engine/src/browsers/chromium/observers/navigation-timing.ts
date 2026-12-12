@@ -1,11 +1,10 @@
 import type CDP from 'chrome-remote-interface';
-import type Protocol from 'devtools-protocol/types/protocol';
 import {
   type Metric,
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 
 /**
  * Options for the NavigationTimingObserver
@@ -65,14 +64,15 @@ export class NavigationTimingObserver implements ChromiumMetricObserver {
   private async common(accumulator: Metric, client: CDP.Client) {
     return new Promise(resolve => {
       client.send('Runtime.evaluate', {expression: this.getNavigationTimingExpression(), returnByValue: true}, (error, cdpResponse) => {
-        const result = (cdpResponse as Protocol.Runtime.EvaluateResponse | undefined)?.result;
+        const result = cdpResponse && 'result' in cdpResponse ? cdpResponse.result : undefined;
+        const value: unknown = result?.value;
         // A missing navigation entry is returned as null with type 'object'
-        if (error || result?.type !== 'object' || result.value === undefined || result.value === null) {
+        if (error || result?.type !== 'object' || typeof value !== 'object' || value === null) {
           resolve(false);
           return;
         }
 
-        const entries = Object.entries(result.value as Record<string, unknown>).filter(([key]) => !this.excludedMetrics.has(key));
+        const entries = Object.entries(value).filter(([key]) => !this.excludedMetrics.has(key));
         Object.assign(accumulator, Object.fromEntries(entries));
         resolve(true);
       });

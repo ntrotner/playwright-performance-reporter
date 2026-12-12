@@ -13,8 +13,11 @@ import type {
   BrowserContext,
 } from '@playwright/test';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   RequestRecorder,
-} from './request-recorder.js';
+} from './request-recorder';
 
 const pageRequest = (url: string, timing: Record<string, number>, status?: number) => ({
   url: () => url,
@@ -30,7 +33,7 @@ describe('Request recorder', () => {
   it('should record the finished and failed requests of the pages', async () => {
     const recorder = new RequestRecorder();
     const context = new EventEmitter();
-    recorder.observeContext(context as unknown as BrowserContext);
+    recorder.observeContext(fake<BrowserContext>(context));
 
     context.emit('requestfinished', pageRequest('https://shop.com/api', {requestStart: 10, responseStart: 60, responseEnd: 80}, 200));
     context.emit('requestfailed', pageRequest('https://shop.com/blocked', {}));
@@ -40,7 +43,7 @@ describe('Request recorder', () => {
     const finished = recorder.requests.find(request => request.url === 'https://shop.com/api');
     const failed = recorder.requests.find(request => request.url === 'https://shop.com/blocked');
     expect(finished).toEqual({
-      url: 'https://shop.com/api', method: 'GET', status: 200, resourceType: 'fetch', startTime: expect.any(Number) as number, duration: 80, timeToFirstByte: 50, failed: false, api: false,
+      url: 'https://shop.com/api', method: 'GET', status: 200, resourceType: 'fetch', startTime: fake<number>(expect.any(Number)), duration: 80, timeToFirstByte: 50, failed: false, api: false,
     });
     expect(failed).toEqual(expect.objectContaining({status: 0, failed: true, timeToFirstByte: undefined}));
     // Without a response end, the duration lasts until the failure
@@ -63,7 +66,7 @@ describe('Request recorder', () => {
       }),
       storageState: vi.fn(async () => ({cookies: []})),
     };
-    const wrapped = recorder.wrapApiRequest(request as unknown as APIRequestContext);
+    const wrapped = recorder.wrapApiRequest(fake<APIRequestContext>(request));
 
     const found = await wrapped.get('/users');
     const missing = await wrapped.fetch('/missing', {method: 'delete'});

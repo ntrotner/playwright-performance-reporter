@@ -11,21 +11,24 @@ import {
   vi,
 } from 'vitest';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   type CDP,
-} from '../../../types/clients.interfaces.js';
+} from '../../../types/clients.interfaces';
 import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   defaultTraceCategories,
   screenshotTraceCategory,
-} from './trace-capture.js';
+} from './trace-capture';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 type TracingCompleteHandler = (event: {stream?: string; dataLossOccurred: boolean}) => void;
 
@@ -57,7 +60,7 @@ describe('Trace capture observer', () => {
   beforeEach(() => {
     outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-capture-'));
     mockClient = new ChromiumCDPFixture();
-    client = mockClient as unknown as CDP.Client;
+    client = fake<CDP.Client>(mockClient);
   });
 
   afterEach(() => {
@@ -133,7 +136,7 @@ describe('Trace capture observer', () => {
     await observer.onStart({}, client);
     await expect(observer.onStart({}, client)).rejects.toThrow('Trace already running');
 
-    const otherClient = new ChromiumCDPFixture() as unknown as CDP.Client;
+    const otherClient = fake<CDP.Client>(new ChromiumCDPFixture());
     await expect(observer.onStart({}, otherClient)).resolves.toBeUndefined();
   });
 

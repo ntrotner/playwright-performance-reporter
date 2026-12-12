@@ -3,7 +3,7 @@ import {
   expect,
   it,
 } from 'vitest';
-import * as publicApi from './index.js';
+import * as publicApi from '.';
 
 describe('Public API', () => {
   it('should export the same values as before the workspace split', () => {

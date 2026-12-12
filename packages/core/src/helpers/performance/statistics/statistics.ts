@@ -1,6 +1,6 @@
 import {
   type MetricUnit,
-} from '../../../types/index.js';
+} from '../../../types';
 import {
   entityDurationMetric,
   isRequestDuration,
@@ -8,7 +8,7 @@ import {
   totalMetricPrefix,
   userTimingMetricPrefix,
   webVitalsMetrics,
-} from '../metric-names/index.js';
+} from '../metric-names';
 
 /**
  * Value below which a given fraction of the values falls, interpolated between the closest values

@@ -1,1 +1,1 @@
-export * from './statistics.js';
+export * from './statistics';

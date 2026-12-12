@@ -133,7 +133,7 @@ export type Har = {
  * @param headers headers object
  */
 function headerList(headers: Record<string, string> | undefined): Array<{name: string; value: string}> {
-  return Object.entries(headers ?? {}).map(([name, value]) => ({name, value: String(value)}));
+  return Object.entries(headers ?? {}).map(([name, value]) => ({name, value}));
 }
 
 /**
@@ -248,6 +248,19 @@ export function buildHar(records: NetworkRequestRecord[], page: {id: string; tit
       entries,
     },
   };
+}
+
+/**
+ * Whether parsed json is a HAR file with a list of entries
+ *
+ * @param value parsed json
+ */
+export function isHar(value: unknown): value is Har {
+  if (typeof value !== 'object' || value === null || !('log' in value)) {
+    return false;
+  }
+
+  return typeof value.log === 'object' && value.log !== null && 'entries' in value.log && Array.isArray(value.log.entries);
 }
 
 /**

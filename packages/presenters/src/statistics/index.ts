@@ -1,2 +1,2 @@
-export * from './statistics.js';
-export type * from './statistics.interfaces.js';
+export * from './statistics';
+export type * from './statistics.interfaces';

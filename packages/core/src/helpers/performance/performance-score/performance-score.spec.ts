@@ -4,9 +4,12 @@ import {
   it,
 } from 'vitest';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   logNormalScore,
   performanceScore,
-} from './index.js';
+} from '.';
 
 describe('Performance score', () => {
   it('should score the control points like Lighthouse', () => {
@@ -27,10 +30,10 @@ describe('Performance score', () => {
     expect(performanceScore(atMedian, 'mobile')).toEqual({
       score: 50,
       breakdown: {
-        firstContentfulPaint: expect.closeTo(0.5, 5) as number,
-        largestContentfulPaint: expect.closeTo(0.5, 5) as number,
-        totalBlockingTime: expect.closeTo(0.5, 5) as number,
-        cumulativeLayoutShift: expect.closeTo(0.5, 5) as number,
+        firstContentfulPaint: fake<number>(expect.closeTo(0.5, 5)),
+        largestContentfulPaint: fake<number>(expect.closeTo(0.5, 5)),
+        totalBlockingTime: fake<number>(expect.closeTo(0.5, 5)),
+        cumulativeLayoutShift: fake<number>(expect.closeTo(0.5, 5)),
       },
       missing: ['speedIndex'],
     });
@@ -45,7 +48,7 @@ describe('Performance score', () => {
     });
 
     expect(score).toEqual({
-      score: 98, breakdown: {largestContentfulPaint: expect.closeTo(0.95, 2) as number, totalBlockingTime: 1, cumulativeLayoutShift: 1}, missing: ['firstContentfulPaint', 'speedIndex'],
+      score: 98, breakdown: {largestContentfulPaint: fake<number>(expect.closeTo(0.95, 2)), totalBlockingTime: 1, cumulativeLayoutShift: 1}, missing: ['firstContentfulPaint', 'speedIndex'],
     });
   });
 

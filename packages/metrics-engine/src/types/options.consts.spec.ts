@@ -8,13 +8,13 @@ import {
 } from '@test-metrics/core';
 import {
   nativeChromiumObservers,
-} from '../browsers/chromium/observers/index.js';
+} from '../browsers/chromium/observers';
 import {
   type Options,
-} from './options.interfaces.js';
+} from './options.interfaces';
 import {
   defaultOptions,
-} from './options.consts.js';
+} from './options.consts';
 
 describe('Options Type', () => {
   describe('defaultOptions', () => {

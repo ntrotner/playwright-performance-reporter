@@ -6,11 +6,12 @@ import {
   type PresenterWriter,
   type ResultAccumulator,
   type TestPerformance,
+  isResultAccumulator,
   Logger,
 } from '@test-metrics/core';
 import {
   type JsonAggregatePresenterOptions,
-} from './json-aggregate.interfaces.js';
+} from './json-aggregate.interfaces';
 
 /**
  * Merge all JSON chunks into one object per test and step, written once on close
@@ -69,7 +70,12 @@ export class JsonAggregatePresenter implements PresenterWriter {
     try {
       // Serialize now to reject content that cannot be written on close, the copy is detached from the caller
       const serialized = JSON.stringify(content);
-      this.merge(JSON.parse(serialized) as ResultAccumulator);
+      const copy: unknown = JSON.parse(serialized);
+      if (!isResultAccumulator(copy)) {
+        throw new TypeError('Content is not an object of tests');
+      }
+
+      this.merge(copy);
       return true;
     } catch (error) {
       Logger.error(String(error));

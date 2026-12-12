@@ -9,7 +9,7 @@ import {
 } from 'vitest';
 import {
   Logger,
-} from './index.js';
+} from '.';
 
 describe('Logger', () => {
   let log: MockInstance;

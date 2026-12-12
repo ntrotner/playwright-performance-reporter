@@ -9,17 +9,18 @@ import {
 import type CDP from 'chrome-remote-interface';
 import {
   LockFixture,
+  fake,
 } from '@test-metrics/core/fixtures';
 import {
   nativeChromiumObservers,
-} from './observers/index.js';
+} from './observers';
 import {
   ChromiumCDPFixture,
   type SendCallback,
-} from './chromium-cdp.fixture.js';
+} from './chromium-cdp.fixture';
 import {
   ChromiumDevelopmentTools,
-} from './index.js';
+} from '.';
 
 /**
  * Private members of the client that the tests replace or call
@@ -37,7 +38,7 @@ type ClientInternals = {
  */
 type NetworkCallback = (event: unknown) => void;
 
-const internals = (tools: ChromiumDevelopmentTools) => tools as unknown as ClientInternals;
+const internals = (tools: ChromiumDevelopmentTools) => fake<ClientInternals>(tools);
 
 describe('Chromium client', () => {
   let chromiumDevelopmentTools: ChromiumDevelopmentTools;
@@ -496,10 +497,10 @@ describe('Chromium client', () => {
     const firstClient = new ChromiumCDPFixture();
     const secondClient = new ChromiumCDPFixture();
 
-    await testObserver.onStart({}, firstClient as unknown as CDP.Client);
-    await testObserver.onStop({}, firstClient as unknown as CDP.Client);
-    await testObserver.onStart({}, secondClient as unknown as CDP.Client);
-    await testObserver.onStart({}, secondClient as unknown as CDP.Client);
+    await testObserver.onStart({}, fake<CDP.Client>(firstClient));
+    await testObserver.onStop({}, fake<CDP.Client>(firstClient));
+    await testObserver.onStart({}, fake<CDP.Client>(secondClient));
+    await testObserver.onStart({}, fake<CDP.Client>(secondClient));
 
     expect(firstClient.Network.requestWillBeSent).toHaveBeenCalledTimes(1);
     expect(secondClient.Network.requestWillBeSent).toHaveBeenCalledTimes(1);

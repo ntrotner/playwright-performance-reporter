@@ -2,25 +2,26 @@ import {
   type SupportedBrowsers,
   type HookOrder,
   type TargetMetric,
-  type MetricObserver,
   type AppliedConditions,
 } from '@test-metrics/core';
 import {
   ChromiumDevelopmentTools,
-} from '../browsers/chromium/index.js';
+} from '../browsers/chromium';
 import {
   type BrowserClient,
-} from '../browsers/client.js';
+} from '../browsers/client';
 import {
   FirefoxDevelopmentTools,
-} from '../browsers/firefox/index.js';
+} from '../browsers/firefox';
 import {
   WebkitDevelopmentTools,
-} from '../browsers/webkit/index.js';
+} from '../browsers/webkit';
 import {
-  type BrowserDeveloperToolsClient,
   type ProjectSettings,
-} from '../types/clients.interfaces.js';
+} from '../types/clients.interfaces';
+import {
+  type BrowserMetricObserver,
+} from '../types/observers.interfaces';
 
 export class MetricsEngine {
   /**
@@ -99,7 +100,7 @@ export class MetricsEngine {
    * @param metric which metric to measure
    * @param hookOrder step to run
    */
-  public async getMetric(metric: MetricObserver<BrowserDeveloperToolsClient[SupportedBrowsers]>, hookOrder: HookOrder): Promise<TargetMetric[] | undefined> {
+  public async getMetric(metric: BrowserMetricObserver, hookOrder: HookOrder): Promise<TargetMetric[] | undefined> {
     try {
       return await this.browser?.getMetric(metric, hookOrder);
     } catch {}

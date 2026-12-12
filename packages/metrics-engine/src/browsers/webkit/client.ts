@@ -4,10 +4,10 @@ import {
 } from '@test-metrics/core';
 import {
   type WebkitMetricObserver,
-} from '../../types/observers.interfaces.js';
+} from '../../types/observers.interfaces';
 import {
   type BrowserClient,
-} from '../client.js';
+} from '../client';
 
 export class WebkitDevelopmentTools implements BrowserClient {
   /**

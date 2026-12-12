@@ -520,7 +520,7 @@ const PlaywrightPerformanceReporterOptions: Options = {
 
 - `metric`: key of the metric as written in `stopMetrics[].metric`
 - `max` / `min`: fail if any matching value is above / below the bound (at least one is required)
-- `aggregate`: `each` (default) checks every execution. `median`, `mean`, `p75`, `p95`, `min` or `max` first condense the values of all executions of the same test or step, e.g. of `repeatEach`, so a single noisy execution doesn't fail the run. See [Repeating for stable numbers](#repeating-for-stable-numbers)
+- `aggregate`: `each` (default) checks every execution. `median`, `mean`, `min`, `max` or a percentile from `p0` to `p100`, e.g. `p75`, `p90` or `p99.9`, first condense the values of all executions of the same test or step, e.g. of `repeatEach`, so a single noisy execution doesn't fail the run. Percentiles are interpolated between the closest values. See [Repeating for stable numbers](#repeating-for-stable-numbers)
 - `namePattern`: glob matched against the name of the test or step (default `*`). A test is named by its title path, e.g. `" > chromium > profile.spec.ts > Profile"`, a step only by its title, e.g. `"Open profile"`
 
 A violation is logged as `Budget violation: metric "largestContentfulPaint" = 3120.5 > 2500 (ms) (test: "...")`.

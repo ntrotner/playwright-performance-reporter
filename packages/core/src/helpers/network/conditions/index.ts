@@ -1,1 +1,1 @@
-export * from './conditions.js';
+export * from './conditions';

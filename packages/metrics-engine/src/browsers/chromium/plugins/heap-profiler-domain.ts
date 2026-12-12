@@ -1,6 +1,6 @@
 import {
   type ChromiumMeasurePlugin,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 
 /**
  * Activates the `HeapProfiler.*` domain in CDP

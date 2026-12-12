@@ -5,7 +5,7 @@ import {
 } from '@test-metrics/core';
 import {
   higherIsBetterMetrics,
-} from './comparison.consts.js';
+} from './comparison.consts';
 import {
   type ComparisonEntity,
   type ComparisonReport,
@@ -15,7 +15,7 @@ import {
   type RunSummary,
   type StepComparison,
   type StepStatus,
-} from './comparison.interfaces.js';
+} from './comparison.interfaces';
 
 /**
  * Thresholds to decide if a change is significant

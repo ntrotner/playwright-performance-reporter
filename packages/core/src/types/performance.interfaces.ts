@@ -1,6 +1,6 @@
 import {
   type AppliedConditions,
-} from './conditions.interfaces.js';
+} from './conditions.interfaces';
 
 /**
  * Common metric type

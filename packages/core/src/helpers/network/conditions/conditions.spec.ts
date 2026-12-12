@@ -4,12 +4,15 @@ import {
   it,
 } from 'vitest';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   type ThrottlingOptions,
-} from '../../../types/index.js';
+} from '../../../types';
 import {
   networkPresets,
   resolveConditions,
-} from './index.js';
+} from '.';
 
 describe('Conditions', () => {
   it('should resolve nothing without throttling', () => {
@@ -48,7 +51,7 @@ describe('Conditions', () => {
   it.each<[string, ThrottlingOptions]>([
     ['a slowdown below 1', {cpuSlowdown: 0.5}],
     ['a slowdown that is not finite', {cpuSlowdown: Number.NaN}],
-    ['an unknown preset', {network: 'dial-up' as 'slow-3g'}],
+    ['an unknown preset', {network: fake<'slow-3g'>('dial-up')}],
     ['a negative latency', {network: {latencyInMilliseconds: -1, downloadKilobitsPerSecond: 1, uploadKilobitsPerSecond: 1}}],
   ])('should throw on %s', (_, conditions) => {
     expect(() => resolveConditions(conditions)).toThrow('Invalid conditions');

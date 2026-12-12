@@ -6,13 +6,13 @@ import {
 import {
   chartJsScriptTag,
   reportContentSecurityPolicy,
-} from '../helpers/platform/html-assets/index.js';
+} from '../helpers/platform/html-assets';
 import {
   type ComparisonReport,
   type LongAnimationFrameScript,
   type RunSummary,
   type WebVitalsAttribution,
-} from './comparison.interfaces.js';
+} from './comparison.interfaces';
 
 /**
  * Sorting and labeling of the runs on the x-axis of the timeline chart

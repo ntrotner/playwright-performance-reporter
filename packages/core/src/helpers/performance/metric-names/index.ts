@@ -1,1 +1,1 @@
-export * from './metric-names.js';
+export * from './metric-names';

@@ -30,6 +30,15 @@
       "rules": {
         "unicorn/consistent-function-scoping": "off"
       }
+    },
+    {
+      // Test doubles stand in for the real types, so they are asserted to them, e.g. by `fake<T>()`. Only the type-aware
+      // run has these rules, where an inline disable would be reported as unused by the plain run.
+      "files": ["**/*.fixture.ts"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unnecessary-type-parameters": "off"
+      }
     }
   ],
   "ignorePatterns": ["**/lib/**", "example/.e2e/**", "coverage/**"]

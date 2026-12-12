@@ -15,8 +15,11 @@ import {
   type Har,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 type Listener = (event: any) => void;
 
@@ -44,7 +47,7 @@ function createClient() {
   };
 
   return {
-    cdp: client as unknown as CDP.Client,
+    cdp: fake<CDP.Client>(client),
     client,
     request(requestId: string, url: string, type: string, wallTime: number, extra: Record<string, unknown> = {}) {
       emit('requestWillBeSent', {
@@ -156,7 +159,7 @@ describe('Network activity observer', () => {
     await observer.onStop(accumulator, page.cdp);
 
     expect(String(accumulator.harFile)).toMatch(/har\/step-.*-1\.har$/);
-    const har = JSON.parse(fs.readFileSync(String(accumulator.harFile), 'utf8')) as Har;
+    const har = fake<Har>(JSON.parse(fs.readFileSync(String(accumulator.harFile), 'utf8')));
     expect(har.log.pages[0].title).toBe('https://shop.com/login');
     expect(har.log.entries.map(entry => [entry.request.url, entry.response.status, entry.response.redirectURL])).toEqual([
       ['https://shop.com/login', 302, 'https://shop.com/home'],

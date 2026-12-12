@@ -1,1 +1,1 @@
-export * from './budget.js';
+export * from './budget';

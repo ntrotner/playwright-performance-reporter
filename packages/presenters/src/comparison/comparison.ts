@@ -9,27 +9,27 @@ import {
 } from '@test-metrics/core';
 import {
   JsonChunkPresenter,
-} from '../json-chunk/index.js';
+} from '../json-chunk';
 import {
   buildStepComparisons,
   collectEntities,
   compareRuns,
   splitRuns,
-} from './compare-runs.js';
+} from './compare-runs';
 import {
   loadHistory,
   loadRun,
-} from './history.js';
+} from './history';
 import {
   renderComparisonHtml,
-} from './html.js';
+} from './html';
 import {
   type ComparisonPresenterOptions,
   type ComparisonReport,
   type ExcludedRun,
   type RunSummary,
   type StepComparison,
-} from './comparison.interfaces.js';
+} from './comparison.interfaces';
 
 /**
  * Throttling a run was measured under
