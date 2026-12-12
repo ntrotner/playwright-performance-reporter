@@ -1,6 +1,6 @@
 import {
   type stepCategories,
-} from './steps.consts.js';
+} from './steps.consts';
 
 export type StepCategory = typeof stepCategories[number];
 

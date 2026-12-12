@@ -1,5 +1,4 @@
 import type CDP from 'chrome-remote-interface';
-import type Protocol from 'devtools-protocol/types/protocol';
 import {
   type Metric,
   type ObserverOptions,
@@ -7,10 +6,10 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 
 export class TotalJsHeapSize implements ChromiumMetricObserver {
   public readonly name = 'totalJsHeapSize';
@@ -50,12 +49,12 @@ export class TotalJsHeapSize implements ChromiumMetricObserver {
   private async common(accumulator: Metric, client: CDP.Client) {
     return new Promise(resolve => {
       client.send('Performance.getMetrics', (error, cdpResponse) => {
-        if (!cdpResponse || Boolean(error)) {
+        if (!cdpResponse || !('metrics' in cdpResponse) || Boolean(error)) {
           resolve(false);
           return;
         }
 
-        const foundMetric = (cdpResponse as Protocol.Performance.GetMetricsResponse).metrics.find(metricResponse => metricResponse.name === this.chromiumCompatibleName);
+        const foundMetric = cdpResponse.metrics.find(metricResponse => metricResponse.name === this.chromiumCompatibleName);
         if (!foundMetric) {
           resolve(false);
           return;

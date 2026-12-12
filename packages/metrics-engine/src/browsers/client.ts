@@ -2,11 +2,10 @@ import {
   type SupportedBrowsers,
   type HookOrder,
   type TargetMetric,
-  type MetricObserver,
 } from '@test-metrics/core';
 import {
-  type BrowserDeveloperToolsClient,
-} from '../types/clients.interfaces.js';
+  type BrowserMetricObserver,
+} from '../types/observers.interfaces';
 
 export type BrowserClient = {
   /**
@@ -20,7 +19,7 @@ export type BrowserClient = {
    * @param metric identifier observer
    * @param hookOrder which hook to run
    */
-  getMetric(metric: MetricObserver<BrowserDeveloperToolsClient[SupportedBrowsers]>, hookOrder: HookOrder): Promise<TargetMetric[]>;
+  getMetric(metric: BrowserMetricObserver, hookOrder: HookOrder): Promise<TargetMetric[]>;
 
   /**
    * Cleans up client connection

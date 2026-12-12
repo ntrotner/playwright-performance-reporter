@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "pedantic": "off"
+  },
+  "env": {
+    "builtin": true,
+    "node": true
+  },
+  "options": {
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false
+  },
+  "rules": {
+    "no-unused-vars": ["error", {"vars": "all", "varsIgnorePattern": "^_", "args": "after-used", "ignoreRestSiblings": true, "argsIgnorePattern": "^_", "caughtErrors": "all", "caughtErrorsIgnorePattern": "^_$"}],
+    // HAR custom fields (_error, _resourceType, _transferSize) must start with an underscore
+    "no-underscore-dangle": ["warn", {"allow": ["_error", "_resourceType", "_transferSize"]}],
+    "new-cap": "off",
+    "typescript/no-empty-function": "off",
+    "typescript/class-literal-property-style": "off",
+    "vitest/require-mock-type-parameters": "off"
+  },
+  "overrides": [
+    {
+      // Like xo, which has the rule off: spec helpers stay next to the tests that use them
+      "files": ["**/*.spec.ts"],
+      "rules": {
+        "unicorn/consistent-function-scoping": "off"
+      }
+    },
+    {
+      // Test doubles stand in for the real types, so they are asserted to them, e.g. by `fake<T>()`. Only the type-aware
+      // run has these rules, where an inline disable would be reported as unused by the plain run.
+      "files": ["**/*.fixture.ts"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unnecessary-type-parameters": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["**/lib/**", "example/.e2e/**", "coverage/**"]
+}

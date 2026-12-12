@@ -2,24 +2,26 @@ import {
   type SupportedBrowsers,
   type HookOrder,
   type TargetMetric,
-  type MetricObserver,
   type AppliedConditions,
 } from '@test-metrics/core';
 import {
   ChromiumDevelopmentTools,
-} from '../browsers/chromium/index.js';
+} from '../browsers/chromium';
 import {
   type BrowserClient,
-} from '../browsers/client.js';
+} from '../browsers/client';
 import {
   FirefoxDevelopmentTools,
-} from '../browsers/firefox/index.js';
+} from '../browsers/firefox';
 import {
   WebkitDevelopmentTools,
-} from '../browsers/webkit/index.js';
+} from '../browsers/webkit';
 import {
-  type BrowserDeveloperToolsClient,
-} from '../types/clients.interfaces.js';
+  type ProjectSettings,
+} from '../types/clients.interfaces';
+import {
+  type BrowserMetricObserver,
+} from '../types/observers.interfaces';
 
 export class MetricsEngine {
   /**
@@ -30,7 +32,7 @@ export class MetricsEngine {
   /**
    * Options for connection to the browser
    */
-  private browserOptions: Record<string, any> = {};
+  private browserOptions: ProjectSettings = {};
 
   /**
    * Starts client
@@ -39,7 +41,7 @@ export class MetricsEngine {
    * @param options project settings of playwright, e.g. launch options
    * @param conditions throttling to apply to every target
    */
-  public async setupBrowser(browser: SupportedBrowsers | string, options: Record<string, any>, conditions?: AppliedConditions) {
+  public async setupBrowser(browser: string, options: ProjectSettings, conditions?: AppliedConditions) {
     this.browserOptions = options;
 
     switch (browser) {
@@ -49,12 +51,12 @@ export class MetricsEngine {
       }
 
       case 'firefox': {
-        this.browser = new FirefoxDevelopmentTools(this.browserOptions);
+        this.browser = new FirefoxDevelopmentTools();
         break;
       }
 
       case 'webkit': {
-        this.browser = new WebkitDevelopmentTools(this.browserOptions);
+        this.browser = new WebkitDevelopmentTools();
         break;
       }
 
@@ -98,7 +100,7 @@ export class MetricsEngine {
    * @param metric which metric to measure
    * @param hookOrder step to run
    */
-  public async getMetric(metric: MetricObserver<BrowserDeveloperToolsClient[SupportedBrowsers]>, hookOrder: HookOrder): Promise<TargetMetric[] | undefined> {
+  public async getMetric(metric: BrowserMetricObserver, hookOrder: HookOrder): Promise<TargetMetric[] | undefined> {
     try {
       return await this.browser?.getMetric(metric, hookOrder);
     } catch {}

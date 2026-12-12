@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention -- mirrors the domains of the CDP client */
+import {
+  vi,
+} from 'vitest';
 
 /**
  * Callback of a raw CDP command: `error` is true if the command failed
@@ -6,44 +9,44 @@
 export type SendCallback = (error: boolean, response?: unknown) => void;
 
 export class ChromiumCDPFixture {
-  public send = jest.fn();
-  public on = jest.fn();
+  public send = vi.fn();
+  public on = vi.fn();
   public Debugger = {
-    pause: jest.fn().mockReturnValue(Promise.resolve(true)),
-    resume: jest.fn().mockReturnValue(Promise.resolve(true)),
+    pause: vi.fn().mockReturnValue(Promise.resolve(true)),
+    resume: vi.fn().mockReturnValue(Promise.resolve(true)),
   };
 
   public HeapProfiler = {
-    addHeapSnapshotChunk: jest.fn(),
-    takeHeapSnapshot: jest.fn().mockReturnValue(Promise.resolve(true)),
-    reportHeapSnapshotProgress: jest.fn().mockReturnValue(() => {}),
-    startSampling: jest.fn().mockReturnValue(Promise.resolve({})),
-    stopSampling: jest.fn().mockReturnValue(Promise.resolve({profile: {}})),
-    startTrackingHeapObjects: jest.fn().mockReturnValue(Promise.resolve({})),
-    stopTrackingHeapObjects: jest.fn().mockReturnValue(Promise.resolve({})),
+    addHeapSnapshotChunk: vi.fn(),
+    takeHeapSnapshot: vi.fn().mockReturnValue(Promise.resolve(true)),
+    reportHeapSnapshotProgress: vi.fn().mockReturnValue(() => {}),
+    startSampling: vi.fn().mockReturnValue(Promise.resolve({})),
+    stopSampling: vi.fn().mockReturnValue(Promise.resolve({profile: {}})),
+    startTrackingHeapObjects: vi.fn().mockReturnValue(Promise.resolve({})),
+    stopTrackingHeapObjects: vi.fn().mockReturnValue(Promise.resolve({})),
   };
 
   public Profiler = {
-    setSamplingInterval: jest.fn().mockReturnValue(Promise.resolve({})),
-    start: jest.fn().mockReturnValue(Promise.resolve({})),
-    stop: jest.fn().mockReturnValue(Promise.resolve({profile: {nodes: [], startTime: 0, endTime: 0}})),
+    setSamplingInterval: vi.fn().mockReturnValue(Promise.resolve({})),
+    start: vi.fn().mockReturnValue(Promise.resolve({})),
+    stop: vi.fn().mockReturnValue(Promise.resolve({profile: {nodes: [], startTime: 0, endTime: 0}})),
   };
 
   public Network = {
-    requestWillBeSent: jest.fn().mockReturnValue(() => {}),
-    responseReceived: jest.fn().mockReturnValue(() => {}),
-    loadingFinished: jest.fn().mockReturnValue(() => {}),
-    loadingFailed: jest.fn().mockReturnValue(() => {}),
+    requestWillBeSent: vi.fn().mockReturnValue(() => {}),
+    responseReceived: vi.fn().mockReturnValue(() => {}),
+    loadingFinished: vi.fn().mockReturnValue(() => {}),
+    loadingFailed: vi.fn().mockReturnValue(() => {}),
   };
 
   public Tracing = {
-    start: jest.fn().mockReturnValue(Promise.resolve({})),
-    end: jest.fn().mockReturnValue(Promise.resolve({})),
-    tracingComplete: jest.fn().mockReturnValue(() => {}),
+    start: vi.fn().mockReturnValue(Promise.resolve({})),
+    end: vi.fn().mockReturnValue(Promise.resolve({})),
+    tracingComplete: vi.fn().mockReturnValue(() => {}),
   };
 
   public IO = {
-    read: jest.fn().mockReturnValue(Promise.resolve({data: '', eof: true})),
-    close: jest.fn().mockReturnValue(Promise.resolve({})),
+    read: vi.fn().mockReturnValue(Promise.resolve({data: '', eof: true})),
+    close: vi.fn().mockReturnValue(Promise.resolve({})),
   };
 }

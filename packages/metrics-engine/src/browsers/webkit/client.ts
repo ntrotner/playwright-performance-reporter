@@ -4,17 +4,12 @@ import {
 } from '@test-metrics/core';
 import {
   type WebkitMetricObserver,
-} from '../../types/observers.interfaces.js';
+} from '../../types/observers.interfaces';
 import {
   type BrowserClient,
-} from '../client.js';
+} from '../client';
 
 export class WebkitDevelopmentTools implements BrowserClient {
-  /**
-   * @inheritdoc
-   */
-  constructor(private readonly options: Record<string, any>) {}
-
   /**
    * @inheritdoc
    */
@@ -23,7 +18,7 @@ export class WebkitDevelopmentTools implements BrowserClient {
   /**
    * @inheritdoc
    */
-  async getMetric(metric: WebkitMetricObserver): Promise<TargetMetric[]> {
+  async getMetric(_metric: WebkitMetricObserver): Promise<TargetMetric[]> {
     return [];
   }
 

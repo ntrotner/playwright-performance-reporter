@@ -1,11 +1,10 @@
 import type CDP from 'chrome-remote-interface';
-import type Protocol from 'devtools-protocol/types/protocol';
 import {
   type Metric,
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 
 /**
  * Options for the ResourceTimingObserver
@@ -109,13 +108,14 @@ export class ResourceTimingObserver implements ChromiumMetricObserver {
   private async common(accumulator: Metric, client: CDP.Client) {
     return new Promise(resolve => {
       client.send('Runtime.evaluate', {expression: this.getResourceTimingExpression(), returnByValue: true}, (error, cdpResponse) => {
-        const result = (cdpResponse as Protocol.Runtime.EvaluateResponse | undefined)?.result;
-        if (error || result?.type !== 'object' || result.value === undefined || result.value === null) {
+        const result = cdpResponse && 'result' in cdpResponse ? cdpResponse.result : undefined;
+        const value: unknown = result?.value;
+        if (error || result?.type !== 'object' || typeof value !== 'object' || value === null) {
           resolve(false);
           return;
         }
 
-        const {resourceTimings, ...aggregates} = result.value as ResourceTimingResult;
+        const {resourceTimings, ...aggregates}: Partial<ResourceTimingResult> = value;
         Object.assign(accumulator, aggregates, this.includeDetails ? {resourceTimings} : {});
         resolve(true);
       });

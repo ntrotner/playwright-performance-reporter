@@ -1,10 +1,10 @@
 export {
   perWorkerDebuggingPort,
   type PerWorkerDebuggingPortOptions,
-} from './per-worker-debugging-port.js';
+} from './per-worker-debugging-port';
 export {
   withPerformance,
-} from './with-performance.js';
+} from './with-performance';
 export {
   defaultDebuggingPort,
 } from '@test-metrics/core';

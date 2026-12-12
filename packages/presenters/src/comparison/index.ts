@@ -1,2 +1,2 @@
-export * from './comparison.js';
-export type * from './comparison.interfaces.js';
+export * from './comparison';
+export type * from './comparison.interfaces';

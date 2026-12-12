@@ -22,7 +22,7 @@ export class Lock {
   /**
    * Track status of lock
    */
-  private _isLocked = false;
+  private locked = false;
 
   /**
    * Requests a lock
@@ -30,11 +30,11 @@ export class Lock {
    * @returns callback for unlock or false if lock couldn't be performed
    */
   public lock(): (() => void) | false {
-    if (this._isLocked) {
+    if (this.locked) {
       return false;
     }
 
-    this._isLocked = true;
+    this.locked = true;
     this.lockStatus.emit('event', LockEvents.lock);
     return () => {
       this.unlock();
@@ -47,7 +47,7 @@ export class Lock {
    * @returns lock status
    */
   public isLocked(): boolean {
-    return this._isLocked;
+    return this.locked;
   }
 
   /**
@@ -73,7 +73,7 @@ export class Lock {
    * Emit unlock event
    */
   private unlock() {
-    this._isLocked = false;
+    this.locked = false;
     this.lockStatus.emit('event', LockEvents.unlock);
   }
 }

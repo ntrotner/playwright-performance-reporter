@@ -1,6 +1,11 @@
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   md5,
-} from './index.js';
+} from '.';
 
 describe('Hash helpers', () => {
   describe('md5', () => {

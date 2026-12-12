@@ -12,7 +12,7 @@ import {
 } from '@test-metrics/core';
 import {
   type BrowserDeveloperToolsClient,
-} from './clients.interfaces.js';
+} from './clients.interfaces';
 
 /**
  * Options to customize the reporter for a specific browser.

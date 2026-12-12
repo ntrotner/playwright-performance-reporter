@@ -3,12 +3,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   type ResultAccumulator,
   type TargetMetric,
 } from '@test-metrics/core';
 import {
   nativePresenters,
-} from '../index.js';
+} from '..';
 
 const entry = (name: string, stopMetrics: TargetMetric[]) => ({
   name,
@@ -40,9 +47,9 @@ describe('Chart presenter', () => {
 
   const generate = async (chunks: ResultAccumulator[], inlineAssets?: boolean) => {
     const presenter = new nativePresenters.chartPresenter({outputDir, outputFile: 'chart.html', inlineAssets});
-    for (const chunk of chunks) {
+    for (const written of chunks) {
       // eslint-disable-next-line no-await-in-loop
-      await presenter.write(chunk);
+      await presenter.write(written);
     }
 
     await presenter.close();

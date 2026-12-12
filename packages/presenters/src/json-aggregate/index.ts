@@ -1,2 +1,2 @@
-export * from './json-aggregate.js';
-export type * from './json-aggregate.interfaces.js';
+export * from './json-aggregate';
+export type * from './json-aggregate.interfaces';

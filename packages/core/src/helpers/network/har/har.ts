@@ -133,7 +133,7 @@ export type Har = {
  * @param headers headers object
  */
 function headerList(headers: Record<string, string> | undefined): Array<{name: string; value: string}> {
-  return Object.entries(headers ?? {}).map(([name, value]) => ({name, value: String(value)}));
+  return Object.entries(headers ?? {}).map(([name, value]) => ({name, value}));
 }
 
 /**
@@ -197,7 +197,7 @@ function queryString(url: string): Array<{name: string; value: string}> {
  * @param creator name and version of the creator
  */
 export function buildHar(records: NetworkRequestRecord[], page: {id: string; title: string}, creator: {name: string; version: string}): Har {
-  const entries = [...records].sort((a, b) => a.timestamp - b.timestamp).map((record): HarEntry => {
+  const entries = [...records].toSorted((a, b) => a.timestamp - b.timestamp).map((record): HarEntry => {
     const timings = harTimings(record);
     const time = [timings.blocked, timings.dns, timings.connect, timings.send, timings.wait, timings.receive]
       .filter(value => value > 0)
@@ -248,6 +248,19 @@ export function buildHar(records: NetworkRequestRecord[], page: {id: string; tit
       entries,
     },
   };
+}
+
+/**
+ * Whether parsed json is a HAR file with a list of entries
+ *
+ * @param value parsed json
+ */
+export function isHar(value: unknown): value is Har {
+  if (typeof value !== 'object' || value === null || !('log' in value)) {
+    return false;
+  }
+
+  return typeof value.log === 'object' && value.log !== null && 'entries' in value.log && Array.isArray(value.log.entries);
 }
 
 /**

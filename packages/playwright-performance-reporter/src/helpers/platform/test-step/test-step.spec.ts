@@ -1,9 +1,17 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import type {
   TestStep,
 } from '@playwright/test/reporter';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   buildTestStepIdentifier,
-} from './index.js';
+} from '.';
 
 describe('TestStep helpers', () => {
   describe('buildTestStepIdentifier', () => {
@@ -13,7 +21,7 @@ describe('TestStep helpers', () => {
         startTime: 0,
         titlePath: () => (['some', 'path']),
       };
-      const result = buildTestStepIdentifier(input as unknown as TestStep);
+      const result = buildTestStepIdentifier(fake<TestStep>(input));
 
       expect(result.id).toEqual('9e1c2ace42e367df26a385d3ea20ccf7');
       expect(result.name).toEqual('some > path');
@@ -25,7 +33,7 @@ describe('TestStep helpers', () => {
         startTime: 0,
         titlePath: () => ([]),
       };
-      const result = buildTestStepIdentifier(input as unknown as TestStep);
+      const result = buildTestStepIdentifier(fake<TestStep>(input));
 
       expect(result.id).toEqual('cfcd208495d565ef66e7dff9f98764da');
       expect(result.name).toEqual('');

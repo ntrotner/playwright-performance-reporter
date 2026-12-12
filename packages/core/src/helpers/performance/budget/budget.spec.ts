@@ -1,22 +1,35 @@
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from 'vitest';
+import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   type BudgetRule,
   type BudgetSample,
-} from '../../../types/index.js';
+} from '../../../types';
 import {
   Logger,
-} from '../../platform/logger/index.js';
+} from '../../platform/logger';
 import {
+  aggregateValues,
   evaluateBudgets,
   formatBudgetViolation,
   globToRegExp,
   validateBudgetRules,
-} from './index.js';
+} from '.';
 
 describe('Budget helpers', () => {
-  let warningSpy: jest.SpyInstance;
+  let warningSpy: MockInstance;
 
   beforeEach(() => {
-    warningSpy = jest.spyOn(Logger, 'warning').mockImplementation(() => {});
+    warningSpy = vi.spyOn(Logger, 'warning').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -57,22 +70,22 @@ describe('Budget helpers', () => {
       }).not.toThrow();
     });
 
-    it.each<[string, BudgetRule]>([
-      ['missing bounds', {metric: 'a'}],
-      ['max less than min', {metric: 'a', min: 2, max: 1}],
-      ['empty metric', {metric: ' ', max: 1}],
-      ['NaN bound', {metric: 'a', max: Number.NaN}],
-      ['infinite bound', {metric: 'a', min: Number.POSITIVE_INFINITY}],
-    ])('should throw on %s', (_, rule) => {
+    it.each<[string, BudgetRule, string]>([
+      ['missing bounds', {metric: 'a'}, 'at least one of "max" or "min" is required'],
+      ['max less than min', {metric: 'a', min: 2, max: 1}, '"max" must not be less than "min"'],
+      ['empty metric', {metric: ' ', max: 1}, '"metric" must be a non-empty string'],
+      ['NaN bound', {metric: 'a', max: Number.NaN}, '"max" and "min" must be finite numbers'],
+      ['infinite bound', {metric: 'a', min: Number.POSITIVE_INFINITY}, '"max" and "min" must be finite numbers'],
+    ])('should throw on %s', (_, rule, message) => {
       expect(() => {
         validateBudgetRules([rule]);
-      }).toThrow();
+      }).toThrow(message);
     });
 
     it('should throw if rules are not an array', () => {
       expect(() => {
-        validateBudgetRules(undefined as unknown as BudgetRule[]);
-      }).toThrow();
+        validateBudgetRules(fake<BudgetRule[]>(undefined));
+      }).toThrow('"rules" must be an array');
     });
   });
 
@@ -184,10 +197,27 @@ describe('Budget helpers', () => {
       expect(evaluateBudgets(samples, [{metric: 'lcp', max: 5000, aggregate: 'p75'}]).map(violation => violation.actual)).toEqual([5550]);
     });
 
-    it('should throw on an unknown aggregate', () => {
+    it.each([
+      ['p0', 2000],
+      ['p50', 2100],
+      ['p90', 7620],
+      ['p99.5', 8931],
+      ['p100', 9000],
+    ] as const)('should check the configured percentile %s', (aggregate, actual) => {
       expect(() => {
-        validateBudgetRules([{metric: 'lcp', max: 1, aggregate: 'p99' as 'p95'}]);
-      }).toThrow('"aggregate" must be one of');
+        validateBudgetRules([{metric: 'lcp', max: 1, aggregate}]);
+      }).not.toThrow();
+      expect(evaluateBudgets(samples, [{metric: 'lcp', max: 1999, aggregate}]).map(violation => [violation.actual, violation.aggregate])).toEqual([[actual, aggregate], [3000, aggregate]]);
+    });
+
+    it.each(['p101', 'p-5', 'p1e2', 'p0x10'] as const)('should throw on the unknown aggregate %s', aggregate => {
+      expect(() => {
+        validateBudgetRules([{metric: 'lcp', max: 1, aggregate}]);
+      }).toThrow('"aggregate" must be one of each, median, mean, min, max or a percentile from p0 to p100, e.g. p95');
+    });
+
+    it('should throw on an aggregate that is no percentile from p0 to p100 when not validated', () => {
+      expect(() => aggregateValues([1], 'p101')).toThrow('Invalid aggregate "p101"');
     });
 
     it('should describe an aggregated violation', () => {

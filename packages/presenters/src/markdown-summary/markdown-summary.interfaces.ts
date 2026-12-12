@@ -1,6 +1,6 @@
 import {
   type ComparisonPresenter,
-} from '../comparison/index.js';
+} from '../comparison';
 
 /**
  * Options for the markdown summary presenter

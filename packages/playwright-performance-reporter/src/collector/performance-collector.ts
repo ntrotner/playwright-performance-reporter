@@ -1,17 +1,11 @@
-import type CDP from 'chrome-remote-interface';
 import type {
   APIRequestContext,
   BrowserContext,
   Page,
   TestInfo,
 } from '@playwright/test';
-import type {
-  TestCase,
-  TestResult,
-  TestStep,
-} from '@playwright/test/reporter';
 import {
-  type CdpSessionLike,
+  isCdpSessionLike,
   ChromiumSessionDevelopmentTools,
   createCdpSessionClient,
   createRecordingClient,
@@ -26,10 +20,15 @@ import {
 } from '@test-metrics/core';
 import {
   PerformanceReporter,
-} from '../reporter/playwright-reporter.js';
+} from '../reporter/playwright-reporter';
+import {
+  type ReportedTestCase,
+  type ReportedTestResult,
+  type ReportedTestStep,
+} from '../types/reporter.interfaces';
 import {
   RequestRecorder,
-} from './request-recorder.js';
+} from './request-recorder';
 
 /**
  * Step that is currently running
@@ -105,7 +104,7 @@ export class PerformanceCollector {
     // Virtual target for observers of what Playwright records, so they also measure tests without a page
     const recordingClient = createRecordingClient();
     registerRequestSource(recordingClient, this.requestRecorder);
-    this.developmentTools.addTarget({id: 'playwright', type: playwrightTargetType, url: ''} as CDP.Target, recordingClient);
+    this.developmentTools.addTarget({id: 'playwright', type: playwrightTargetType, url: ''}, recordingClient);
   }
 
   /**
@@ -187,10 +186,15 @@ export class PerformanceCollector {
     const targetId = `page-${this.pageCounter}`;
     const pending = (async () => {
       try {
-        const client = createCdpSessionClient(await context.newCDPSession(page) as unknown as CdpSessionLike);
+        const session: unknown = await context.newCDPSession(page);
+        if (!isCdpSessionLike(session)) {
+          return;
+        }
+
+        const client = createCdpSessionClient(session);
         // Throttle before the page is measured for the first time
         await this.developmentTools.throttlePage(client, page.url());
-        this.developmentTools.addTarget({id: targetId, type: 'page', url: page.url()} as CDP.Target, client);
+        this.developmentTools.addTarget({id: targetId, type: 'page', url: page.url()}, client);
         page.on('framenavigated', frame => {
           if (frame === page.mainFrame()) {
             this.developmentTools.updateTarget(targetId, {url: frame.url()});
@@ -221,21 +225,21 @@ export class PerformanceCollector {
   /**
    * Test as the reporter of the test runner sees it, so names match the port mode
    */
-  private buildTestCase(): TestCase {
+  private buildTestCase(): ReportedTestCase {
     const titlePath = ['', this.testInfo.project.name, ...this.testInfo.titlePath];
     return {
       id: this.testInfo.testId,
       repeatEachIndex: this.testInfo.repeatEachIndex,
       titlePath: () => titlePath,
       parent: {project: () => undefined},
-    } as unknown as TestCase;
+    };
   }
 
   /**
    * The worker measures a single test at a time, so it's always the first worker of its reporter
    */
-  private buildTestResult(): TestResult {
-    return {parallelIndex: 0, retry: this.testInfo.retry, attachments: []} as unknown as TestResult;
+  private buildTestResult(): ReportedTestResult {
+    return {parallelIndex: 0, retry: this.testInfo.retry, attachments: []};
   }
 
   /**
@@ -243,13 +247,13 @@ export class PerformanceCollector {
    *
    * @param step running step
    */
-  private buildTestStep(step: RunningStep): TestStep {
+  private buildTestStep(step: RunningStep): ReportedTestStep {
     return {
       category: 'test.step',
-      title: step.titlePath.at(-1),
+      title: step.titlePath.at(-1) ?? '',
       titlePath: () => step.titlePath,
       startTime: step.startTime,
       parent: step.parent ? this.buildTestStep(step.parent) : undefined,
-    } as unknown as TestStep;
+    };
   }
 }

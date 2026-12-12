@@ -6,10 +6,10 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 
 export class HeapProfilerSampling implements ChromiumMetricObserver {
   public readonly name = 'heapProfilerSampling';
@@ -24,36 +24,28 @@ export class HeapProfilerSampling implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onStart(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
-    return new Promise(async (resolve, reject) => {
-      try {
-        await developmentTools.HeapProfiler.startSampling();
-      } catch {
-        reject(new Error('HeapProfiler.startSampling command failed'));
-      }
-
-      resolve();
-    });
+  async onStart(_accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
+    try {
+      await developmentTools.HeapProfiler.startSampling();
+    } catch (error) {
+      throw new Error('HeapProfiler.startSampling command failed', {cause: error});
+    }
   }
 
   /**
    * @inheritdoc
    */
-  async onSampling(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {}
+  async onSampling(_accumulator: Metric, _developmentTools: CDP.Client): Promise<void> {}
 
   /**
    * @inheritdoc
    */
   async onStop(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const stopSamplingResponse = await developmentTools.HeapProfiler.stopSampling();
-        accumulator.heapProfilerSampling = JSON.stringify(stopSamplingResponse.profile);
-      } catch {
-        reject(new Error('HeapProfiler.stopSampling command failed'));
-      }
-
-      resolve();
-    });
+    try {
+      const stopSamplingResponse = await developmentTools.HeapProfiler.stopSampling();
+      accumulator.heapProfilerSampling = JSON.stringify(stopSamplingResponse.profile);
+    } catch (error) {
+      throw new Error('HeapProfiler.stopSampling command failed', {cause: error});
+    }
   }
 }

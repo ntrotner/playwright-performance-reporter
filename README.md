@@ -5,7 +5,7 @@
 [![e2e](https://img.shields.io/github/actions/workflow/status/ntrotner/test-metrics/e2e.yml?branch=main&label=Playwright%201.50.0%20%7C%201.58.2%20%7C%20latest)](https://github.com/ntrotner/test-metrics/actions/workflows/e2e.yml)
 [![version](https://img.shields.io/npm/v/playwright-performance-reporter.svg?style=flat-square)](https://www.npmjs.com/package/playwright-performance-reporter)
 
-> Performance metrics for browser tests. This repository is the npm workspace of [**playwright-performance-reporter**](#playwright-performance-reporter) and the packages it is built from.
+> Performance metrics for browser tests. This repository is the pnpm workspace of [**playwright-performance-reporter**](#playwright-performance-reporter) and the packages it is built from.
 
 Looking for the reporter? Install it with `npm install --save-dev playwright-performance-reporter` and continue with the [Quick start](#quick-start).
 
@@ -51,7 +51,7 @@ Looking for the reporter? Install it with `npm install --save-dev playwright-per
 
 ### Showcase
 
-The screenshots and snippets below come from the runnable simulation in [`example/`](example/) (`cd example && npm run test`).
+The screenshots and snippets below come from the runnable simulation in [`example/`](example/) (`cd example && pnpm run test`).
 
 #### `chartPresenter`: interactive HTML report
 
@@ -121,7 +121,7 @@ yarn add --dev playwright-performance-reporter
 
 Requirements:
 
-- Node.js `>= 20`
+- Node.js `>= 22`
 - `@playwright/test` 1.50 or later (1.x). Every pull request, push to `main` and a weekly run test against 1.50.0, 1.58.2 and the latest 1.x.
 - Chromium. Other browsers run, but no metrics are collected for them (see [limitations](#browser-support-and-limitations)).
 
@@ -297,7 +297,7 @@ export default defineConfig({
 - `base` must be the same in `perWorkerDebuggingPort` and in the reporter. The ports `base` to `base + workers - 1` must be free.
 - Each worker keeps its own browser connection, active test and step, and sampling, so measurements of parallel tests don't mix.
 - Workers on other machines (sharding) are not reachable. Use the [fixture mode](#fixture-mode) instead.
-- A runnable setup is in [`example/playwright.multi-worker.config.ts`](example/playwright.multi-worker.config.ts) (`cd example && npm run test:multi-worker`).
+- A runnable setup is in [`example/playwright.multi-worker.config.ts`](example/playwright.multi-worker.config.ts) (`cd example && pnpm run test:multi-worker`).
 
 #### Fixture mode
 
@@ -344,7 +344,7 @@ export default defineConfig({
 - Sharding: run the shards with `--reporter=blob`, then `npx playwright merge-reports --config playwright.config.ts ./blob-report`. The presenters run during the merge.
 - `deleteOnFailure`, budgets and all presenters work as in port mode. The measurements are also visible as an attachment named `playwright-performance-reporter` in Playwright's HTML report.
 - `playwright-performance-reporter/fixture` still resolves to `playwright-performance-reporter/worker`, but is deprecated.
-- A runnable setup is in [`example/playwright.fixture-mode.config.ts`](example/playwright.fixture-mode.config.ts) (`cd example && npm run test:fixture-mode`).
+- A runnable setup is in [`example/playwright.fixture-mode.config.ts`](example/playwright.fixture-mode.config.ts) (`cd example && pnpm run test:fixture-mode`).
 
 #### API tests and request timing
 
@@ -520,7 +520,7 @@ const PlaywrightPerformanceReporterOptions: Options = {
 
 - `metric`: key of the metric as written in `stopMetrics[].metric`
 - `max` / `min`: fail if any matching value is above / below the bound (at least one is required)
-- `aggregate`: `each` (default) checks every execution. `median`, `mean`, `p75`, `p95`, `min` or `max` first condense the values of all executions of the same test or step, e.g. of `repeatEach`, so a single noisy execution doesn't fail the run. See [Repeating for stable numbers](#repeating-for-stable-numbers)
+- `aggregate`: `each` (default) checks every execution. `median`, `mean`, `min`, `max` or a percentile from `p0` to `p100`, e.g. `p75`, `p90` or `p99.9`, first condense the values of all executions of the same test or step, e.g. of `repeatEach`, so a single noisy execution doesn't fail the run. Percentiles are interpolated between the closest values. See [Repeating for stable numbers](#repeating-for-stable-numbers)
 - `namePattern`: glob matched against the name of the test or step (default `*`). A test is named by its title path, e.g. `" > chromium > profile.spec.ts > Profile"`, a step only by its title, e.g. `"Open profile"`
 
 A violation is logged as `Budget violation: metric "largestContentfulPaint" = 3120.5 > 2500 (ms) (test: "...")`.
@@ -1056,6 +1056,7 @@ packages/
   presenters/src/                 # json-chunk/, json-aggregate/, timeline-data/, chart/, comparison/, ... (register in index.ts)
     helpers/platform/html-assets/ # Chart.js embedding of the HTML reports
   playwright-performance-reporter/
+    README.md, LICENSE            # the npm page of the reporter and its license, published with lib/
     src/index.ts                  # public exports: default reporter, nativeChromiumObservers, nativeChromiumPlugins, nativePresenters, types
     src/reporter/playwright-reporter.ts # Playwright Reporter: hooks, sampling timers, presenter fan-out
     src/helpers/platform/         # test-case, test-step and step-selection, built from Playwright's TestCase and TestStep
@@ -1064,25 +1065,31 @@ packages/
     src/types/                    # attachments.consts.ts: the attachment that carries the measurements of a worker
     lib/                          # build output (tsdown): index, worker/ and the shared chunks/
 scripts/                          # plain Node scripts: the version check of the release, the e2e suite
-example/                          # runnable Playwright projects using the built reporter, also the e2e suite
+example/                          # runnable Playwright projects using the built reporter (a workspace member), also the e2e suite
 docs/images/                      # README screenshots
 ```
 
 ### Commands
 
-Run them from the repository root.
+Run them from the repository root. The workspace uses [pnpm](https://pnpm.io/) (the version is pinned in `packageManager` of `package.json`, `corepack enable` provides it) and [Turborepo](https://turborepo.com/): `build`, `lint`, `typecheck`, `test:unit` and `test:e2e` run through `turbo`, which replays a task from its local cache (`.turbo/`) while neither its inputs nor its config files (`tsconfig.json`, `xo.config.ts`, ...) changed. The `*:root` scripts hold the commands turbo runs.
 
-| Command                       | Purpose                                                         |
-|-------------------------------|-----------------------------------------------------------------|
-| `npm ci`                      | Install dependencies and link the workspace packages            |
-| `npm run build`               | Bundle the reporter into `packages/playwright-performance-reporter/lib/` (tsdown) |
-| `npm run typecheck`           | `tsc --noEmit` over all packages and their specs                |
-| `npm test`                    | `test:unit`, then `test:e2e`                                    |
-| `npm run test:unit`           | Jest with coverage, then the `scripts/` specs (`node --test`)   |
-| `npm run test:e2e`            | Pack the reporter, install the tarball with the installed `@playwright/test` into `example/.e2e/` and run the three example configs (needs network) |
-| `npm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the `e2e` workflow does |
-| `npm run lint`                | xo on `packages/` and `scripts/`. **Applies fixes** (`--fix`)   |
-| `cd example && npm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
+| Command                        | Purpose                                                         |
+|--------------------------------|-----------------------------------------------------------------|
+| `pnpm install`                 | Install dependencies and link the workspace packages and `example/` (CI: `--frozen-lockfile`) |
+| `pnpm run build`               | Bundle the reporter into `packages/playwright-performance-reporter/lib/` (tsdown) |
+| `pnpm run typecheck`           | `tsc --noEmit` over all packages and their specs                |
+| `pnpm test`                    | `test:unit`, then `test:e2e`                                    |
+| `pnpm run test:unit`           | Vitest with coverage (`vitest.config.ts`), then the `scripts/` specs (`node --test`); `pnpm run test:watch` runs Vitest in watch mode |
+| `pnpm run test:e2e`            | Pack the reporter, install the tarball with the reporter's `@playwright/test` into `example/.e2e/` and run the three example configs (needs network, never cached) |
+| `pnpm run test:matrix`         | `test:e2e` against Playwright 1.50.0, 1.58.2 and the latest 1.x, as the `e2e` workflow does |
+| `pnpm run lint`                | oxlint (`.oxlintrc.json`: correctness and suspicious rules), then xo (style and type-aware rules) on `packages/` and `scripts/`. xo **applies fixes** (`--fix`). The pre-commit hook runs oxlint only |
+| `cd example && pnpm run test`  | Build the reporter and run the example suite. Writes `example/example-*.json` / `.html` and `example/performance-history/` |
+
+### CI and dependencies
+
+- `pr.yml` runs on Node 22.x and 24.x: install from the frozen lockfile, build, oxlint and xo in check mode, a non-blocking pilot of oxlint's type-aware rules, typecheck, and the unit tests with coverage for codecov.
+- `e2e.yml` runs the e2e matrix, `release.yml` the manual release, both on Node 22.x.
+- Weekly: Dependabot (`.github/dependabot.yml`) opens grouped update pull requests for npm and GitHub Actions, `audit.yml` fails on a high or critical advisory of a production dependency (`pnpm audit --prod --audit-level=high`), and CodeQL scans the sources.
 
 ### Conventions
 
@@ -1092,7 +1099,7 @@ Run them from the repository root.
 
 ### Releasing
 
-Releases are started by hand. The `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes `playwright-performance-reporter` to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing. The published package carries this README and the LICENSE of the repository root.
+Releases are started by hand. The `Release` workflow (`workflow_dispatch`) takes the version, checks it with `node scripts/check-version.mjs <version>` (valid semver, above the newest `v*` tag, not on npm yet), then builds, tests, publishes `playwright-performance-reporter` to npm, tags `v<version>` and creates the GitHub release. Merging to `main` publishes nothing. The published package carries its own [README](packages/playwright-performance-reporter/README.md) (install, `playwright.config.ts` usage, options, links to this README) and a copy of the LICENSE; keep both in sync with this README and the root LICENSE.
 
 ## License
 

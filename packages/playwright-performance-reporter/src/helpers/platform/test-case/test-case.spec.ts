@@ -1,10 +1,18 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import type {
   TestCase,
 } from '@playwright/test/reporter';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   buildTestCaseIdentifier,
   buildTestPerformance,
-} from './index.js';
+} from '.';
 
 describe('TestCase helpers', () => {
   describe('buildTestPerformance', () => {
@@ -24,7 +32,7 @@ describe('TestCase helpers', () => {
         id: '123',
         titlePath: () => (['some', 'path']),
       };
-      const result = buildTestCaseIdentifier(input as unknown as TestCase);
+      const result = buildTestCaseIdentifier(fake<TestCase>(input));
 
       expect(result.id).toEqual(input.id);
       expect(result.name).toEqual('some > path');
@@ -35,7 +43,7 @@ describe('TestCase helpers', () => {
         id: '123',
         titlePath: () => ([]),
       };
-      const result = buildTestCaseIdentifier(input as unknown as TestCase);
+      const result = buildTestCaseIdentifier(fake<TestCase>(input));
 
       expect(result.id).toEqual(input.id);
       expect(result.name).toEqual('');

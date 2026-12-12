@@ -5,21 +5,58 @@ import {
 } from '@test-metrics/core';
 import {
   ChromiumDevelopmentTools,
-} from './client.js';
+} from './client';
 
 /**
  * Minimal shape of a Playwright `CDPSession`
  */
 export type CdpSessionLike = {
   send(method: string, parameters?: Record<string, unknown>): Promise<unknown>;
-  on(event: string, listener: (parameters: any) => void): unknown;
-  off(event: string, listener: (parameters: any) => void): unknown;
+  on(event: string, listener: (parameters: unknown) => void): unknown;
+  off(event: string, listener: (parameters: unknown) => void): unknown;
 };
+
+/**
+ * Whether a value can be used as CDP session, e.g. a Playwright `CDPSession`, whose typings only accept known events
+ *
+ * @param session CDP session
+ */
+export function isCdpSessionLike(session: unknown): session is CdpSessionLike {
+  return typeof session === 'object' && session !== null && 'send' in session && 'on' in session && 'off' in session
+    && typeof session.send === 'function' && typeof session.on === 'function' && typeof session.off === 'function';
+}
 
 /**
  * Callback of a command in the style of `chrome-remote-interface`
  */
 type CommandCallback = (error: boolean, response: unknown) => void;
+
+/**
+ * Whether the argument of a domain member is an event listener, else it holds the parameters of a command
+ *
+ * @param argument argument of `client.Domain.member(argument)`
+ */
+function isListener(argument: unknown): argument is (parameters: unknown) => void {
+  return typeof argument === 'function';
+}
+
+/**
+ * Whether the argument of a domain member holds the parameters of a command, which are optional
+ *
+ * @param argument argument of `client.Domain.member(argument)`
+ */
+function isParameters(argument: unknown): argument is Record<string, unknown> | undefined {
+  return argument === undefined || (typeof argument === 'object' && argument !== null);
+}
+
+/**
+ * Whether a value can be used like a `chrome-remote-interface` client, which is checked by its raw `send` and `on`
+ *
+ * @param value proxy of a CDP session
+ */
+function isCdpClient(value: unknown): value is CDP.Client {
+  return typeof value === 'object' && value !== null && 'send' in value && 'on' in value && typeof value.send === 'function' && typeof value.on === 'function';
+}
 
 /**
  * Make a Playwright CDP session usable like a `chrome-remote-interface` client, which observers expect:
@@ -49,21 +86,28 @@ export function createCdpSessionClient(session: CdpSessionLike): CDP.Client {
     return undefined;
   };
 
-  const subscribe = (event: string, listener: (parameters: any) => void) => {
+  const subscribe = (event: string, listener: (parameters: unknown) => void) => {
     session.on(event, listener);
     return () => session.off(event, listener);
   };
 
   const domain = (name: string) => new Proxy({}, {
-    get: (_, member) => (argument?: unknown): (() => unknown) | Promise<unknown> => typeof argument === 'function'
-      ? subscribe(`${name}.${String(member)}`, argument as (parameters: any) => void)
-      : session.send(`${name}.${String(member)}`, argument as Record<string, unknown> | undefined),
+    get: (_, member) => (argument?: unknown): (() => unknown) | Promise<unknown> => {
+      if (isListener(argument)) {
+        return subscribe(`${name}.${String(member)}`, argument);
+      }
+
+      return isParameters(argument)
+        ? session.send(`${name}.${String(member)}`, argument)
+        : Promise.reject(new TypeError(`Invalid parameters of ${name}.${String(member)}`));
+    },
   });
 
-  return new Proxy({send, on: subscribe}, {
+  const client: unknown = new Proxy({send, on: subscribe}, {
     get(target, property) {
       if (property in target) {
-        return target[property as keyof typeof target];
+        const member: unknown = Reflect.get(target, property);
+        return member;
       }
 
       // Promise resolution checks `then`, which must not look like a CDP domain
@@ -73,7 +117,13 @@ export function createCdpSessionClient(session: CdpSessionLike): CDP.Client {
 
       return domain(property);
     },
-  }) as unknown as CDP.Client;
+  });
+
+  if (!isCdpClient(client)) {
+    throw new TypeError('The CDP session client needs send and on');
+  }
+
+  return client;
 }
 
 /**
@@ -103,7 +153,7 @@ export class ChromiumSessionDevelopmentTools extends ChromiumDevelopmentTools {
    * @param target metadata of the target, e.g. id and url
    * @param client client of the target
    */
-  public addTarget(target: CDP.Target, client: CDP.Client): void {
+  public addTarget(target: Pick<CDP.Target, 'id' | 'type' | 'url'>, client: CDP.Client): void {
     this.clients[target.id] = client;
     this.targets[target.id] = target;
   }
@@ -115,7 +165,7 @@ export class ChromiumSessionDevelopmentTools extends ChromiumDevelopmentTools {
    * @param url current url of the page
    */
   public async throttlePage(client: CDP.Client, url: string): Promise<void> {
-    await this.applyConditions(client, {type: 'page', url} as CDP.Target);
+    await this.applyConditions(client, {type: 'page', url});
   }
 
   /**

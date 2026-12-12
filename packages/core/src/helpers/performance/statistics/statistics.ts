@@ -1,6 +1,6 @@
 import {
   type MetricUnit,
-} from '../../../types/index.js';
+} from '../../../types';
 import {
   entityDurationMetric,
   isRequestDuration,
@@ -8,7 +8,7 @@ import {
   totalMetricPrefix,
   userTimingMetricPrefix,
   webVitalsMetrics,
-} from '../metric-names/index.js';
+} from '../metric-names';
 
 /**
  * Value below which a given fraction of the values falls, interpolated between the closest values
@@ -17,7 +17,7 @@ import {
  * @param fraction between 0 and 1
  */
 export function percentile(values: number[], fraction: number): number {
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = [...values].toSorted((a, b) => a - b);
   const index = (sorted.length - 1) * fraction;
   const lower = Math.floor(index);
   const upper = Math.ceil(index);

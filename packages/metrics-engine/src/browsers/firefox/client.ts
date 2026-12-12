@@ -4,17 +4,12 @@ import {
 } from '@test-metrics/core';
 import {
   type FirefoxMetricObserver,
-} from '../../types/observers.interfaces.js';
+} from '../../types/observers.interfaces';
 import {
   type BrowserClient,
-} from '../client.js';
+} from '../client';
 
 export class FirefoxDevelopmentTools implements BrowserClient {
-  /**
-   * @inheritdoc
-   */
-  constructor(private readonly options: Record<string, any>) {}
-
   /**
    * @inheritdoc
    */
@@ -23,7 +18,7 @@ export class FirefoxDevelopmentTools implements BrowserClient {
   /**
    * @inheritdoc
    */
-  async getMetric(metric: FirefoxMetricObserver): Promise<TargetMetric[]> {
+  async getMetric(_metric: FirefoxMetricObserver): Promise<TargetMetric[]> {
     return [];
   }
 

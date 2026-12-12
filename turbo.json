@@ -1,0 +1,27 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "envMode": "loose",
+  "remoteCache": {
+    "enabled": false
+  },
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.json", "$TURBO_ROOT$/packages/*/src/**", "$TURBO_ROOT$/packages/*/package.json"],
+      "outputs": ["lib/**"]
+    },
+    "//#lint:root": {
+      "inputs": ["packages/**", "scripts/**", "package.json", "pnpm-lock.yaml", "xo.config.ts", ".oxlintrc.json", "tsconfig.json"]
+    },
+    "//#typecheck:root": {
+      "inputs": ["packages/**", "package.json", "pnpm-lock.yaml", "tsconfig.json", "vitest.config.ts"]
+    },
+    "//#test:unit:root": {
+      "inputs": ["packages/**", "scripts/**", "example/**/*.ts", "package.json", "pnpm-lock.yaml", "tsconfig.json", "vitest.config.ts"],
+      "outputs": ["coverage/**"]
+    },
+    "//#test:e2e:root": {
+      "cache": false
+    }
+  }
+}

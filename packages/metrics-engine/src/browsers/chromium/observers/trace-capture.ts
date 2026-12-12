@@ -13,10 +13,10 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 
 /**
  * Trace categories of the DevTools Performance panel, as used by Puppeteer's `page.tracing`
@@ -144,16 +144,13 @@ export class TraceCaptureObserver implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onStart(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
+  async onStart(_accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
     await this.waitForPreviousTrace(developmentTools);
     if (this.runningTraces.has(developmentTools)) {
       throw new Error('TraceCaptureObserver.onStart command failed: Trace already running');
     }
 
-    let markEnded = () => {};
-    const ended = new Promise<void>(resolve => {
-      markEnded = resolve;
-    });
+    const {promise: ended, resolve: markEnded} = Promise.withResolvers<void>();
     const runningTrace: RunningTrace = {ended, markEnded};
     this.runningTraces.set(developmentTools, runningTrace);
     try {
@@ -165,14 +162,14 @@ export class TraceCaptureObserver implements ChromiumMetricObserver {
       });
     } catch (error: unknown) {
       this.releaseTrace(developmentTools, runningTrace);
-      throw new Error(`TraceCaptureObserver.onStart command failed: ${String(error)}`);
+      throw new Error(`TraceCaptureObserver.onStart command failed: ${String(error)}`, {cause: error});
     }
   }
 
   /**
    * @inheritdoc
    */
-  async onSampling(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {}
+  async onSampling(_accumulator: Metric, _developmentTools: CDP.Client): Promise<void> {}
 
   /**
    * @inheritdoc
@@ -202,7 +199,7 @@ export class TraceCaptureObserver implements ChromiumMetricObserver {
       };
       Object.assign(accumulator, result);
     } catch (error: unknown) {
-      throw new Error(`TraceCaptureObserver.onStop command failed: ${String(error)}`);
+      throw new Error(`TraceCaptureObserver.onStop command failed: ${String(error)}`, {cause: error});
     } finally {
       this.releaseTrace(developmentTools, runningTrace);
     }

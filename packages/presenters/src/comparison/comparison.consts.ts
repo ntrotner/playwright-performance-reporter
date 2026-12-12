@@ -7,7 +7,7 @@ import {
 } from '@test-metrics/core';
 import {
   type MetricKind,
-} from './comparison.interfaces.js';
+} from './comparison.interfaces';
 
 /**
  * Metrics where a higher value is an improvement, unlike durations, sizes and counts

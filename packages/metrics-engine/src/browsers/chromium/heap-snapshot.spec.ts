@@ -1,11 +1,20 @@
 /* eslint-disable @typescript-eslint/naming-convention -- mirrors the CDP client and the heap snapshot format */
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
+import {
+  fake,
+} from '@test-metrics/core/fixtures';
 import {
   diffHeapSnapshots,
   forEachHeapNode,
   heapSnapshotIds,
   takeHeapSnapshot,
-} from './heap-snapshot.js';
+} from './heap-snapshot';
 
 type Node = [type: number, name: number, id: number, selfSize: number, detachedness: number];
 
@@ -68,7 +77,7 @@ describe('Heap snapshot helpers', () => {
   });
 
   it('should support snapshots without detachedness and name closures and strings by type', () => {
-    const old = snapshot([[2, 0, 1, 16, 0], [5, 4, 2, 32, 0]].map(node => node.slice(0, 4)) as unknown as Node[], ['type', 'name', 'id', 'self_size']);
+    const old = snapshot(fake<Node[]>([[2, 0, 1, 16, 0], [5, 4, 2, 32, 0]].map(node => node.slice(0, 4))), ['type', 'name', 'id', 'self_size']);
 
     expect(diffHeapSnapshots(new Set(), old).topClasses).toEqual([
       {name: '(closure)', count: 1, selfSize: 32},
@@ -81,19 +90,19 @@ describe('Heap snapshot helpers', () => {
     ['missing meta', JSON.stringify({nodes: [], strings: []}), 'missing meta'],
     ['missing fields', JSON.stringify({snapshot: {meta: {node_fields: ['type'], node_types: [types]}}, nodes: [], strings: []}), 'missing node fields'],
   ])('should reject %s', (_, json, error) => {
-    expect(() => heapSnapshotIds(json)).toThrow(error as string);
+    expect(() => heapSnapshotIds(json)).toThrow(error);
   });
 
   it('should take concurrent snapshots of a target one after another, as their chunks share one event', async () => {
     const listeners = new Set<(event: {chunk: string}) => void>();
     let call = 0;
-    const client = {
+    const client = fake<CDP.Client>({
       HeapProfiler: {
-        addHeapSnapshotChunk: jest.fn(listener => {
-          listeners.add(listener as (event: {chunk: string}) => void);
-          return () => listeners.delete(listener as (event: {chunk: string}) => void);
+        addHeapSnapshotChunk: vi.fn((listener: (event: {chunk: string}) => void) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
         }),
-        takeHeapSnapshot: jest.fn(async () => {
+        takeHeapSnapshot: vi.fn(async () => {
           call++;
           const name = call === 1 ? 'first' : 'second';
           for (const listener of listeners) {
@@ -112,7 +121,7 @@ describe('Heap snapshot helpers', () => {
           return {};
         }),
       },
-    } as unknown as CDP.Client;
+    });
 
     const [first, second] = await Promise.allSettled([takeHeapSnapshot(client), takeHeapSnapshot(client)]);
 

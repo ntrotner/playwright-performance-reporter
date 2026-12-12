@@ -1,5 +1,12 @@
 /* eslint-disable @typescript-eslint/naming-convention -- mirrors the script attribution of the Long Animation Frames API */
 import vm from 'node:vm';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   classifyMetric,
@@ -9,11 +16,14 @@ import {
   metricUnit,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 type Callback = (...arguments_: unknown[]) => void;
 type Frame = Record<string, unknown>;
@@ -23,7 +33,7 @@ type Frame = Record<string, unknown>;
  */
 function createPage(supported = true) {
   const states: Array<{callback: (list: {getEntries: () => Frame[]}) => void; pending: Frame[]}> = [];
-  const observe = jest.fn();
+  const observe = vi.fn();
   const context = vm.createContext({
     PerformanceObserver: Object.assign(class {
       private readonly state: {callback: (list: {getEntries: () => Frame[]}) => void; pending: Frame[]};
@@ -71,7 +81,7 @@ describe('Long animation frames observer', () => {
 
   beforeEach(() => {
     client = new ChromiumCDPFixture();
-    cdp = client as unknown as CDP.Client;
+    cdp = fake<CDP.Client>(client);
   });
 
   const evaluateIn = (page: ReturnType<typeof createPage>) => {
@@ -114,7 +124,7 @@ describe('Long animation frames observer', () => {
       totalLoafBlockingDuration: 120,
       maxLoafDuration: 120,
       totalForcedStyleAndLayoutDuration: 15,
-      loafTopScripts: expect.any(String) as string,
+      loafTopScripts: fake<string>(expect.any(String)),
     });
     expect(JSON.parse(String(stop.loafTopScripts))).toEqual([
       {...script('app.js', 140, {forcedStyleAndLayoutDuration: 15}), count: 2},

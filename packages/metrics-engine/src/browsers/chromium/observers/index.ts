@@ -1,57 +1,57 @@
 import {
   AllPerformanceMetrics,
-} from './all-performance-metrics.js';
+} from './all-performance-metrics';
 import {
   CpuProfilerObserver,
-} from './cpu-profiler.js';
+} from './cpu-profiler';
 import {
   HeapDiffObserver,
-} from './heap-diff.js';
+} from './heap-diff';
 import {
   HeapDump,
-} from './heap-dump.js';
+} from './heap-dump';
 import {
   HeapGrowthObserver,
-} from './heap-growth.js';
+} from './heap-growth';
 import {
   HeapObjectsTracking,
-} from './heap-objects-tracking.js';
+} from './heap-objects-tracking';
 import {
   HeapProfilerSampling,
-} from './heap-profiler-sampling.js';
+} from './heap-profiler-sampling';
 import {
   LongAnimationFramesObserver,
-} from './long-animation-frames.js';
+} from './long-animation-frames';
 import {
   LongTasksObserver,
-} from './long-tasks.js';
+} from './long-tasks';
 import {
   NavigationTimingObserver,
-} from './navigation-timing.js';
+} from './navigation-timing';
 import {
   NetworkActivityObserver,
-} from './network-activity.js';
+} from './network-activity';
 import {
   RequestTimingObserver,
-} from './request-timing.js';
+} from './request-timing';
 import {
   ResourceTimingObserver,
-} from './resource-timing.js';
+} from './resource-timing';
 import {
   TraceCaptureObserver,
-} from './trace-capture.js';
+} from './trace-capture';
 import {
   TotalJsHeapSize,
-} from './total-js-heap-size.js';
+} from './total-js-heap-size';
 import {
   UsedJsHeapSize,
-} from './used-js-heap-size.js';
+} from './used-js-heap-size';
 import {
   UserTimingObserver,
-} from './user-timing.js';
+} from './user-timing';
 import {
   WebVitalsObserver,
-} from './web-vitals.js';
+} from './web-vitals';
 
 export const nativeChromiumObservers = {
   allPerformanceMetrics: AllPerformanceMetrics,

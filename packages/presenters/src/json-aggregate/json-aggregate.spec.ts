@@ -2,14 +2,24 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   type PresenterWriter,
   type ResultAccumulator,
   type TargetMetric,
   type TestPerformance,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   nativePresenters,
-} from '../index.js';
+} from '..';
 
 const observation = (value: number): TargetMetric => ({id: 'page', metric: {usedHeap: value}});
 
@@ -52,7 +62,7 @@ describe('Json aggregate presenter', () => {
     }
 
     expect(await presenter.close()).toBe(true);
-    return JSON.parse(fs.readFileSync(outputFile, 'utf8')) as ResultAccumulator;
+    return fake<ResultAccumulator>(JSON.parse(fs.readFileSync(outputFile, 'utf8')));
   };
 
   it('should merge start, sampling and stop chunks of the same step in arrival order', async () => {
@@ -163,7 +173,7 @@ describe('Json aggregate presenter', () => {
     await presenter.write(chunk('case', 'step', {stopMetrics: [observation(3)]}));
     await presenter.close();
 
-    const result = JSON.parse(fs.readFileSync(outputFile, 'utf8')) as ResultAccumulator;
+    const result = fake<ResultAccumulator>(JSON.parse(fs.readFileSync(outputFile, 'utf8')));
     expect(result.case.step.startMetrics).toEqual([observation(1)]);
     expect(result.case.step.stopMetrics).toEqual([observation(3)]);
   });
@@ -185,11 +195,11 @@ describe('Json aggregate presenter', () => {
   });
 
   it('should fail when object is not serializable', async () => {
-    expect(await presenter.write({key: 2n} as unknown as ResultAccumulator)).toBe(false);
+    expect(await presenter.write(fake<ResultAccumulator>({key: 2n}))).toBe(false);
     expect(await presenter.write(chunk('case', 'step', {startMetrics: [observation(1)]}))).toBe(true);
     await presenter.close();
 
-    expect(Object.keys(JSON.parse(fs.readFileSync(outputFile, 'utf8')) as ResultAccumulator)).toEqual(['case']);
+    expect(Object.keys(fake<ResultAccumulator>(JSON.parse(fs.readFileSync(outputFile, 'utf8'))))).toEqual(['case']);
   });
 
   it('should delete file after close', async () => {

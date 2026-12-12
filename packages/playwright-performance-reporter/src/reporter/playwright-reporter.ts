@@ -6,9 +6,6 @@ import {
   type FullResult,
   type Reporter,
   type Suite,
-  type TestCase,
-  type TestResult,
-  type TestStep,
 } from '@playwright/test/reporter';
 import {
   type SupportedBrowsers,
@@ -20,8 +17,6 @@ import {
   testCaseParent,
   type ResultAccumulator,
   type PresenterWriter,
-  type MetricObserver,
-  type MetricSampling,
   defaultDebuggingPort,
   type Metric,
   type TargetMetric,
@@ -34,14 +29,15 @@ import {
   formatBudgetViolation,
   validateBudgetRules,
   resolveConditions,
+  isResultAccumulator,
   Logger,
   collectRunMetadata,
   performanceScore,
 } from '@test-metrics/core';
 import {
   type Options,
-  type BrowserDeveloperToolsClient,
   type BrowserClient,
+  type ProjectSettings,
   MetricsEngine,
 } from '@test-metrics/metrics-engine';
 import {
@@ -49,17 +45,22 @@ import {
 } from '@test-metrics/presenters';
 import {
   measurementsAttachmentName,
-} from '../types/attachments.consts.js';
+} from '../types/attachments.consts';
+import {
+  type ReportedTestCase,
+  type ReportedTestResult,
+  type ReportedTestStep,
+} from '../types/reporter.interfaces';
 import {
   buildTestCaseIdentifier,
   buildTestPerformance,
-} from '../helpers/platform/test-case/index.js';
+} from '../helpers/platform/test-case';
 import {
   buildTestStepIdentifier,
-} from '../helpers/platform/test-step/index.js';
+} from '../helpers/platform/test-step';
 import {
   createStepFilter,
-} from '../helpers/platform/step-selection/index.js';
+} from '../helpers/platform/step-selection';
 
 /**
  * Playwright hook of a measurement
@@ -147,7 +148,7 @@ export class PerformanceReporter implements Reporter {
   /**
    * Whether a step is measured
    */
-  private readonly isMeasuredStep: (step: TestStep) => boolean;
+  private readonly isMeasuredStep: (step: ReportedTestStep) => boolean;
 
   /**
    * Information about the run, written to every test
@@ -190,7 +191,7 @@ export class PerformanceReporter implements Reporter {
       ];
   }
 
-  onBegin(config: FullConfig, suite: Suite) {}
+  onBegin(_config: FullConfig, _suite: Suite) {}
 
   /**
    * Measure with an already connected browser client instead of connecting via the debugging port.
@@ -236,26 +237,26 @@ export class PerformanceReporter implements Reporter {
     return {status: result.status};
   }
 
-  async onTestBegin(test: TestCase, result: TestResult) {
+  async onTestBegin(test: ReportedTestCase, result: ReportedTestResult) {
     return this.enqueue(this.getWorker(result), 'testBegin', async () => this.handleTestBegin(test, result));
   }
 
-  async onTestEnd(test: TestCase, result: TestResult) {
+  async onTestEnd(test: ReportedTestCase, result: ReportedTestResult) {
     return this.enqueue(this.getWorker(result), 'testEnd', async () => this.handleTestEnd(test, result));
   }
 
-  async onStepBegin(test: TestCase, result: TestResult, step: TestStep) {
+  async onStepBegin(test: ReportedTestCase, result: ReportedTestResult, step: ReportedTestStep) {
     return this.enqueue(this.getWorker(result), 'stepBegin', async () => this.handleStepBegin(test, result, step));
   }
 
-  async onStepEnd(test: TestCase, result: TestResult, step: TestStep) {
+  async onStepEnd(test: ReportedTestCase, result: ReportedTestResult, step: ReportedTestStep) {
     return this.enqueue(this.getWorker(result), 'stepEnd', async () => this.handleStepEnd(test, result, step));
   }
 
   /**
    * Measure at onTestBegin
    */
-  private async handleTestBegin(test: TestCase, result: TestResult) {
+  private async handleTestBegin(test: ReportedTestCase, result: ReportedTestResult) {
     if (this.options.mode === 'fixture') {
       // Measured inside the worker
       return;
@@ -263,9 +264,9 @@ export class PerformanceReporter implements Reporter {
 
     const worker = this.getWorker(result);
     const browserDetails = test.parent.project()?.use;
-    if (browserDetails && browserDetails.defaultBrowserType) {
+    if (browserDetails?.defaultBrowserType) {
       try {
-        await worker.metricsEngine.setupBrowser(browserDetails.defaultBrowserType, this.withDebuggingPort(browserDetails, result), this.conditions[browserDetails.defaultBrowserType as SupportedBrowsers]);
+        await worker.metricsEngine.setupBrowser(browserDetails.defaultBrowserType, this.withDebuggingPort(browserDetails, result), this.conditions[browserDetails.defaultBrowserType]);
       } catch {}
     }
 
@@ -308,7 +309,7 @@ export class PerformanceReporter implements Reporter {
   /**
    * Measure at onTestEnd
    */
-  private async handleTestEnd(test: TestCase, result: TestResult) {
+  private async handleTestEnd(test: ReportedTestCase, result: ReportedTestResult) {
     if (this.options.mode === 'fixture') {
       // Groups the repeats of the test for aggregated budgets, as in port mode
       const {id, name} = buildTestCaseIdentifier(test);
@@ -342,7 +343,7 @@ export class PerformanceReporter implements Reporter {
   /**
    * Measure at onStepBegin
    */
-  private async handleStepBegin(test: TestCase, result: TestResult, step: TestStep) {
+  private async handleStepBegin(test: ReportedTestCase, result: ReportedTestResult, step: ReportedTestStep) {
     if (this.options.mode === 'fixture') {
       return;
     }
@@ -380,7 +381,7 @@ export class PerformanceReporter implements Reporter {
   /**
    * Measure at onStepEnd
    */
-  private async handleStepEnd(test: TestCase, result: TestResult, step: TestStep) {
+  private async handleStepEnd(test: ReportedTestCase, result: ReportedTestResult, step: ReportedTestStep) {
     if (this.options.mode === 'fixture') {
       return;
     }
@@ -568,7 +569,7 @@ export class PerformanceReporter implements Reporter {
       return;
     }
 
-    const metrics = (this.options.browsers[browser]?.[hook]?.metrics ?? []) as Array<MetricObserver<BrowserDeveloperToolsClient[SupportedBrowsers]>>;
+    const metrics = this.options.browsers[browser]?.[hook]?.metrics ?? [];
     if (metrics.length > 0) {
       Logger.info('Fetching metrics', ...metrics.map(m => m.name));
     }
@@ -631,7 +632,7 @@ export class PerformanceReporter implements Reporter {
    * @param browser which settings and metrics to use
    */
   private async executeSamplingMetrics(results: ResultAccumulator, caseId: string, stepId: string, hook: Hooks, browser: SupportedBrowsers) {
-    const samplingConfig = this.options.browsers[browser]?.sampling?.metrics as Array<MetricSampling<BrowserDeveloperToolsClient[SupportedBrowsers]>>;
+    const samplingConfig = this.options.browsers[browser]?.sampling?.metrics;
     if (!samplingConfig) {
       return;
     }
@@ -674,8 +675,8 @@ export class PerformanceReporter implements Reporter {
    *
    * @param result result of the test with the attachments
    */
-  private async readWorkerMeasurements(result: TestResult) {
-    const attachment = result.attachments.find(attachment => attachment.name === measurementsAttachmentName);
+  private async readWorkerMeasurements(result: ReportedTestResult) {
+    const attachment = result.attachments.find(candidate => candidate.name === measurementsAttachmentName);
     if (!attachment?.body) {
       return;
     }
@@ -688,13 +689,13 @@ export class PerformanceReporter implements Reporter {
       return;
     }
 
-    if (!Array.isArray(chunks)) {
+    if (!Array.isArray(chunks) || !chunks.every(chunk => isResultAccumulator(chunk))) {
       Logger.error('Invalid measurements attached to test', 'Not a list of chunks');
       return;
     }
 
     // Sequentially, as presenters expect the chunks in order of measurement
-    for (const chunk of chunks as ResultAccumulator[]) {
+    for (const chunk of chunks) {
       this.captureFinalMetrics(chunk);
       // eslint-disable-next-line no-await-in-loop
       await this.writeToPresenters(chunk);
@@ -706,7 +707,7 @@ export class PerformanceReporter implements Reporter {
    *
    * @param result result of the test, which contains the parallel index of the worker
    */
-  private getWorker(result: TestResult): WorkerContext {
+  private getWorker(result: Pick<ReportedTestResult, 'parallelIndex'>): WorkerContext {
     const index = this.options.debuggingPort?.perWorker ? result.parallelIndex : 0;
     let worker = this.workers.get(index);
     if (!worker) {
@@ -723,7 +724,7 @@ export class PerformanceReporter implements Reporter {
    * @param caseId identifier for case
    */
   private getWorkerOfCase(caseId: string): WorkerContext {
-    return this.caseToWorker.get(caseId) ?? this.getWorker({parallelIndex: 0} as TestResult);
+    return this.caseToWorker.get(caseId) ?? this.getWorker({parallelIndex: 0});
   }
 
   /**
@@ -732,13 +733,13 @@ export class PerformanceReporter implements Reporter {
    * @param browserDetails project settings of playwright
    * @param result result of the test, which contains the parallel index of the worker
    */
-  private withDebuggingPort(browserDetails: Record<string, any>, result: TestResult): Record<string, any> {
+  private withDebuggingPort(browserDetails: ProjectSettings, result: Pick<ReportedTestResult, 'parallelIndex'>): ProjectSettings {
     const {debuggingPort} = this.options;
     if (!debuggingPort?.perWorker) {
       return browserDetails;
     }
 
-    const launchOptions = browserDetails.launchOptions as {args?: string[]} | undefined;
+    const {launchOptions} = browserDetails;
     const args = launchOptions?.args ?? [];
     const configuredPort = args.find(argument => argument.startsWith('--remote-debugging-port='))?.split('=')[1];
     const base = debuggingPort.base ?? (configuredPort ? Number(configuredPort) : defaultDebuggingPort);

@@ -1,10 +1,16 @@
 /* eslint-disable @typescript-eslint/naming-convention -- field names of the HAR format */
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   buildHar,
   harTimings,
+  isHar,
   type NetworkRequestRecord,
   siteOf,
-} from './index.js';
+} from '.';
 
 const record = (overrides: Partial<NetworkRequestRecord> = {}): NetworkRequestRecord => ({
   requestId: '1',
@@ -84,5 +90,18 @@ describe('HAR helpers', () => {
     ['not a url', ''],
   ])('should approximate the site of %s as %s', (url, site) => {
     expect(siteOf(url)).toBe(site);
+  });
+
+  it('should recognize a built HAR file', () => {
+    expect(isHar(buildHar([record()], {id: 'page_1', title: 'Shop'}, {name: 'reporter', version: '1.0.0'}))).toBe(true);
+  });
+
+  it.each([
+    ['null', null],
+    ['an object without log', {}],
+    ['a log without entries', {log: {}}],
+    ['entries that are no list', {log: {entries: {}}}],
+  ])('should not recognize %s as HAR file', (_, value) => {
+    expect(isHar(value)).toBe(false);
   });
 });

@@ -1,5 +1,4 @@
 import type CDP from 'chrome-remote-interface';
-import type Protocol from 'devtools-protocol/types/protocol';
 import {
   type Metric,
   assignConfig,
@@ -7,7 +6,7 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 
 /**
  * Entry types of the User Timing and Element Timing APIs
@@ -88,8 +87,8 @@ export class UserTimingObserver implements ChromiumMetricObserver {
   private async common(accumulator: Metric, client: CDP.Client, reset: boolean) {
     return new Promise(resolve => {
       client.send('Runtime.evaluate', {expression: this.getUserTimingExpression(reset), returnByValue: true}, (error, cdpResponse) => {
-        const response = cdpResponse as Protocol.Runtime.EvaluateResponse | undefined;
-        const value = response?.result.value as unknown;
+        const response = cdpResponse && 'result' in cdpResponse ? cdpResponse : undefined;
+        const value: unknown = response?.result.value;
         if (error || response?.exceptionDetails !== undefined || typeof value !== 'object' || value === null) {
           resolve(false);
           return;

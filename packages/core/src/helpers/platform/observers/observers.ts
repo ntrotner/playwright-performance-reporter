@@ -2,7 +2,7 @@ import {
   type GarbageCollectorObserverOptions,
   type MeasurePlugin,
   type MetricObserver,
-} from '../../../types/index.js';
+} from '../../../types';
 
 /**
  * Generic function to enhance plugins
@@ -11,10 +11,10 @@ import {
  * @param plugin
  * @param observer
  */
-function enhancePlugin(
+function enhancePlugin<T>(
   condition: boolean,
-  plugin: MeasurePlugin<unknown>,
-  observer: MetricObserver<unknown>,
+  plugin: MeasurePlugin<T>,
+  observer: MetricObserver<T>,
 ): void {
   if (condition) {
     observer.plugins.push(plugin);
@@ -28,9 +28,9 @@ function enhancePlugin(
  * @param garbageCollectorPlugin
  * @param observer
  */
-export function enhanceGarbageCollectionPlugin(
-  garbageCollectorPlugin: MeasurePlugin<any>,
-  observer: MetricObserver<any>,
+export function enhanceGarbageCollectionPlugin<T>(
+  garbageCollectorPlugin: MeasurePlugin<T>,
+  observer: MetricObserver<T>,
   options?: GarbageCollectorObserverOptions,
 ): void {
   enhancePlugin(Boolean(options?.triggerGarbageCollectionOnObserve), garbageCollectorPlugin, observer);

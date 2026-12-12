@@ -1,10 +1,10 @@
 import {
-  type TestCase,
-} from '@playwright/test/reporter';
-import {
   type TestPerformance,
   sanitizeStringInput,
 } from '@test-metrics/core';
+import {
+  type ReportedTestCase,
+} from '../../../types/reporter.interfaces';
 
 /**
  * Create generic `TestPerformance` object to fill during measurements
@@ -27,7 +27,7 @@ export function buildTestPerformance(name: string): TestPerformance {
  *
  * @param testCase case from test suite
  */
-export function buildTestCaseIdentifier(testCase: TestCase): {id: string; name: string} {
+export function buildTestCaseIdentifier(testCase: ReportedTestCase): {id: string; name: string} {
   const customName = testCase.titlePath().join(' > ');
   return {id: sanitizeStringInput(testCase.id), name: sanitizeStringInput(customName)};
 }

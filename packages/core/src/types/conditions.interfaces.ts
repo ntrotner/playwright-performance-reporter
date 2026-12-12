@@ -1,6 +1,6 @@
 import {
   type networkPresetNames,
-} from './conditions.consts.js';
+} from './conditions.consts';
 
 /**
  * Custom network throughput and latency

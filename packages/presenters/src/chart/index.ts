@@ -1,1 +1,1 @@
-export * from './chart.js';
+export * from './chart';

@@ -1,17 +1,18 @@
 import {
   type BudgetAggregate,
+  type BudgetPercentile,
   type BudgetRule,
   type BudgetSample,
   type BudgetViolation,
-} from '../../../types/index.js';
+} from '../../../types';
 import {
   Logger,
-} from '../../platform/logger/index.js';
+} from '../../platform/logger';
 import {
   median,
   metricUnit,
   percentile,
-} from '../statistics/index.js';
+} from '../statistics';
 
 /**
  * Convert a glob pattern with `*` and `?` wildcards into an anchored regular expression
@@ -28,9 +29,38 @@ export function globToRegExp(pattern: string): RegExp {
 }
 
 /**
- * Supported ways to condense the values of the executions of a test or step
+ * Aggregates that are no percentile
  */
-const budgetAggregates: BudgetAggregate[] = ['each', 'median', 'mean', 'p75', 'p95', 'min', 'max'];
+type NamedAggregate = Exclude<BudgetAggregate, 'each' | BudgetPercentile>;
+
+/**
+ * Ways to condense the values of the executions of a test or step, by aggregate that is no percentile
+ */
+const namedAggregators: Record<NamedAggregate, (values: number[]) => number> = {
+  median,
+  mean: values => values.reduce((total, value) => total + value, 0) / values.length,
+  min: values => Math.min(...values),
+  max: values => Math.max(...values),
+};
+
+/**
+ * Whether an aggregate is one of the named aggregates, else it's a percentile
+ *
+ * @param aggregate aggregate of a budget rule
+ */
+function isNamedAggregate(aggregate: string): aggregate is NamedAggregate {
+  return Object.hasOwn(namedAggregators, aggregate);
+}
+
+/**
+ * Fraction of a percentile aggregate, e.g. 0.9 for `p90`, or undefined if it's no percentile from `p0` to `p100`
+ *
+ * @param aggregate aggregate of a budget rule
+ */
+function percentileFraction(aggregate: string): number | undefined {
+  const value = Number(/^p(\d{1,3}(?:\.\d+)?)$/.exec(aggregate)?.[1] ?? Number.NaN);
+  return value >= 0 && value <= 100 ? value / 100 : undefined;
+}
 
 /**
  * Condense the values of the executions of a test or step
@@ -39,31 +69,16 @@ const budgetAggregates: BudgetAggregate[] = ['each', 'median', 'mean', 'p75', 'p
  * @param aggregate how to condense
  */
 export function aggregateValues(values: number[], aggregate: Exclude<BudgetAggregate, 'each'>): number {
-  switch (aggregate) {
-    case 'median': {
-      return median(values);
-    }
-
-    case 'mean': {
-      return values.reduce((total, value) => total + value, 0) / values.length;
-    }
-
-    case 'p75': {
-      return percentile(values, 0.75);
-    }
-
-    case 'p95': {
-      return percentile(values, 0.95);
-    }
-
-    case 'min': {
-      return Math.min(...values);
-    }
-
-    case 'max': {
-      return Math.max(...values);
-    }
+  if (isNamedAggregate(aggregate)) {
+    return namedAggregators[aggregate](values);
   }
+
+  const fraction = percentileFraction(aggregate);
+  if (fraction === undefined) {
+    throw new Error(`Invalid aggregate "${aggregate}": a percentile must be from p0 to p100`);
+  }
+
+  return percentile(values, fraction);
 }
 
 /**
@@ -91,8 +106,9 @@ export function validateBudgetRules(rules: BudgetRule[]): void {
       }
     }
 
-    if (rule.aggregate !== undefined && !budgetAggregates.includes(rule.aggregate)) {
-      throw new Error(`Invalid budget rule for "${rule.metric}": "aggregate" must be one of ${budgetAggregates.join(', ')}`);
+    const {aggregate} = rule;
+    if (aggregate !== undefined && aggregate !== 'each' && !isNamedAggregate(aggregate) && percentileFraction(aggregate) === undefined) {
+      throw new Error(`Invalid budget rule for "${rule.metric}": "aggregate" must be one of each, ${Object.keys(namedAggregators).join(', ')} or a percentile from p0 to p100, e.g. p95`);
     }
 
     if (rule.max !== undefined && rule.min !== undefined && rule.max < rule.min) {

@@ -1,9 +1,17 @@
 import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   defaultDebuggingPort,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   perWorkerDebuggingPort,
-} from './per-worker-debugging-port.js';
+} from './per-worker-debugging-port';
 
 type LaunchOptions = {args?: string[]; headless?: boolean};
 type LaunchOptionsFixture = [
@@ -15,7 +23,7 @@ type LaunchOptionsFixture = [
  * Run the launch options fixture of a worker and return the launch options it provides
  */
 async function launchOptionsOf(fixtures: ReturnType<typeof perWorkerDebuggingPort>, launchOptions: LaunchOptions, parallelIndex: number): Promise<LaunchOptions> {
-  const [fixture, settings] = fixtures.launchOptions as unknown as LaunchOptionsFixture;
+  const [fixture, settings] = fake<LaunchOptionsFixture>(fixtures.launchOptions);
   expect(settings).toEqual({scope: 'worker'});
 
   let provided: LaunchOptions = {};

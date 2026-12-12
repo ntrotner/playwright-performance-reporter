@@ -71,20 +71,34 @@ const detachedValue = 2;
 const namedTypes = new Set(['object', 'native']);
 
 /**
+ * Whether a parsed `.heapsnapshot` has the meta, nodes and strings a diff needs
+ *
+ * @param snapshot parsed heap snapshot
+ */
+function isHeapSnapshotJson(snapshot: unknown): snapshot is HeapSnapshotJson {
+  if (typeof snapshot !== 'object' || snapshot === null || !('nodes' in snapshot) || !('strings' in snapshot) || !('snapshot' in snapshot)) {
+    return false;
+  }
+
+  const meta: unknown = typeof snapshot.snapshot === 'object' && snapshot.snapshot !== null && 'meta' in snapshot.snapshot ? snapshot.snapshot.meta : undefined;
+  return typeof meta === 'object' && meta !== null && 'node_fields' in meta && 'node_types' in meta
+    && Array.isArray(meta.node_fields) && Array.isArray(meta.node_types) && Array.isArray(meta.node_types[0])
+    && Array.isArray(snapshot.nodes) && Array.isArray(snapshot.strings);
+}
+
+/**
  * Parse a `.heapsnapshot` and verify its structure
  *
  * @param json heap snapshot
  */
 function readSnapshot(json: string): {fields: string[]; types: string[]; nodes: number[]; strings: string[]} {
-  const snapshot = JSON.parse(json) as Partial<HeapSnapshotJson>;
-  const fields = snapshot.snapshot?.meta?.node_fields;
-  const types = snapshot.snapshot?.meta?.node_types?.[0];
-  if (!Array.isArray(fields) || !Array.isArray(types) || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.strings)) {
+  const snapshot: unknown = JSON.parse(json);
+  if (!isHeapSnapshotJson(snapshot)) {
     throw new TypeError('Invalid heap snapshot: missing meta, nodes or strings');
   }
 
   return {
-    fields, types, nodes: snapshot.nodes, strings: snapshot.strings,
+    fields: snapshot.snapshot.meta.node_fields, types: snapshot.snapshot.meta.node_types[0], nodes: snapshot.nodes, strings: snapshot.strings,
   };
 }
 
@@ -160,7 +174,7 @@ export function diffHeapSnapshots(earlierIds: Set<number>, laterJson: string, to
     classes.set(node.className, heapClass);
   });
 
-  diff.topClasses = [...classes.values()].sort((a, b) => b.selfSize - a.selfSize || b.count - a.count).slice(0, topClasses);
+  diff.topClasses = [...classes.values()].toSorted((a, b) => b.selfSize - a.selfSize || b.count - a.count).slice(0, topClasses);
   return diff;
 }
 

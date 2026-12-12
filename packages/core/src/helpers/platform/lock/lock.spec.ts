@@ -1,6 +1,12 @@
 import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   Lock,
-} from './index.js';
+} from '.';
 
 describe('Lock helpers', () => {
   let lock: Lock;

@@ -1,0 +1,4 @@
+packages:
+  - packages/*
+  # Runs the built reporter, see example/package.json
+  - example

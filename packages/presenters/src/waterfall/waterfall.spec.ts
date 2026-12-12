@@ -3,13 +3,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
   type ResultAccumulator,
   buildHar,
   type NetworkRequestRecord,
 } from '@test-metrics/core';
 import {
   nativePresenters,
-} from '../index.js';
+} from '..';
 
 const record = (url: string, wallTime: number, encodedDataLength: number, extra: Partial<NetworkRequestRecord> = {}): NetworkRequestRecord => ({
   requestId: url, url, method: 'GET', requestHeaders: {}, resourceType: 'Script', documentUrl: 'https://shop.com/', wallTime, timestamp: wallTime, status: 200, encodedDataLength, endTimestamp: wallTime + 0.2, ...extra,
@@ -62,6 +69,16 @@ describe('Waterfall presenter', () => {
 
     await presenter.delete();
     expect(fs.existsSync(path.join(outputDir, 'waterfall.html'))).toBe(false);
+  });
+
+  it('should report a HAR file without entries as unreadable', async () => {
+    const harFile = path.join(outputDir, 'step.har');
+    fs.writeFileSync(harFile, JSON.stringify({log: {}}));
+    const presenter = new nativePresenters.waterfallPresenter({outputDir, outputFile: 'waterfall.html'});
+
+    await presenter.write(chunk('Open', harFile));
+    expect(await presenter.close()).toBe(true);
+    expect(fs.readFileSync(path.join(outputDir, 'waterfall.html'), 'utf8')).toContain('No list of entries');
   });
 
   it('should explain how to get waterfalls without HAR files', async () => {

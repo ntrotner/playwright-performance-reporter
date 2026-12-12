@@ -1,8 +1,10 @@
+import {
+  once,
+} from 'node:events';
 import path from 'node:path';
 import fs, {
   type WriteStream,
 } from 'node:fs';
-import JSONStream from 'JSONStream';
 import {
   type PresenterWriter,
   type ResultAccumulator,
@@ -10,7 +12,7 @@ import {
 } from '@test-metrics/core';
 import {
   type JsonChunkPresenterOptions,
-} from './json-chunk.interfaces.js';
+} from './json-chunk.interfaces';
 
 /**
  * Write JSON chunks in an array of entries
@@ -29,17 +31,16 @@ export class JsonChunkPresenter implements PresenterWriter {
   /**
    * File writer
    */
-  private readonly fileStream: WriteStream | undefined;
+  private readonly fileStream: WriteStream;
 
   /**
-   * JSON chunk writer
+   * Whether an entry was written: the first one opens the array, the others are separated by a comma
    */
-  private readonly jsonStream = JSONStream.stringify('[', ',', ']');
+  private hasEntries = false;
 
   constructor(options: JsonChunkPresenterOptions) {
     this.filePath = path.join(options.outputDir, options.outputFile);
     this.fileStream = fs.createWriteStream(this.filePath, {flags: 'w'});
-    this.jsonStream.pipe(this.fileStream);
   }
 
   /**
@@ -52,37 +53,36 @@ export class JsonChunkPresenter implements PresenterWriter {
       return false;
     }
 
-    return new Promise(resolve => {
-      try {
-        // @ts-expect-error: writer is able to handle more types
-        if (this.jsonStream.write(content)) {
-          resolve(true);
-        } else {
-          this.jsonStream.once('drain', () => {
-            resolve(true);
-          });
-        }
-      } catch (error) {
-        Logger.error(String(error));
-        resolve(false);
-      }
-    });
+    let json: string;
+    try {
+      json = JSON.stringify(content);
+    } catch (error) {
+      Logger.error(String(error));
+      return false;
+    }
+
+    const chunk = `${this.hasEntries ? ',' : '['}${json}`;
+    this.hasEntries = true;
+    if (!this.fileStream.write(chunk)) {
+      await once(this.fileStream, 'drain');
+    }
+
+    return true;
   }
 
   /**
    * Finish json stream
    */
   public async close(): Promise<boolean> {
-    if (this.fileStream?.writableEnded) {
+    if (this.fileStream.writableEnded) {
       return true;
     }
 
     this.isClosed = true;
     return new Promise(resolve => {
       try {
-        this.jsonStream.end();
-        this.fileStream?.end();
-        this.fileStream?.once('finish', () => {
+        this.fileStream.end(this.hasEntries ? ']' : '[]');
+        this.fileStream.once('finish', () => {
           resolve(true);
         });
       } catch (error) {

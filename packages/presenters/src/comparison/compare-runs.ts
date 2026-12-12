@@ -5,7 +5,7 @@ import {
 } from '@test-metrics/core';
 import {
   higherIsBetterMetrics,
-} from './comparison.consts.js';
+} from './comparison.consts';
 import {
   type ComparisonEntity,
   type ComparisonReport,
@@ -15,7 +15,7 @@ import {
   type RunSummary,
   type StepComparison,
   type StepStatus,
-} from './comparison.interfaces.js';
+} from './comparison.interfaces';
 
 /**
  * Thresholds to decide if a change is significant
@@ -82,6 +82,15 @@ function decideStatus(
 }
 
 /**
+ * Median of the values, undefined without values
+ *
+ * @param values measured values
+ */
+function medianOf(values: number[]): number | undefined {
+  return values.length > 0 ? median(values) : undefined;
+}
+
+/**
  * Compare a single metric of an entity against the baseline
  */
 function compareMetric(
@@ -92,7 +101,6 @@ function compareMetric(
 ): MetricComparison {
   const valueOf = (run: RunSummary, field: 'value' | 'rate') => run.entities[entity.key]?.metrics[metric]?.[field];
   const valuesOf = (runs: RunSummary[], field: 'value' | 'rate') => runs.map(run => valueOf(run, field)).filter(value => value !== undefined);
-  const medianOf = (values: number[]) => values.length > 0 ? median(values) : undefined;
   const recentValues = valuesOf(recent, 'value');
   const baselineValues = valuesOf(baseline, 'value');
   const current = medianOf(recentValues);
@@ -156,7 +164,7 @@ export function collectEntities(runs: RunSummary[]): ComparisonEntity[] {
     }
   }
 
-  return [...entities.values()].sort((a, b) => a.testName.localeCompare(b.testName) || a.testId.localeCompare(b.testId) || a.order - b.order);
+  return [...entities.values()].toSorted((a, b) => a.testName.localeCompare(b.testName) || a.testId.localeCompare(b.testId) || a.order - b.order);
 }
 
 /**
@@ -217,6 +225,15 @@ export function compareRuns(recent: RunSummary[], baseline: RunSummary[], settin
   return comparisons;
 }
 
+/**
+ * Size of a change regardless of its direction, the largest without a relative change
+ *
+ * @param comparison comparison of a metric
+ */
+function severityOf(comparison: MetricComparison): number {
+  return Math.abs(comparison.relativeChange ?? Number.MAX_VALUE);
+}
+
 const statusOrder: ComparisonStatus[] = ['increased', 'decreased', 'missing', 'new', 'unchanged', 'noisy'];
 
 /**
@@ -225,11 +242,9 @@ const statusOrder: ComparisonStatus[] = ['increased', 'decreased', 'missing', 'n
  * @param comparisons all comparisons
  */
 function selectChanges(comparisons: MetricComparison[]): MetricComparison[] {
-  const severity = (comparison: MetricComparison) => Math.abs(comparison.relativeChange ?? Number.MAX_VALUE);
-
   return comparisons
     .filter(comparison => comparison.status !== 'unchanged' && comparison.status !== 'noisy')
-    .sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || severity(b) - severity(a));
+    .toSorted((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || severityOf(b) - severityOf(a));
 }
 
 /**

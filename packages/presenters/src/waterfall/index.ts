@@ -1,2 +1,2 @@
-export * from './waterfall.js';
-export type * from './waterfall.interfaces.js';
+export * from './waterfall';
+export type * from './waterfall.interfaces';

@@ -1,17 +1,28 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   Logger,
   resolveConditions,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   ChromiumDevelopmentTools,
-} from '../index.js';
+} from '..';
 import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   nativeChromiumPlugins,
-} from './index.js';
+} from '.';
 
 describe('Throttling', () => {
   let mockClient: ChromiumCDPFixture;
@@ -20,11 +31,11 @@ describe('Throttling', () => {
   beforeEach(() => {
     mockClient = new ChromiumCDPFixture();
     mockClient.send.mockResolvedValue({});
-    client = mockClient as unknown as CDP.Client;
+    client = fake<CDP.Client>(mockClient);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('should throttle CPU and network, and disable the cache', async () => {
@@ -55,9 +66,9 @@ describe('Throttling', () => {
   });
 
   describe('Chromium client', () => {
-    const applyConditions = async (tools: ChromiumDevelopmentTools, type: string) => (tools as unknown as {
-      applyConditions: (client: CDP.Client, target: Partial<CDP.Target>) => Promise<void>;
-    }).applyConditions(client, {type, url: 'https://example.com'});
+    const applyConditions = async (tools: ChromiumDevelopmentTools, type: string) => fake<{
+      applyConditions: (client: CDP.Client, target: Pick<CDP.Target, 'type' | 'url'>) => Promise<void>;
+    }>(tools).applyConditions(client, {type, url: 'https://example.com'});
 
     it('should throttle pages and frames, but not workers', async () => {
       const tools = new ChromiumDevelopmentTools({}, resolveConditions({cpuSlowdown: 4}));
@@ -76,7 +87,7 @@ describe('Throttling', () => {
     });
 
     it('should only warn if throttling fails', async () => {
-      const warningSpy = jest.spyOn(Logger, 'warning').mockImplementation(() => {});
+      const warningSpy = vi.spyOn(Logger, 'warning').mockImplementation(() => {});
       mockClient.send.mockRejectedValue(new Error('Not supported'));
 
       await expect(applyConditions(new ChromiumDevelopmentTools({}, resolveConditions({cpuSlowdown: 4})), 'page')).resolves.toBeUndefined();

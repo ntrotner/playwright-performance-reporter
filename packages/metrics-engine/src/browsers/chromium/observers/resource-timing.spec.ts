@@ -1,18 +1,28 @@
 import vm from 'node:vm';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
   metricUnit,
   type Metric,
 } from '@test-metrics/core';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   type ResourceTimingResult,
-} from './resource-timing.js';
+} from './resource-timing';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 const resourceEntry = (overrides: Record<string, unknown> = {}) => ({
   name: 'https://example.com/app.js',
@@ -64,7 +74,7 @@ describe('Resource timing observer', () => {
   /**
    * Answer Runtime.evaluate by running the expression against a fake performance API
    */
-  const evaluateWith = (entries: Array<Record<string, unknown>>, setResourceTimingBufferSize = jest.fn()) => {
+  const evaluateWith = (entries: Array<Record<string, unknown>>, setResourceTimingBufferSize = vi.fn()) => {
     mockClient.send.mockImplementation((_command: string, parameters: {expression: string}, callback: (error: boolean, response: unknown) => void) => {
       const value: unknown = vm.runInNewContext(parameters.expression, {
         performance: {setResourceTimingBufferSize, getEntriesByType: () => entries},
@@ -75,7 +85,7 @@ describe('Resource timing observer', () => {
 
   beforeEach(() => {
     mockClient = new ChromiumCDPFixture();
-    client = mockClient as unknown as CDP.Client;
+    client = fake<CDP.Client>(mockClient);
   });
 
   it('should only evaluate in the page without enabling any domain', async () => {
@@ -98,7 +108,7 @@ describe('Resource timing observer', () => {
 
     await observer.onStop(accumulator, client);
 
-    const {resourceTimings, ...aggregates} = accumulator as unknown as ResourceTimingResult;
+    const {resourceTimings, ...aggregates} = fake<ResourceTimingResult>(accumulator);
     expect(resourceTimings).toHaveLength(3);
     expect(resourceTimings[0]).toEqual({
       name: 'https://example.com/app.js',
@@ -156,13 +166,13 @@ describe('Resource timing observer', () => {
 
     await observer.onStop(accumulator, client);
 
-    const {resourceTimings, ...aggregates} = accumulator as unknown as ResourceTimingResult;
+    const {resourceTimings, ...aggregates} = fake<ResourceTimingResult>(accumulator);
     expect(resourceTimings).toEqual([]);
     expect(Object.values(aggregates).every(value => value === 0)).toBe(true);
   });
 
   it('should increase the buffer size of the page', async () => {
-    const setResourceTimingBufferSize = jest.fn();
+    const setResourceTimingBufferSize = vi.fn();
     evaluateWith([], setResourceTimingBufferSize);
 
     await new nativeChromiumObservers.resourceTiming().onStop({}, client);

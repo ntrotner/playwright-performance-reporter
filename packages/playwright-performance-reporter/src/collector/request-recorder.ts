@@ -11,7 +11,16 @@ import {
 /**
  * Methods of the API request context that send a request
  */
-const apiMethods = new Set(['fetch', 'get', 'post', 'put', 'patch', 'delete', 'head']);
+const apiMethods = ['fetch', 'get', 'post', 'put', 'patch', 'delete', 'head'] as const;
+
+/**
+ * Whether a property of the API request context is a method that sends a request
+ *
+ * @param property property of the API request context
+ */
+function isApiMethod(property: string | symbol): property is typeof apiMethods[number] {
+  return (apiMethods as readonly unknown[]).includes(property);
+}
 
 /**
  * Optional timing of an API response, available in newer Playwright versions
@@ -47,15 +56,15 @@ export class RequestRecorder {
   public wrapApiRequest(request: APIRequestContext): APIRequestContext {
     return new Proxy(request, {
       get: (target, property, receiver) => {
-        const value = Reflect.get(target, property, receiver) as unknown;
-        if (typeof property !== 'string' || !apiMethods.has(property) || typeof value !== 'function') {
+        const value: unknown = Reflect.get(target, property, receiver);
+        if (!isApiMethod(property) || typeof value !== 'function') {
           return value;
         }
 
         return async (url: string, options?: {method?: string}) => this.recordApiRequest(
           property === 'fetch' ? (options?.method ?? 'GET').toUpperCase() : property.toUpperCase(),
           url,
-          async () => (value as (...arguments_: unknown[]) => Promise<APIResponse>).call(target, url, options),
+          async () => target[property](url, options),
         );
       },
     });

@@ -4,22 +4,24 @@
   "private": true,
   "description": "Workspace of test-metrics: playwright-performance-reporter and the packages it is built from",
   "type": "module",
-  "workspaces": [
-    "packages/*"
-  ],
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
-    "build": "npm run build -w playwright-performance-reporter",
+    "build": "turbo run build",
     "clean": "rm -rf ./packages/playwright-performance-reporter/lib/",
     "cm": "cz",
-    "lint": "xo ./packages/ ./scripts/ --fix",
-    "prepare": "husky install",
-    "test": "npm run test:unit && npm run test:e2e",
-    "test:e2e": "node scripts/e2e.mjs",
+    "lint": "turbo run lint:root",
+    "lint:root": "oxlint && xo ./packages/ ./scripts/ --fix",
+    "prepare": "husky",
+    "test": "pnpm run test:unit && pnpm run test:e2e",
+    "test:e2e": "turbo run test:e2e:root",
+    "test:e2e:root": "node scripts/e2e.mjs",
     "test:matrix": "node scripts/e2e.mjs --playwright-version=1.50.0 && node scripts/e2e.mjs --playwright-version=1.58.2 && node scripts/e2e.mjs --playwright-version=latest",
     "test:scripts": "node --test scripts/*.spec.mjs",
-    "test:unit": "export NODE_OPTIONS='$NODE_OPTIONS --experimental-vm-modules' && jest --coverage && npm run test:scripts",
-    "test:watch": "jest --watch",
-    "typecheck": "tsc --noEmit"
+    "test:unit": "turbo run test:unit:root",
+    "test:unit:root": "vitest run --coverage && pnpm run test:scripts",
+    "test:watch": "vitest",
+    "typecheck": "turbo run typecheck:root",
+    "typecheck:root": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
@@ -32,35 +34,40 @@
     "url": "https://github.com/ntrotner"
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22"
   },
   "bugs": {
     "url": "https://github.com/ntrotner/test-metrics/issues"
   },
   "homepage": "https://github.com/ntrotner/test-metrics#readme",
   "devDependencies": {
-    "@ryansonshine/commitizen": "^4.2.8",
-    "@ryansonshine/cz-conventional-changelog": "^3.3.4",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^20.14.8",
-    "eslint-plugin-import-newlines": "^1.4.0",
-    "husky": "^9.1.4",
-    "jest": "^30.2.0",
-    "lint-staged": "^16.2.7",
-    "ts-jest": "^29.4.6",
-    "ts-node": "^10.2.1",
-    "typescript": "^5.5.4",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "commitizen": "~5.0.1",
+    "cz-conventional-changelog": "4.0.0",
+    "eslint-plugin-import-newlines": "^1.4.1",
+    "eslint-plugin-oxlint": "~1.97.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "oxlint": "~1.97.0",
+    "turbo": "^2.11.14",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "xo": "^1.2.3"
   },
   "config": {
     "commitizen": {
-      "path": "./node_modules/@ryansonshine/cz-conventional-changelog"
+      "path": "./node_modules/cz-conventional-changelog"
     }
   },
   "lint-staged": {
     "{packages,scripts}/**/*.{ts,mjs}": "xo --fix"
   },
-  "overrides": {
-    "minimatch@^9": "^11.0.10"
+  "pnpm": {
+    "overrides": {
+      "minimatch@^9": "^11.0.10",
+      "eslint-plugin-unicorn>@eslint/plugin-kit": "^0.3.4",
+      "commitizen>cz-conventional-changelog": "4.0.0"
+    }
   }
 }

@@ -1,1 +1,1 @@
-export * from './har.js';
+export * from './har';

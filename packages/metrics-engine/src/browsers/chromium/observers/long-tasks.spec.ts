@@ -1,18 +1,29 @@
 import vm from 'node:vm';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from 'vitest';
 import type CDP from 'chrome-remote-interface';
 import {
+  fake,
+} from '@test-metrics/core/fixtures';
+import {
   ChromiumCDPFixture,
-} from '../chromium-cdp.fixture.js';
+} from '../chromium-cdp.fixture';
 import {
   nativeChromiumObservers,
-} from './index.js';
+} from '.';
 
 type Callback = (...arguments_: unknown[]) => void;
 
 type Page = {
   context: vm.Context;
   emit: (durations: number[]) => void;
-  observe: jest.Mock;
+  observe: Mock;
 };
 
 /**
@@ -20,7 +31,7 @@ type Page = {
  */
 function createPage(supportsLongTasks = true): Page {
   const callbacks: Array<(list: {getEntries: () => Array<{duration: number}>}) => void> = [];
-  const observe = jest.fn(() => {
+  const observe = vi.fn(() => {
     if (!supportsLongTasks) {
       throw new TypeError('longtask is not supported');
     }
@@ -64,7 +75,7 @@ describe('LongTasksObserver', () => {
 
   beforeEach(() => {
     client = new ChromiumCDPFixture();
-    cdp = client as unknown as CDP.Client;
+    cdp = fake<CDP.Client>(client);
     observer = new nativeChromiumObservers.longTasks();
   });
 

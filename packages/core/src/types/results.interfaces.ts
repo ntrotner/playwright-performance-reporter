@@ -1,6 +1,6 @@
 import {
   type PerformanceMetrics,
-} from './index.js';
+} from '.';
 
 /**
  * Metrics for a specific test step

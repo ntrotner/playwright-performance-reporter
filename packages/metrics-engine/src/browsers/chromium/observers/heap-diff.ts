@@ -7,15 +7,15 @@ import {
 } from '@test-metrics/core';
 import {
   type ChromiumMetricObserver,
-} from '../../../types/observers.interfaces.js';
+} from '../../../types/observers.interfaces';
 import {
   nativeChromiumPlugins,
-} from '../plugins/index.js';
+} from '../plugins';
 import {
   diffHeapSnapshots,
   heapSnapshotIds,
   takeHeapSnapshot,
-} from '../heap-snapshot.js';
+} from '../heap-snapshot';
 
 /**
  * Options for the HeapDiffObserver
@@ -68,18 +68,18 @@ export class HeapDiffObserver implements ChromiumMetricObserver {
   /**
    * @inheritdoc
    */
-  async onStart(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
+  async onStart(_accumulator: Metric, developmentTools: CDP.Client): Promise<void> {
     try {
       this.startIds.set(developmentTools, heapSnapshotIds(await takeHeapSnapshot(developmentTools)));
     } catch (error: unknown) {
-      throw new Error(`HeapDiffObserver.onStart command failed: ${String(error)}`);
+      throw new Error(`HeapDiffObserver.onStart command failed: ${String(error)}`, {cause: error});
     }
   }
 
   /**
    * @inheritdoc
    */
-  async onSampling(accumulator: Metric, developmentTools: CDP.Client): Promise<void> {}
+  async onSampling(_accumulator: Metric, _developmentTools: CDP.Client): Promise<void> {}
 
   /**
    * @inheritdoc
@@ -110,7 +110,7 @@ export class HeapDiffObserver implements ChromiumMetricObserver {
         accumulator.heapDiffFile = heapDiffFile;
       }
     } catch (error: unknown) {
-      throw new Error(`HeapDiffObserver.onStop command failed: ${String(error)}`);
+      throw new Error(`HeapDiffObserver.onStop command failed: ${String(error)}`, {cause: error});
     }
   }
 }

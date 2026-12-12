@@ -47,7 +47,8 @@ function readChartJs(): ChartJsBundle {
   if (!bundle) {
     // The package only exports its modules, so the bundle is resolved next to them
     const distDir = path.dirname(resolveChartJs());
-    const {version} = JSON.parse(fs.readFileSync(path.join(distDir, '..', 'package.json'), 'utf8')) as {version: string};
+    const manifest: unknown = JSON.parse(fs.readFileSync(path.join(distDir, '..', 'package.json'), 'utf8'));
+    const version = typeof manifest === 'object' && manifest !== null && 'version' in manifest && typeof manifest.version === 'string' ? manifest.version : '';
     bundle = {version, source: fs.readFileSync(path.join(distDir, 'chart.umd.min.js'), 'utf8')};
   }
 

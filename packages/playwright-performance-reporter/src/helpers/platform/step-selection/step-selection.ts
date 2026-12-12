@@ -1,11 +1,11 @@
 import {
-  type TestStep,
-} from '@playwright/test/reporter';
-import {
   type StepSelection,
   stepCategories,
   globToRegExp,
 } from '@test-metrics/core';
+import {
+  type ReportedTestStep,
+} from '../../../types/reporter.interfaces';
 
 /**
  * Create a filter of the steps to measure, by default every `test.step()`
@@ -13,7 +13,7 @@ import {
  * @param selection steps to measure
  * @returns whether a step is measured
  */
-export function createStepFilter(selection: StepSelection = {}): (step: TestStep) => boolean {
+export function createStepFilter(selection: StepSelection = {}): (step: ReportedTestStep) => boolean {
   const categories = new Set<string>(selection.categories ?? ['test.step']);
   for (const category of categories) {
     if (!(stepCategories as readonly string[]).includes(category)) {
@@ -22,7 +22,7 @@ export function createStepFilter(selection: StepSelection = {}): (step: TestStep
   }
 
   const titlePattern = globToRegExp(selection.titlePattern ?? '*');
-  const isSelected = (step: TestStep) => categories.has(step.category) && titlePattern.test(step.title);
+  const isSelected = (step: ReportedTestStep) => categories.has(step.category) && titlePattern.test(step.title);
 
   return step => {
     if (!isSelected(step)) {

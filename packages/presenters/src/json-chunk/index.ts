@@ -1,1 +1,1 @@
-export * from './json-chunk.js';
+export * from './json-chunk';

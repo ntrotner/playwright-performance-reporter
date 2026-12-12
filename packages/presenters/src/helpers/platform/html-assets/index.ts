@@ -1,1 +1,1 @@
-export * from './html-assets.js';
+export * from './html-assets';

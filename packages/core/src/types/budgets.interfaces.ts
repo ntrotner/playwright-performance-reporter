@@ -1,6 +1,6 @@
 import {
   type Metric,
-} from './index.js';
+} from '.';
 
 /**
  * A single budget rule checked against the final ("onStop") metrics.
@@ -30,16 +30,21 @@ export type BudgetRule = {
 
   /**
    * - `each` (default): every execution of a test or step is checked
-   * - `median`, `mean`, `p75`, `p95`, `min`, `max`: the values of all executions of the same test or step,
-   *   e.g. with `repeatEach`, are condensed first, so a single noisy execution doesn't fail the run
+   * - `median`, `mean`, `min`, `max` or a percentile from `p0` to `p100`, e.g. `p75`, `p95` or `p99.9`: the values of all
+   *   executions of the same test or step, e.g. with `repeatEach`, are condensed first, so a single noisy execution doesn't fail the run
    */
   aggregate?: BudgetAggregate;
 };
 
 /**
+ * Percentile from `p0` to `p100` of the executions of a test or step, e.g. `p95` or `p99.9`
+ */
+export type BudgetPercentile = `p${number}`;
+
+/**
  * How the values of the executions of a test or step are condensed before checking a budget
  */
-export type BudgetAggregate = 'each' | 'median' | 'mean' | 'p75' | 'p95' | 'min' | 'max';
+export type BudgetAggregate = 'each' | 'median' | 'mean' | 'min' | 'max' | BudgetPercentile;
 
 /**
  * Performance budgets enforced at the end of the run
